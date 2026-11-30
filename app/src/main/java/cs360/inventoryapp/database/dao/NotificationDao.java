@@ -1,0 +1,48 @@
+/*
+ * FILE: NotificationDao.java
+ *
+ * PURPOSE: This file implements the NotificationDao interface, which is responsible
+ * for managing database operations related to notifications.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 11/28/2026
+ * LAST REVISED: 11/29/2026
+ *
+ * RESPONSIBILITIES:
+ * - Create and manage notifications.
+ * - Interface with the database to perform CRUD operations on notifications.
+ */
+
+package cs360.inventoryapp.database.dao;
+
+import androidx.room.Dao;
+import androidx.room.Delete;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+
+import java.util.List;
+
+import cs360.inventoryapp.database.entities.NotificationEntity;
+
+@Dao
+public interface NotificationDao {
+    // Create/Insert new notification
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insert(NotificationEntity notification);
+
+    // Get list of all notifications
+    @Query("SELECT * FROM notifications")
+    List<NotificationEntity> getAllNotifications();
+
+    // Update notification status
+    @Query("UPDATE notifications SET is_read = :isRead WHERE notification_id = :notificationId")
+    void update(long notificationId, boolean isRead);
+
+    // Delete notification
+    @Delete
+    void delete(NotificationEntity notification);
+}

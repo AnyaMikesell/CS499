@@ -1,0 +1,26 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.AnyaMikesell_Option1_InventoryApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/blue_200</item>
+        <item name="colorPrimaryVariant">@color/blue_700</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/cyan_200</item>
+        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <!-- Customize your theme here. -->
+        <item name="android:windowBackground">@color/dark_grey_900</item>
+        <!--Set app wide toolbar style-->
+        <item name="toolbarStyle">@style/CustomToolbarStyle</item>
+        <!--Set the base text color-->
+        <item name="colorOnBackground">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
+        <!--Ensures overflow button is styled and colored correctly-->
+        <item name="actionOverflowButtonStyle">@style/CustomOverflowButton</item>
+
+        <item name="navigationIconTint">@style/CustomNavigationButton</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group android:id="@+id/filter_group">
+        <!--Deactivate User option-->
+        <item android:id="@+id/users_list_deactivate"
+            android:title="@string/users_list_overflow_deactivate_user"
+            app:showAsAction="never" />
+
+        <!--Manage User Role option-->
+        <item android:id="@+id/users_list_manage_role"
+            android:title="@string/users_list_overflow_manage_user_role"
+            app:showAsAction="never" />
+    </group>
+</menu>

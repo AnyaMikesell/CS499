@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!--Shared by most screens-->
+    <!--Overflow actions. orderInCategory sets display order-->
+    <!--refresh-->
+    <item
+        android:id="@+id/action_refresh"
+        android:orderInCategory="120"
+        android:title="@string/refresh_option_title"
+        app:showAsAction="never" />
+
+    <!--log out-->
+    <item
+        android:id="@+id/action_logout"
+        android:orderInCategory="130"
+        android:title="@string/log_out_option_title"
+        app:showAsAction="never" />
+</menu>

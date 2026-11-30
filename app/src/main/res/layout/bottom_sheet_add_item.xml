@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--Sets background color-->
+<FrameLayout
+    android:id="@+id/bottom_sheet_add_item"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#80000000" >
+
+    <!--Bottom sheet container-->
+    <LinearLayout
+        android:id="@+id/bottom_sheet_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:elevation="8dp"
+        android:paddingBottom="2dp"
+        android:background="@drawable/bottom_sheet_style" >
+
+        <!--Icon indicating that the bottom sheet can be swiped down to close-->
+        <ImageView
+            android:id="@+id/add_item_swipe_icon"
+            android:layout_width="64dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/ic_horizontal_rule_24"
+            android:contentDescription="@string/add_item_icon_description"/>
+
+        <!--TextView for bottom sheet title-->
+        <TextView
+            android:id="@+id/add_item_overlay_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="2dp"
+            android:paddingBottom="2dp"
+            android:layout_marginHorizontal="12dp"
+            android:gravity="center_horizontal"
+            android:layout_gravity="center"
+            android:text="@string/add_item_overlay_title"
+            android:textStyle="bold"
+            android:textSize="22sp"
+            android:textColor="@color/black" />
+
+        <!--TextView for bottom sheet input instructions-->
+        <TextView
+            android:id="@+id/add_item_instructions"
+            style="@style/TextCaptions"
+            android:textSize="20sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginBottom="12dp"
+            android:layout_gravity="center"
+            android:text="@string/add_item_overlay_instructions"
+            android:textAlignment="center" />
+
+        <!--EditText input field to retrieve item name-->
+        <EditText
+            android:id="@+id/new_item_name_input"
+            style="@style/EditTextInput"
+            android:layout_width="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:inputType="text"
+            android:hint="@string/item_name_input_hint"
+            android:textSize="18sp"
+            android:importantForAutofill="no" />
+
+        <!--EditText input field to retrieve item description-->
+        <EditText
+            android:id="@+id/new_item_description_input"
+            style="@style/EditTextInput"
+            android:layout_width="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:inputType="textMultiLine"
+            android:hint="@string/item_description_input_hint"
+            android:textSize="18sp"
+            android:importantForAutofill="no" />
+
+        <!--EditText input field to retrieve item SKU/UPC-->
+        <EditText
+            android:id="@+id/new_item_sku_input"
+            style="@style/EditTextInput"
+            android:layout_width="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:inputType="text"
+            android:hint="@string/item_sku_input_hint"
+            android:textSize="18sp"
+            android:importantForAutofill="no" />
+
+        <!--EditText input field to retrieve item location-->
+        <EditText
+            android:id="@+id/new_item_location_input"
+            style="@style/EditTextInput"
+            android:layout_width="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:inputType="text"
+            android:hint="@string/item_location_input_hint"
+            android:textSize="18sp"
+            android:importantForAutofill="no" />
+
+        <!--EditText input field to retrieve item quantity-->
+        <EditText
+            android:id="@+id/new_item_quantity_input"
+            style="@style/EditTextInput"
+            android:layout_width="match_parent"
+            android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
+            android:inputType="number"
+            android:hint="@string/item_quantity_input_hint"
+            android:textSize="18sp"
+            android:importantForAutofill="no" />
+
+        <!--Completion button to add new item to inventory-->
+        <Button
+            android:id="@+id/submit_form_button"
+            style="@style/MediumButton"
+            android:layout_width="250dp"
+            android:minWidth="56dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="0dp"
+            android:layout_gravity="center"
+            android:textSize="18sp"
+            android:textAllCaps="false"
+            android:text="@string/add_item_completion_button"
+            android:enabled="true"/>
+
+        <!--Link style cancel button-->
+        <TextView
+            android:id="@+id/cancel_option"
+            style="@style/SmallButton"
+            android:gravity="center"
+            android:layout_gravity="center"
+            android:layout_marginTop="6dp"
+            android:text="@string/add_item_cancel_button"
+            android:textIsSelectable="true"
+            android:focusable="false"
+            android:focusableInTouchMode="false"/>
+    </LinearLayout>
+</FrameLayout>

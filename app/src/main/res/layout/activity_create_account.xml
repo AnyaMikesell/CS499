@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/create_account_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.CreateAccountActivity">
+
+    <!--Screen toolbar (uses global toolbar style defined in themes)-->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/createAccountToolbar"
+        app:title="@string/create_account_title"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:titleTextColor="@color/white"
+        android:layout_width="match_parent"
+        android:layout_height="56dp" />
+
+    <!--Create account instructions-->
+    <TextView
+        android:id="@+id/createAccountInstructions"
+        android:text="@string/create_account_instructions"
+        android:textSize="18sp"
+        android:textColor="@color/black"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_margin="15dp"
+        android:gravity="center"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/createAccountToolbar" />
+
+    <!--Caption for employee ID input field-->
+    <TextView
+        android:id="@+id/employeeIdInputCaption"
+        style="@style/TextCaptions"
+        android:text="@string/employee_id_caption"
+        app:layout_constraintBottom_toTopOf="@id/employeeIdInput"
+        app:layout_constraintHorizontal_bias="0.12"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <!--Employee ID input field-->
+    <EditText
+        android:id="@+id/employeeIdInput"
+        style="@style/EditTextInput"
+        android:inputType="text"
+        android:hint="@string/employee_id_hint"
+        android:layout_marginTop="50dp"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/createAccountInstructions"
+        android:importantForAutofill="no" />
+
+    <!--Caption for full name input field-->
+    <TextView
+        android:id="@+id/fullNameInputCaption"
+        style="@style/TextCaptions"
+        android:text="@string/full_name_caption"
+        app:layout_constraintBottom_toTopOf="@id/fullNameInput"
+        app:layout_constraintHorizontal_bias="0.12"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <!--Full name input field-->
+    <EditText
+        android:id="@+id/fullNameInput"
+        style="@style/EditTextInput"
+        android:layout_marginTop="40dp"
+        android:hint="@string/full_name_hint"
+        android:inputType="textPersonName"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/employeeIdInput"
+        android:importantForAutofill="no" />
+
+    <!--Caption for password input field-->
+    <TextView
+        android:id="@+id/passwordInputCaption"
+        style="@style/TextCaptions"
+        android:text="@string/password_caption"
+        app:layout_constraintBottom_toTopOf="@id/createAccountPasswordInput"
+        app:layout_constraintHorizontal_bias="0.12"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <!--Password input field-->
+    <EditText
+        android:id="@+id/createAccountPasswordInput"
+        style="@style/EditTextInput"
+        android:layout_marginTop="40dp"
+        android:hint="@string/password_hint"
+        android:inputType="textPassword"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fullNameInput"
+        android:importantForAutofill="no" />
+
+    <!--Caption for password confirmation input field-->
+    <TextView
+        android:id="@+id/confirmPasswordInputCaption"
+        style="@style/TextCaptions"
+        android:text="@string/confirm_password_caption"
+        app:layout_constraintBottom_toTopOf="@id/confirmPasswordInput"
+        app:layout_constraintHorizontal_bias="0.12"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <!--Confirm password input field-->
+    <EditText
+        android:id="@+id/confirmPasswordInput"
+        style="@style/EditTextInput"
+        android:layout_marginTop="40dp"
+        android:hint="@string/confirm_password_hint"
+        android:inputType="textPassword"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/createAccountPasswordInput"
+        android:importantForAutofill="no" />
+
+    <!--Accept terms and conditions checkbox-->
+    <CheckBox
+        android:id="@+id/checkboxTerms"
+        style="@style/TextCaptions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="30dp"
+        android:text="@string/terms_conditions"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/createAccountButton" />
+
+    <!--Create Account button-->
+    <Button
+        android:id="@+id/createAccountButton"
+        style="@style/MediumButton"
+        android:layout_marginBottom="50dp"
+        android:layout_marginTop="50dp"
+        android:text="@string/create_account_button"
+        android:textAllCaps="false"
+        android:enabled="false"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

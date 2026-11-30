@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--Navigation menu options for the four main screens-->
+
+    <group
+        android:id="@+id/group1"
+        android:checkableBehavior="single">
+        <!--Inventory Display screen-->
+        <item
+            android:id="@+id/inventory_option"
+            android:title="@string/inventory_display_title"
+            android:checked="true" />
+
+        <!--Incoming Shipments screen-->
+        <item
+            android:id="@+id/shipments_option"
+            android:title="@string/incoming_shipments_title" />
+
+        <!--Purchase Orders screen-->
+        <item
+            android:id="@+id/purchase_orders_option"
+            android:title="@string/purchase_orders_title" />
+
+        <!--Admin Panel screen-->
+        <item
+            android:id="@+id/admin_option"
+            android:title="@string/admin_title" />
+    </group>
+</menu>
