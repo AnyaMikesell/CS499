@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
  * LAST REVISED: 11/29/2026
@@ -19,9 +20,13 @@
 
 package cs360.inventoryapp.config;
 
+import java.time.Instant;
+
 public class InventoryConfig {
     private InventoryConfig() {}
 
     // Inventory item low stock threshold; items with quantity less than this value are low stock
     public static final int LOW_STOCK_THRESHOLD = 5;
+
+    public static Instant currentTime = Instant.now();
 }

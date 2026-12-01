@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/29/2026
@@ -27,6 +28,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.NotificationEntity;
+import cs360.inventoryapp.enums.NotificationFilters;
 
 @Dao
 public interface NotificationDao {
@@ -35,8 +37,8 @@ public interface NotificationDao {
     void insert(NotificationEntity notification);
 
     // Get list of all notifications
-    @Query("SELECT * FROM notifications")
-    List<NotificationEntity> getAllNotifications();
+    @Query("SELECT * FROM notifications WHERE is_read = :filter ORDER BY timestamp DESC")
+    List<NotificationEntity> getAllNotifications(NotificationFilters filter);
 
     // Update notification status
     @Query("UPDATE notifications SET is_read = :isRead WHERE notification_id = :notificationId")

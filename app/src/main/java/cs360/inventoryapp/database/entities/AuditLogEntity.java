@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/29/2026
@@ -22,10 +23,15 @@
 
 package cs360.inventoryapp.database.entities;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
+
+import java.time.Instant;
 
 @Entity(tableName = "audit_logs",
         foreignKeys = {@ForeignKey(
@@ -38,26 +44,39 @@ import androidx.room.PrimaryKey;
                 parentColumns = "item_id",
                 childColumns = "item_id",
                 onDelete = ForeignKey.CASCADE
-        )}
+        ), @ForeignKey(
+                entity = UserEntity.class,
+                parentColumns = "user_id",
+                childColumns = "affected_user_id",
+                onDelete = ForeignKey.CASCADE
+        )},
+        indices = {
+                @Index(value = "user_id"),
+                @Index(value = "affected_user_id"),
+                @Index(value = "item_id")
+        }
 )
 public class AuditLogEntity {
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "log_id")
     private final long id;
     @ColumnInfo(name = "user_id")
-    private final long userId;
+    private long userId;
     @ColumnInfo(name = "affected_user_id")
-    private final long affectedUserId;
+    private long affectedUserId;
+    @NonNull
     @ColumnInfo(name = "inventory_action")
     private final String action;
+    @NonNull
     @ColumnInfo(name = "action_description")
     private final String description;
     @ColumnInfo(name = "item_id")
-    private final long itemId;
-    private final long timestamp;
+    private long itemId;
+    @NonNull
+    private final Instant timestamp; //*default
 
-    AuditLogEntity(long id, long userId, long affectedUserId, String action, String description,
-                   long itemId, long timestamp) {
+    public AuditLogEntity(long id, long userId, long affectedUserId, @NonNull String action, @NonNull String description,
+                   long itemId, @NonNull Instant timestamp) {
         this.id = id;
         this.userId = userId;
         this.affectedUserId = affectedUserId;
@@ -65,6 +84,28 @@ public class AuditLogEntity {
         this.description = description;
         this.itemId = itemId;
         this.timestamp = timestamp;
+    }
+
+    // Overloaded constructor for setting defaults
+    @Ignore
+    public AuditLogEntity(long userId, @NonNull String action, @NonNull String description, @NonNull Instant timestamp) {
+        this(0, userId, 0, action, description, 0, timestamp);
+    }
+
+    // Fluent setters to enable chaining
+    public AuditLogEntity setUserId(long userId) {
+        this.userId = userId;
+        return this;
+    }
+
+    public AuditLogEntity setAffectedUserId(long affectedUserId) {
+        this.affectedUserId = affectedUserId;
+        return this;
+    }
+
+    public AuditLogEntity setItemId(long itemId) {
+        this.itemId = itemId;
+        return this;
     }
 
     // Method to get audit log ID
@@ -93,7 +134,7 @@ public class AuditLogEntity {
     }
 
     // Method to get audit log timestamp
-    public long getAuditLogTimestamp() {
+    public Instant getAuditLogTimestamp() {
         return this.timestamp;
     }
 

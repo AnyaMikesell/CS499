@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/29/2026
@@ -24,9 +25,11 @@ import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
+import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.ProductEntity;
+import cs360.inventoryapp.database.models.InventoryListItem;
 
 @Dao
 public interface ProductDao {
@@ -34,10 +37,14 @@ public interface ProductDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(ProductEntity product);
 
-    // Get all products for inventory list item grid (only need specific data!)
-    @Query("SELECT item_id, image_path, title, location, quantity, " +
+    // Get all products
+    @Query("SELECT * FROM products")
+    List<ProductEntity> getAllProducts();
+
+    // Get all products for inventory list item grid
+    @Query("SELECT item_id AS id, image_path AS imagePath, title, location, quantity, " +
             "expiration FROM products WHERE is_active = 1")
-    List<ProductEntity> getInventoryItemList();
+    List<InventoryListItem> getInventoryItemList();
 
     // Get product by ID
     @Query("SELECT * FROM products WHERE item_id = :itemId")
@@ -65,7 +72,7 @@ public interface ProductDao {
 
     // Get the total number of expired products (active only)
     @Query("SELECT COUNT(*) FROM products WHERE expiration < :currentDate AND is_active = 1")
-    long getExpiredProductsCount(long currentDate);
+    long getExpiredProductsCount(Instant currentDate);
 
     // Basic product update
     @Update
@@ -73,13 +80,13 @@ public interface ProductDao {
 
     // Update product quantity
     @Query("UPDATE products SET quantity = :newQuantity, modified = :modified WHERE item_id = :itemId")
-    void updateQuantity(long itemId, int newQuantity, long modified);
+    void updateQuantity(long itemId, int newQuantity, Instant modified);
 
     // Update product location
     @Query("UPDATE products SET location = :newLocation, modified = :modified WHERE item_id = :itemId")
-    void updateLocation(long itemId, String newLocation, long modified);
+    void updateLocation(long itemId, String newLocation, Instant modified);
 
     // Soft delete product by updating is_active to 0
     @Query("UPDATE products SET is_active = 0, modified = :modified WHERE item_id = :itemId")
-    void softDelete(long itemId, long modified);
+    void softDelete(long itemId, Instant modified);
 }

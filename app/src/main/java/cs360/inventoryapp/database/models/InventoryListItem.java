@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/29/2026
@@ -18,6 +19,9 @@
 package cs360.inventoryapp.database.models;
 
 import static cs360.inventoryapp.config.InventoryConfig.LOW_STOCK_THRESHOLD;
+import static cs360.inventoryapp.config.InventoryConfig.currentTime;
+
+import java.time.Instant;
 
 public class InventoryListItem {
     private final long id;
@@ -25,10 +29,9 @@ public class InventoryListItem {
     private final String title;
     private final String location;
     private final int quantity;
-    private final Long expiration;
-    private final Long currentDate = System.currentTimeMillis();
+    private final Instant expiration;
 
-    public InventoryListItem(long id, String imagePath, String title, String location, int quantity, Long expiration) {
+    public InventoryListItem(long id, String imagePath, String title, String location, int quantity, Instant expiration) {
         this.id = id;
         this.imagePath = imagePath;
         this.title = title;
@@ -58,7 +61,7 @@ public class InventoryListItem {
         return this.location;
     }
     // Method to get item's expiration date
-    public Long getExpiration() {
+    public Instant getExpiration() {
         return this.expiration;
     }
     // Method to get item's formatted quantity
@@ -78,6 +81,6 @@ public class InventoryListItem {
         if (this.expiration == null) {
             return false;
         }
-        return this.expiration < currentDate;
+        return this.expiration.isBefore(currentTime);
     }
 }

@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/28/2026
@@ -23,6 +24,7 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
+import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.AuditLogEntity;
@@ -39,5 +41,5 @@ public interface AuditLogDao {
 
     // Get all audit logs from the last week
     @Query("SELECT * FROM audit_logs WHERE timestamp >= :weekAgo ORDER BY timestamp DESC")
-    public List<AuditLogEntity> getAuditLogsFromLastWeek(long weekAgo);
+    public List<AuditLogEntity> getAuditLogsFromLastWeek(Instant weekAgo);
 }

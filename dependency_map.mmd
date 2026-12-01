@@ -1,14 +1,32 @@
 ﻿%%{init: {'flowchart': {'curve': 'stepAfter'}}}%%
 graph LR
-    InventoryAdapter -->|"getFormattedLocation<br/>getFormattedQuantity<br/>getRole<br/>getTitle"| InventoryDatabase
-    UsersAdapter -->|"getId<br/>getName<br/>getRole<br/>getStatus"| InventoryDatabase
-    AdminActivity -->|"createUserByAdmin<br/>fromString<br/>getItemId<br/>getName<br/>getNewFiresCount<br/>getNewHiresCount<br/>getOnlineUsersCount<br/>getRecentAuditLogCount<br/>getRole<br/>getUserList<br/>onCreate<br/>removeUser<br/>updateUserRole"| InventoryDatabase
-    AuditLogsActivity -->|"getItemId<br/>onCreate"| InventoryDatabase
-    CreateAccountActivity -->|"onCreate"| InventoryDatabase
-    IncomingShipmentsActivity -->|"fromString<br/>getAllShipments<br/>getCompletedTimestamp<br/>getItemId<br/>getOrderedTimestamp<br/>getRole<br/>getShipmentTitle<br/>getStatus<br/>onCreate"| InventoryDatabase
-    InventoryDisplayActivity -->|"createItem<br/>getExpiredItemsCount<br/>getInventoryItemList<br/>getItemId<br/>getLowStockCount<br/>getRole<br/>getTitle<br/>getTotalProducts<br/>getTotalQuantity<br/>isExpired<br/>isLowStock<br/>onCreate<br/>removeItem<br/>syncLowStockNotifications<br/>updateInventoryItem"| InventoryDatabase
-    ItemDetailsActivity -->|"checkAndSendSmsAlert<br/>getDescription<br/>getExpiration<br/>getItemById<br/>getItemId<br/>getItemTitle<br/>getLocation<br/>getModified<br/>getQuantity<br/>getRole<br/>getSKU<br/>onCreate<br/>removeItem<br/>setQuantity<br/>updateInventoryItem<br/>updateItemLocation<br/>updateItemQuantity"| InventoryDatabase
-    NotificationsActivity -->|"fromString<br/>getAllNotifications<br/>getItemId<br/>getMessage<br/>isRead<br/>onCreate<br/>setRead<br/>updateNotification"| InventoryDatabase
-    PurchaseOrdersActivity -->|"getItemId<br/>getRole<br/>onCreate"| InventoryDatabase
-    AuthManager -->|"activateUserAccountByUser<br/>createUserByAdmin<br/>getEmployeeId<br/>getId<br/>getName<br/>getPasswordHashByEmployeeId<br/>getRole<br/>getStatus<br/>getUserByEmployeeId<br/>getUserByUserId<br/>resetTestAccount<br/>setOnline<br/>updateUserOnlineStatus"| InventoryDatabase
-    LoginActivity -->|"onCreate<br/>resetTestAccount"| InventoryDatabase
+    1[Inventory
+        Adapter] -->|"getFormattedLocation<br/>getFormattedQuantity<br/>getRole<br/>getTitle"| InventoryDatabase
+        2[Users
+        Adapter] -->|"getId<br/>getName<br/>getRole<br/>getStatus"| InventoryDatabase
+        3[Admin
+        Activity] -->|"createUserByAdmin<br/>fromString<br/>getItemId<br/>getName<br/>getNewFiresCount<br/>getNewHiresCount<br/>getOnlineUsersCount<br/>getRecentAuditLogCount<br/>getRole<br/>getUserList<br/>onCreate<br/>removeUser<br/>updateUserRole"| InventoryDatabase
+        4[Audit
+        Logs
+        Activity] -->|"getItemId<br/>onCreate"| InventoryDatabase
+        5[Create
+        Account
+        Activity] -->|"onCreate"| InventoryDatabase
+        6[Incoming
+        Shipments
+        Activity] -->|"fromString<br/>getAllShipments<br/>getCompletedTimestamp<br/>getItemId<br/>getOrderedTimestamp<br/>getRole<br/>getShipmentTitle<br/>getStatus<br/>onCreate"| InventoryDatabase
+        7[Inventory
+        Display
+        Activity] -->|"createItem<br/>getExpiredItemsCount<br/>getInventoryItemList<br/>getItemId<br/>getLowStockCount<br/>getRole<br/>getTitle<br/>getTotalProducts<br/>getTotalQuantity<br/>isExpired<br/>isLowStock<br/>onCreate<br/>removeItem<br/>syncLowStockNotifications<br/>updateInventoryItem"| InventoryDatabase
+        8[Item
+        Details
+        Activity] -->|"checkAndSendSmsAlert<br/>getDescription<br/>getExpiration<br/>getItemById<br/>getItemId<br/>getItemTitle<br/>getLocation<br/>getModified<br/>getQuantity<br/>getRole<br/>getSKU<br/>onCreate<br/>removeItem<br/>setQuantity<br/>updateInventoryItem<br/>updateItemLocation<br/>updateItemQuantity"| InventoryDatabase
+        9[Notifications
+        Activity] -->|"fromString<br/>getAllNotifications<br/>getItemId<br/>getMessage<br/>isRead<br/>onCreate<br/>setRead<br/>updateNotification"| InventoryDatabase
+        10[Purchase
+        Orders
+        Activity] -->|"getItemId<br/>getRole<br/>onCreate"| InventoryDatabase
+        11[Auth
+        Manager] -->|"activateUserAccountByUser<br/>createUserByAdmin<br/>getEmployeeId<br/>getId<br/>getName<br/>getPasswordHashByEmployeeId<br/>getRole<br/>getStatus<br/>getUserByEmployeeId<br/>getUserByUserId<br/>resetTestAccount<br/>setOnline<br/>updateUserOnlineStatus"| InventoryDatabase
+        12[Login
+        Activity] -->|"onCreate<br/>resetTestAccount"| InventoryDatabase

@@ -6,7 +6,8 @@
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
- * COURSE: CS499 - Mobile Architecture and Programming
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
  * LAST REVISED: 11/29/2026
@@ -15,11 +16,12 @@
  * - Manage inventory users.
  */
 
-
 package cs360.inventoryapp.database.entities;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -33,22 +35,29 @@ import cs360.inventoryapp.permissions.UserRole;
         }
 )
 public class UserEntity {
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "user_id")
     private final long id;
+    @NonNull
     @ColumnInfo(name = "employee_id")
     private final String employeeID;
+    @NonNull
     private UserRole role;
+    @NonNull
+    private UserStatus status;
+    @NonNull
     @ColumnInfo(name = "full_name")
     private String name;
+    @NonNull
     @ColumnInfo(name = "password_hash")
     private String passwordHash;
-    private UserStatus status;
+    @NonNull
     @ColumnInfo(name = "is_online")
     private UserOnlineStatus isOnline;
 
-    UserEntity(long id, String employeeID, UserRole role, String name, String passwordHash,
-               UserStatus status, UserOnlineStatus isOnline) {
+    public UserEntity(long id, @NonNull String employeeID, @NonNull UserRole role,
+               @NonNull String name, @NonNull String passwordHash,
+               @NonNull UserStatus status, @NonNull UserOnlineStatus isOnline) {
         this.id = id;
         this.employeeID = employeeID;
         this.role = role;
@@ -56,6 +65,20 @@ public class UserEntity {
         this.passwordHash = passwordHash;
         this.status = status;
         this.isOnline = isOnline;
+    }
+
+    // Overloaded constructor to allow setting default values
+    @Ignore
+    public UserEntity(@NonNull String employeeID, @NonNull UserRole role,
+               @NonNull String name, @NonNull String passwordHash,
+               @NonNull UserStatus status) {
+        this(0, employeeID, role, name, passwordHash, status, UserOnlineStatus.OFFLINE);
+    }
+
+    // Fluent setter
+    public UserEntity setOnlineStatus(UserOnlineStatus isOnline) {
+        this.isOnline = isOnline;
+        return this;
     }
 
     // Method to get user's ID
@@ -69,37 +92,51 @@ public class UserEntity {
     }
 
     // Method to get user's role
+    @NonNull
     public UserRole getRole() {
         return this.role;
     }
 
-    // Method to set user's role purposes
-    public void setRole(UserRole role) {
+    // Method to set user's role
+    public void setRole(@NonNull UserRole role) {
         this.role = role;
     }
 
     // Method to get user's name
+    @NonNull
     public String getName() {
         return this.name;
     }
 
+    // Method to set user's name
+    public void setName(@NonNull String name) {
+        this.name = name;
+    }
+
     // Method to get user's hashed password
+    @NonNull
     public String getPasswordHash() {
         return this.passwordHash;
     }
 
+    // Method to set user's hashed password
+    public void setPasswordHash(@NonNull String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     // Method to get user's status
+    @NonNull
     public UserStatus getStatus() {
         return this.status;
+    }
+
+    // Method to set user's status
+    public void setStatus(@NonNull UserStatus status) {
+        this.status = status;
     }
 
     // Method to get a user's online status
     public UserOnlineStatus getOnline() {
         return this.isOnline;
-    }
-
-    // Method to set a user's online status
-    public void setOnline(UserOnlineStatus isOnline) {
-        this.isOnline = isOnline;
     }
 }

@@ -1,0 +1,176 @@
+/*
+ * FILE: DatabaseMigrations.java
+ *
+ * PURPOSE: This file implements the DatabaseMigrations class, which is responsible
+ * for migrating the Room database between versions.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 11/29/2026
+ * LAST REVISED: 11/30/2026
+ *
+ * RESPONSIBILITIES:
+ * - Migrate the Room database from version 6 to version 7.
+ */
+
+package cs360.inventoryapp.database.migrations;
+
+import androidx.annotation.NonNull;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
+public class DatabaseMigrations {
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            // Drop tables from original database (version 6) that are unused in this new version
+            database.execSQL("DROP TABLE IF EXISTS new_hires_and_fires");
+            database.execSQL("DROP TABLE IF EXISTS shipments");
+            database.execSQL("DROP TABLE IF EXISTS purchase_orders");
+
+            // Migrate products table to set variable changes
+            database.execSQL("CREATE TABLE IF NOT EXISTS `products_new` (" +
+                    "`item_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`image_path` TEXT, " +
+                    "`title` TEXT NOT NULL, " +
+                    "`description` TEXT NOT NULL, " +
+                    "`sku` TEXT, " +
+                    "`modified` INTEGER NOT NULL, " +
+                    "`location` TEXT NOT NULL, " +
+                    "`quantity` INTEGER NOT NULL, " +
+                    "`expiration` INTEGER, " +
+                    "`is_active` INTEGER NOT NULL)"
+            );
+
+            // Copy data from old table to new table and set defaults
+            database.execSQL("INSERT INTO `products_new` (" +
+                    "`item_id`, `image_path`, `title`, `description`, `sku`, " +
+                    "`modified`, `location`, `quantity`, `expiration`, `is_active`) " +
+                    "SELECT `item_id`, `image_path`, " +
+                    "IFNULL(`title`, ''), " +
+                    "IFNULL(`description`, ''), " +
+                    "`sku`, " +
+                    "IFNULL(`modified`, 0), " +
+                    "IFNULL(`location`, ''), " +
+                    "IFNULL(`quantity`, 0), " +
+                    "`expiration`, " +
+                    "IFNULL(`is_active`, 1) " +
+                    "FROM `products`"
+            );
+
+            // Drop old table
+            database.execSQL("DROP TABLE `products`");
+            // Rename new table to old table name
+            database.execSQL("ALTER TABLE `products_new` RENAME TO `products`");
+            // Unique index for products table
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_products_sku` ON `products` (`sku`)");
+
+            // Migrate users table to set variable changes
+            database.execSQL("CREATE TABLE IF NOT EXISTS `users_new` (" +
+                    "`user_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`employee_id` TEXT NOT NULL, " +
+                    "`role` TEXT NOT NULL, " +
+                    "`status` TEXT NOT NULL, " +
+                    "`full_name` TEXT NOT NULL, " +
+                    "`password_hash` TEXT NOT NULL, " +
+                    "`is_online` TEXT NOT NULL)"
+            );
+
+            // Copy data from old table to new table and set defaults
+            database.execSQL("INSERT INTO `users_new` (" +
+                    "`user_id`, `employee_id`, `role`, `status`, `full_name`, `password_hash`, `is_online`) " +
+                    "SELECT `user_id`, " +
+                    "IFNULL(`employee_id`, ''), " +
+                    "IFNULL(`role`, 'ASSOCIATE'), " +
+                    "IFNULL(`status`, 'PENDING_HIRE'), " +
+                    "IFNULL(`full_name`, ''), " +
+                    "IFNULL(`password_hash`, ''), " +
+                    "IFNULL(`is_online`, 'OFFLINE') " +
+                    "FROM `users`"
+            );
+
+            // Drop old table
+            database.execSQL("DROP TABLE `users`");
+            // Rename new table to old table name
+            database.execSQL("ALTER TABLE `users_new` RENAME TO `users`");
+            // Unique index for users table
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_employee_id` ON `users` (`employee_id`)");
+
+            // Migrate audit_logs table to set variable changes
+            database.execSQL("CREATE TABLE IF NOT EXISTS `audit_logs_new` (" +
+                    "`log_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`user_id` INTEGER, " +
+                    "`affected_user_id` INTEGER, " +
+                    "`inventory_action` TEXT NOT NULL, " +
+                    "`action_description` TEXT NOT NULL, " +
+                    "`item_id` INTEGER, " +
+                    "`timestamp` INTEGER NOT NULL, " +
+                    "FOREIGN KEY(`user_id`) " +
+                    "REFERENCES `users`(`user_id`) " +
+                    "ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`affected_user_id`) " +
+                    "REFERENCES `users`(`user_id`) " +
+                    "ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`item_id`) " +
+                    "REFERENCES `products`(`item_id`) " +
+                    "ON DELETE CASCADE)"
+            );
+
+            // Copy data from old table to new table and set defaults
+            // user_id (BEFORE)
+            // affected_user_id (BEFORE)
+            // description (BEFORE)
+            // timestamp (default WAS current_timestamp; now it's Instant.now())
+            database.execSQL("INSERT INTO `audit_logs_new` (" +
+                    "`log_id`, `user_id`, `affected_user_id`, `inventory_action`, " +
+                    "`action_description`, `item_id`, `timestamp`) " +
+                    "SELECT `log_id`, " +
+                    "`user_id`, " +
+                    "`affected_user_id`, " +
+                    "IFNULL(`inventory_action`, ''), " +
+                    "IFNULL(`action_description`, ''), " +
+                    "`item_id`, " +
+                    "IFNULL(`timestamp`, 0) " +
+                    "FROM `audit_logs`"
+            );
+
+            // Drop old table
+            database.execSQL("DROP TABLE `audit_logs`");
+            // Rename new table to old table name
+            database.execSQL("ALTER TABLE `audit_logs_new` RENAME TO `audit_logs`");
+
+            // Migrate notifications table to set variable changes
+            database.execSQL("CREATE TABLE IF NOT EXISTS `notifications_new` (" +
+                    "`notification_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`item_id` INTEGER, " +
+                    "`title` TEXT NOT NULL, " +
+                    "`message` TEXT NOT NULL, " +
+                    "`is_read` INTEGER NOT NULL, " +
+                    "`timestamp` INTEGER NOT NULL, " +
+                    "FOREIGN KEY(`item_id`) " +
+                    "REFERENCES `products`(`item_id`) " +
+                    "ON DELETE CASCADE)"
+            );
+
+            // Copy data from old table to new table and set defaults
+            database.execSQL("INSERT INTO `notifications_new` (" +
+                    "`notification_id`, `item_id`, `title`, `message`, `is_read`, `timestamp`) " +
+                    "SELECT `notification_id`, " +
+                    "`item_id`, " +
+                    "IFNULL(`title`, ''), " +
+                    "IFNULL(`message`, ''), " +
+                    "IFNULL(`is_read`, 0), " +
+                    "IFNULL(`timestamp`, 0) " +
+                    "FROM `notifications`"
+            );
+
+            // Drop old table
+            database.execSQL("DROP TABLE `notifications`");
+            // Rename new table to old table name
+            database.execSQL("ALTER TABLE `notifications_new` RENAME TO `notifications`");
+        }
+    };
+}
