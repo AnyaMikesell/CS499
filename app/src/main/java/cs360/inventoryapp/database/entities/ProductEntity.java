@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/01/2026
  *
  * RESPONSIBILITIES:
  * - Manage inventory products.
@@ -44,36 +44,30 @@ public class ProductEntity {
     private String description;
     private String sku;
     @NonNull
-    private Instant modified;
-    @NonNull
     private String location;
-    private int quantity;
-    private Instant expiration;
     @ColumnInfo(name = "is_active")
     private boolean isActive;
+    @ColumnInfo(name = "modified")
+    private Instant modified;
 
     // Full constructor
     public ProductEntity(long id, String imagePath, @NonNull String title, @NonNull String description,
-                  String sku, @NonNull Instant modified, @NonNull String location,
-                  int quantity, Instant expiration, boolean isActive) {
+                  String sku, @NonNull String location, boolean isActive, Instant modified) {
         this.id = id;
         this.imagePath = imagePath;
         this.title = title;
         this.description = description;
         this.sku = sku;
-        this.modified = modified;
         this.location = location;
-        this.quantity = quantity;
-        this.expiration = expiration;
         this.isActive = isActive;
+        this.modified = modified;
     }
 
     // Overloaded constructor to allow setting default values
     @Ignore
-    public ProductEntity(@NonNull String title, @NonNull String description, @NonNull Instant modified,
-                  @NonNull String location, int quantity) {
-        this(0, null, title, description, null, modified, location,
-                quantity, null, true);
+    public ProductEntity(@NonNull String title, @NonNull String description,
+                  @NonNull String location, Instant modified) {
+        this(0, null, title, description, null, location, true, modified);
     }
 
     // Fluent setters to enable chaining while avoiding Gradle warnings
@@ -84,11 +78,6 @@ public class ProductEntity {
 
     public ProductEntity setSku(String sku) {
         this.sku = sku;
-        return this;
-    }
-
-    public ProductEntity setExpiration(Instant expiration) {
-        this.expiration = expiration;
         return this;
     }
 
@@ -118,16 +107,6 @@ public class ProductEntity {
         return this.imagePath;
     }
 
-    // Method to get an item's quantity
-    public int getQuantity() {
-        return this.quantity;
-    }
-
-    // Method to set an item's quantity
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-
     // Method to get an item's location
     @NonNull
     public String getLocation() {
@@ -155,24 +134,18 @@ public class ProductEntity {
         return this.sku;
     }
 
-    // Method to get an item's nearest expiration date
-    public Instant getExpiration() {
-        return this.expiration;
-    }
-
-    // Method to get an item's last modified date
-    @NonNull
-    public Instant getModified() {
-        return this.modified;
-    }
-
-    // Method to set an item's last modified date
-    public void setModified(@NonNull Instant modified) {
-        this.modified = modified;
-    }
-
     // Method to check if an item is active
     public boolean getIsActive() {
         return this.isActive;
     }
+
+    // Method to set an item's modified date
+    public void setModified(Instant modified) {
+        this.modified = modified;
+    }
 }
+
+// TODO: check if these need implemented:
+//  String getFormattedQuantity()
+//  String getFormattedLocation()
+//  parseExpiration

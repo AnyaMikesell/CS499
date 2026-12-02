@@ -21,6 +21,7 @@
 package cs360.inventoryapp.config;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 public class InventoryConfig {
     private InventoryConfig() {}
@@ -29,4 +30,6 @@ public class InventoryConfig {
     public static final int LOW_STOCK_THRESHOLD = 5;
 
     public static Instant currentTime = Instant.now();
+
+    public static Instant WEEK_AGO = Instant.now().minus(7, ChronoUnit.DAYS);
 }

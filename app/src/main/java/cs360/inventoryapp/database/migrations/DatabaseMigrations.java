@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 11/30/2026
+ * LAST REVISED: 12/01/2026
  *
  * RESPONSIBILITIES:
  * - Migrate the Room database from version 6 to version 7.
@@ -38,35 +38,56 @@ public class DatabaseMigrations {
                     "`title` TEXT NOT NULL, " +
                     "`description` TEXT NOT NULL, " +
                     "`sku` TEXT, " +
-                    "`modified` INTEGER NOT NULL, " +
                     "`location` TEXT NOT NULL, " +
-                    "`quantity` INTEGER NOT NULL, " +
-                    "`expiration` INTEGER, " +
-                    "`is_active` INTEGER NOT NULL)"
+                    "`is_active` INTEGER NOT NULL, " +
+                    "`modified` INTEGER NOT NULL)"
             );
 
             // Copy data from old table to new table and set defaults
             database.execSQL("INSERT INTO `products_new` (" +
                     "`item_id`, `image_path`, `title`, `description`, `sku`, " +
-                    "`modified`, `location`, `quantity`, `expiration`, `is_active`) " +
+                    "`location`, `is_active`) " +
                     "SELECT `item_id`, `image_path`, " +
                     "IFNULL(`title`, ''), " +
                     "IFNULL(`description`, ''), " +
                     "`sku`, " +
-                    "IFNULL(`modified`, 0), " +
                     "IFNULL(`location`, ''), " +
-                    "IFNULL(`quantity`, 0), " +
-                    "`expiration`, " +
-                    "IFNULL(`is_active`, 1) " +
+                    "IFNULL(`is_active`, 1), " +
+                    "IFNULL(`modified`, 0) " +
                     "FROM `products`"
             );
 
-            // Drop old table
+            // Create NEW child table 'product_batches'
+            database.execSQL("CREATE TABLE IF NOT EXISTS `product_batches_new` (" +
+                    "`batch_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`product_id` INTEGER NOT NULL, " +
+                    "`quantity` INTEGER NOT NULL, " +
+                    "`expiration` INTEGER, " +
+                    "`modified` INTEGER NOT NULL, " +
+                    "FOREIGN KEY(`product_id`) " +
+                    "REFERENCES `products`(`item_id`) " +
+                    "ON UPDATE NO ACTION " +
+                    "ON DELETE CASCADE)"
+            );
+
+            // Copy old product quantities, expiration dates, and modified dates to new table
+            database.execSQL("INSERT INTO `product_batches_new` (" +
+                    "`product_id`, `quantity`, `expiration`, `modified`) " +
+                    "SELECT `item_id`, " +
+                    "IFNULL(`quantity`, 0), " +
+                    "`expiration`, " +
+                    "IFNULL(`modified`, 0) " +
+                    "FROM `products`"
+            );
+
+            // Drop old products table
             database.execSQL("DROP TABLE `products`");
             // Rename new table to old table name
             database.execSQL("ALTER TABLE `products_new` RENAME TO `products`");
+            database.execSQL("ALTER TABLE `product_batches_new` RENAME TO `product_batches`");
             // Unique index for products table
             database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_products_sku` ON `products` (`sku`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_product_batches_product_id` ON `product_batches` (`product_id`)");
 
             // Migrate users table to set variable changes
             database.execSQL("CREATE TABLE IF NOT EXISTS `users_new` (" +
@@ -141,6 +162,9 @@ public class DatabaseMigrations {
             database.execSQL("DROP TABLE `audit_logs`");
             // Rename new table to old table name
             database.execSQL("ALTER TABLE `audit_logs_new` RENAME TO `audit_logs`");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_audit_logs_user_id` ON `audit_logs` (`user_id`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_audit_logs_affected_user_id` ON `audit_logs` (`affected_user_id`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_audit_logs_item_id` ON `audit_logs` (`item_id`)");
 
             // Migrate notifications table to set variable changes
             database.execSQL("CREATE TABLE IF NOT EXISTS `notifications_new` (" +
@@ -171,6 +195,7 @@ public class DatabaseMigrations {
             database.execSQL("DROP TABLE `notifications`");
             // Rename new table to old table name
             database.execSQL("ALTER TABLE `notifications_new` RENAME TO `notifications`");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_item_id` ON `notifications` (`item_id`)");
         }
     };
 }

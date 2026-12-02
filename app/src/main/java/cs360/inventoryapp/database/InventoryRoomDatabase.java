@@ -18,10 +18,7 @@
 
 package cs360.inventoryapp.database;
 
-import android.content.Context;
-
 import androidx.room.Database;
-import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 
@@ -33,6 +30,7 @@ import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.database.entities.NotificationEntity;
+import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
 import cs360.inventoryapp.database.entities.UserEntity;
 
@@ -42,7 +40,8 @@ import cs360.inventoryapp.database.entities.UserEntity;
                 ProductEntity.class,
                 UserEntity.class,
                 AuditLogEntity.class,
-                NotificationEntity.class
+                NotificationEntity.class,
+                ProductBatchEntity.class
         },
         version = 7,
         exportSchema = true
@@ -53,8 +52,9 @@ import cs360.inventoryapp.database.entities.UserEntity;
         DateConverters.class
         })
 public abstract class InventoryRoomDatabase extends RoomDatabase {
-    abstract public ProductDao productDao();
-    abstract public UserDao userDao();
-    abstract public AuditLogDao auditLogDao();
-    abstract public NotificationDao notificationDao();
+    // Define DAOs to enable database queries
+    public abstract ProductDao productDao();
+    public abstract UserDao userDao();
+    public abstract AuditLogDao auditLogDao();
+    public abstract NotificationDao notificationDao();
 }

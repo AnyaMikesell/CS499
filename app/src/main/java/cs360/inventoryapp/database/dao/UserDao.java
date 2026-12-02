@@ -19,6 +19,7 @@
 
 package cs360.inventoryapp.database.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
@@ -33,32 +34,37 @@ import cs360.inventoryapp.enums.UserStatus;
 //TODO: add login attempt cap
 //TODO: add password complexity requirements
 //TODO: complete undo action functionality
+//TODO: implement repositories for each DAO
 
 @Dao
 public interface UserDao {
     // Create user by admin
     @Insert
-    void createUserByAdmin(UserEntity user);
+    void createUser(UserEntity user);
 
     // Activate user account by user
     @Insert
     void activateUser(UserEntity user);
 
+    // Soft delete user (deactivate account)
+    @Query("UPDATE users SET status = :status WHERE user_id = :userId")
+    void removeUser(long userId, UserStatus status);
+
     // Get user list
     @Query("SELECT * FROM users")
-    List<UserEntity> getUserList();
+    LiveData<List<UserEntity>> getUserList();
 
     // Get user by employee ID
     @Query("SELECT * FROM users WHERE employee_id = :employeeId")
-    UserEntity getUserByEmployeeId(String employeeId);
+    LiveData<UserEntity> getUserByEmployeeId(String employeeId);
 
     // Get user by user ID
     @Query("SELECT * FROM users WHERE user_id = :userId")
-    UserEntity getUserByUserId(long userId);
+    LiveData<UserEntity> getUserByUserId(long userId);
 
-    // Get online users count
-    @Query("SELECT COUNT(*) FROM users WHERE is_online = :status")
-    int getOnlineUsersCount(UserOnlineStatus status);
+    // Get password hash by employee ID
+    @Query("SELECT password_hash FROM users WHERE employee_id = :employeeId")
+    LiveData<String> getPasswordHashByEmployeeId(String employeeId);
 
     // Update user online status
     @Query("UPDATE users SET is_online = :status WHERE user_id = :userId")
@@ -67,20 +73,4 @@ public interface UserDao {
     // Update user role
     @Query("UPDATE users SET role = :newRole WHERE user_id = :userId")
     void updateUserRole(long userId, String newRole);
-
-    // Soft delete user (deactivate account)
-    @Query("UPDATE users SET status = :status WHERE user_id = :userId")
-    void removeUser(long userId, UserStatus status);
-
-    // Get password hash by employee ID
-    @Query("SELECT password_hash FROM users WHERE employee_id = :employeeId")
-    String getPasswordHashByEmployeeId(String employeeId);
-
-    // Get total number of recently hired employees whose accounts need activated
-    @Query("SELECT COUNT(*) FROM users WHERE status = :status")
-    int getTotalNewHires(UserStatus status);
-
-    // Get total number of recently fired employees whose accounts need deactivated
-    @Query("SELECT COUNT(*) FROM users WHERE status = :status")
-    int getTotalNewFires(UserStatus status);
 }

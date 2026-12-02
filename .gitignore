@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+/original_db_methods.md
+/db_methods.md

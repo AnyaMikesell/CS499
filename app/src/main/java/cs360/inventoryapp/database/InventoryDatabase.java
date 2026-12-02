@@ -521,7 +521,7 @@ public class InventoryDatabase extends SQLiteOpenHelper {
             return this.userId;
         }
         // Method to get new hire/fire employee ID
-        public String getEmployeeId() {
+        public String getNewHireFireEmployeeId() {
             return this.employeeId;
         }
         // Method to get new hire/fire full name
@@ -541,7 +541,7 @@ public class InventoryDatabase extends SQLiteOpenHelper {
             this.newStatus = newStatus;
         }
         // Method to get new hire/fire timestamp
-        public long getTimestamp() {
+        public long getNewHireFireTimestamp() {
             return this.timestamp;
         }
     }
@@ -588,7 +588,7 @@ public class InventoryDatabase extends SQLiteOpenHelper {
             this.isRead = isRead;
         }
         // Method to get notification timestamp
-        public long getTimestamp() {
+        public long getNotificationTimestamp() {
             return this.timestamp;
         }
     }
@@ -656,7 +656,7 @@ public class InventoryDatabase extends SQLiteOpenHelper {
             return this.status;
         }
         // Method to get order date
-        public long getOrderTimestamp() {
+        public long getPurchaseOrderTimestamp() {
             return this.orderTimestamp;
         }
     }

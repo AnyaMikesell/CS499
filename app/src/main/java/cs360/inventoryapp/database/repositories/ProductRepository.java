@@ -1,0 +1,113 @@
+/*
+ * FILE: ProductRepository.java
+ *
+ * PURPOSE: This file implements the ProductRepository class, which is responsible
+ * for abstracting database operations related to inventory products.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/01/2026
+ * LAST REVISED: 12/01/2026
+ *
+ * RESPONSIBILITIES:
+ * - Fetches data from the database.
+ * - Provides methods to perform CRUD operations on inventory products.
+ * - Communicates with the ProductDao to perform database operations.
+ * - Cleans and formats data before returning it to the UI/View layer.
+ */
+
+package cs360.inventoryapp.database.repositories;
+
+import androidx.lifecycle.LiveData;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+
+import cs360.inventoryapp.config.InventoryConfig;
+import cs360.inventoryapp.database.dao.ProductDao;
+import cs360.inventoryapp.database.entities.ProductBatchEntity;
+import cs360.inventoryapp.database.entities.ProductEntity;
+import cs360.inventoryapp.database.models.InventoryDisplayMetrics;
+import cs360.inventoryapp.database.models.InventoryListItem;
+import cs360.inventoryapp.database.models.ProductDetails;
+
+public class ProductRepository {
+    // Get product DAO and executor service from InventoryApplication
+    private final ProductDao productDao;
+    private final ExecutorService executorService;
+    private final LiveData<List<InventoryListItem>> allInventoryListProducts;
+    public ProductRepository(ProductDao productDao, ExecutorService executorService) {
+        this.productDao = productDao;
+        this.executorService = executorService;
+        // Landing screen is inventory grid list
+        allInventoryListProducts = productDao.getInventoryItemList();
+    }
+
+    // Wrapper method to insert product into database
+    // Must use executor service to avoid blocking the UI
+    public void insertProduct(ProductEntity product) {
+        executorService.execute(() -> productDao.insertProduct(product));
+    }
+
+    // Wrapper method to insert product batch into database
+    // Must use executor service to avoid blocking the UI
+    public void insertBatch(ProductBatchEntity batch) {
+        executorService.execute(() -> productDao.insertBatch(batch));
+    }
+
+    // Wrapper method returns all inventory list products
+    // LiveData notifies observers when data changes
+    public LiveData<List<InventoryListItem>> getInventoryItemList() {
+        return allInventoryListProducts;
+    }
+
+    // Wrapper method to get all products
+    public LiveData<List<ProductEntity>> getAllProducts() {
+        return productDao.getAllProducts();
+    }
+
+    // Wrapper method to get product by ID
+    public LiveData<ProductEntity> getProductById(long itemId) {
+        return productDao.getProductById(itemId);
+    }
+
+    // Wrapper method to get product details by ID
+    public LiveData<ProductDetails> getProductDetailsById(long itemId) {
+        return productDao.getProductDetailsById(itemId);
+    }
+
+    // Wrapper method to get inventory display metrics
+    public LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics() {
+        return productDao.getInventoryDisplayMetrics(InventoryConfig.LOW_STOCK_THRESHOLD, InventoryConfig.currentTime);
+    }
+
+    // Wrapper method to update product
+    // Executor service is used to avoid blocking the UI
+    public void updateProduct(ProductEntity product) {
+        executorService.execute(() -> productDao.updateProduct(product));
+    }
+
+    // Wrapper method to update product quantity
+    // Executor service is used to avoid blocking the UI
+    public void updateQuantity(long batchId, int newQuantity) {
+        executorService.execute(() ->
+                productDao.updateQuantity(batchId, newQuantity, InventoryConfig.currentTime));
+    }
+
+    // Wrapper method to update product location
+    // Executor service is used to avoid blocking the UI
+    public void updateLocation(long itemId, String newLocation) {
+        executorService.execute(() ->
+                productDao.updateLocation(itemId, newLocation, InventoryConfig.currentTime));
+    }
+
+    // Wrapper method to soft-delete product
+    // Executor service is used to avoid blocking the UI
+    public void remove(long itemId) {
+        executorService.execute(() ->
+                productDao.softDelete(itemId, InventoryConfig.currentTime));
+    }
+}

@@ -25,6 +25,8 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import java.util.List;
+
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserStatus;
 import cs360.inventoryapp.permissions.UserRole;
@@ -136,7 +138,7 @@ public class UserEntity {
     }
 
     // Method to get a user's online status
-    public UserOnlineStatus getOnline() {
+    public UserOnlineStatus getOnlineStatus() {
         return this.isOnline;
     }
 }

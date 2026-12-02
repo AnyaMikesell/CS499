@@ -19,6 +19,7 @@
 
 package cs360.inventoryapp.database.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -29,58 +30,96 @@ import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.ProductEntity;
+import cs360.inventoryapp.database.models.InventoryDisplayMetrics;
 import cs360.inventoryapp.database.models.InventoryListItem;
+import cs360.inventoryapp.database.entities.ProductBatchEntity;
+import cs360.inventoryapp.database.models.ProductDetails;
 
 @Dao
 public interface ProductDao {
     // Create/Insert new product
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(ProductEntity product);
+    // If product already exists, replace existing data with the new product data
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    void insertProduct(ProductEntity product);
+
+    // Create/Insert new product batch
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    void insertBatch(ProductBatchEntity batch);
 
     // Get all products
     @Query("SELECT * FROM products")
-    List<ProductEntity> getAllProducts();
+    LiveData<List<ProductEntity>> getAllProducts();
 
     // Get all products for inventory list item grid
-    @Query("SELECT item_id AS id, image_path AS imagePath, title, location, quantity, " +
-            "expiration FROM products WHERE is_active = 1")
-    List<InventoryListItem> getInventoryItemList();
+    // Quantity lives in product_batches table so left table join is needed
+    @Query("SELECT " +
+            "products.item_id AS id, " +
+            "products.image_path AS imagePath, " +
+            "products.title AS title, " +
+            "products.location AS location, " +
+            // Calculate total quantity for each product; if null, value summed is 0
+            "COALESCE(SUM(batches.quantity), 0) AS quantity " +
+            "FROM products " +
+            "LEFT JOIN product_batches batches ON products.item_id = batches.product_id " +
+            // Only active inventory products
+            "WHERE is_active = 1 " +
+            "GROUP BY products.item_id")
+    LiveData<List<InventoryListItem>> getInventoryItemList();
 
     // Get product by ID
     @Query("SELECT * FROM products WHERE item_id = :itemId")
-    ProductEntity getProductById(long itemId);
+    LiveData<ProductEntity> getProductById(long itemId);
 
-    // Get the total number of products
-    @Query("SELECT COUNT(*) FROM products")
-    long getTotalProducts();
+    // Get product details by ID
+    @Query("SELECT " +
+            "products.item_id AS itemId, " +
+            "products.title AS title, " +
+            "products.description AS description, " +
+            "products.location AS location, " +
+            "products.image_path AS imagePath, " +
+            "products.is_active AS isActive, " +
+            // Calculate total quantity for each product; if null, value summed is 0
+            "COALESCE(SUM(batches.quantity), 0) AS totalQuantity, " +
+            // Calculate nearest expiration date
+            // Nearest expiration date (Instant) is least ms since epoch
+            "MIN(batches.expiration) AS nearestExpiration, " +
+            // Calculate last modified date
+            // Equivalent to maximum/greatest ms since epoch
+            "COALESCE(MAX(batches.modified), 0) AS lastModified " +
+            "FROM products " +
+            "LEFT JOIN product_batches batches ON products.item_id = batches.product_id " +
+            "WHERE products.item_id = :itemId " +
+            "GROUP BY products.item_id")
+    LiveData<ProductDetails> getProductDetailsById(long itemId);
 
-    // Get the total number of active products
-    @Query("SELECT COUNT(*) FROM products WHERE is_active = 1")
-    long getTotalActiveProducts();
-
-    // Get the total number of inactive products
-    @Query("SELECT COUNT(*) FROM products WHERE is_active = 0")
-    long getTotalInactiveProducts();
-
-    // Get the total quantity across all products
-    @Query("SELECT SUM(quantity) FROM products WHERE is_active = 1")
-    long getTotalQuantity();
-
-    // Get the total number of products with a low quantity
-    @Query("SELECT COUNT(*) FROM products WHERE quantity <= :lowStockThreshold AND is_active = 1")
-    long getLowStockCount(int lowStockThreshold);
-
-    // Get the total number of expired products (active only)
-    @Query("SELECT COUNT(*) FROM products WHERE expiration < :currentDate AND is_active = 1")
-    long getExpiredProductsCount(Instant currentDate);
+    // Get the inventory display metrics
+    @Query("SELECT " +
+            "(SELECT COUNT(*) FROM products WHERE is_active = 1) AS totalProductsCount, " +
+            "(SELECT COALESCE(SUM(batches.quantity), 0) " +
+            "FROM product_batches batches " +
+            "INNER JOIN products prods ON batches.product_id = prods.item_id " +
+            "WHERE prods.is_active = 1) AS totalQuantity, " +
+            "(SELECT COUNT(*) FROM ( " +
+            "SELECT prods.item_id " +
+            "FROM products prods " +
+            "LEFT JOIN product_batches batches ON prods.item_id = batches.product_id " +
+            "WHERE prods.is_active = 1 " +
+            "GROUP BY prods.item_id " +
+            "HAVING COALESCE(SUM(batches.quantity), 0) < :lowStockThreshold " +
+            ")) AS lowStockCount, " +
+            "(SELECT COALESCE(SUM(batches.quantity), 0) " +
+            "FROM product_batches batches " +
+            "INNER JOIN products prods ON batches.product_id = prods.item_id " +
+            "WHERE batches.expiration IS NOT NULL AND batches.expiration < :currentDate AND prods.is_active = 1) AS expiredProductsCount")
+    LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics(int lowStockThreshold, Instant currentDate);
 
     // Basic product update
     @Update
-    void update(ProductEntity product);
+    void updateProduct(ProductEntity product);
 
     // Update product quantity
-    @Query("UPDATE products SET quantity = :newQuantity, modified = :modified WHERE item_id = :itemId")
-    void updateQuantity(long itemId, int newQuantity, Instant modified);
+    @Query("UPDATE product_batches SET quantity = :newQuantity, modified = :modified WHERE batch_id = :batchId")
+    void updateQuantity(long batchId, int newQuantity, Instant modified);
 
     // Update product location
     @Query("UPDATE products SET location = :newLocation, modified = :modified WHERE item_id = :itemId")

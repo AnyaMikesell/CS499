@@ -19,6 +19,7 @@
 
 package cs360.inventoryapp.database.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -33,13 +34,13 @@ import cs360.inventoryapp.database.entities.AuditLogEntity;
 public interface AuditLogDao {
     // Insert/create audit log
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public void insertAuditLog(AuditLogEntity auditLog);
+    public void createAuditLog(AuditLogEntity auditLog);
 
     // Get all audit logs in descending order
     @Query("SELECT * FROM audit_logs ORDER BY timestamp DESC")
-    public List<AuditLogEntity> getAllAuditLogs();
+    public LiveData<List<AuditLogEntity>> getAllAuditLogs();
 
     // Get all audit logs from the last week
     @Query("SELECT * FROM audit_logs WHERE timestamp >= :weekAgo ORDER BY timestamp DESC")
-    public List<AuditLogEntity> getAuditLogsFromLastWeek(Instant weekAgo);
+    public LiveData<List<AuditLogEntity>> getAuditLogsFromLastWeek(Instant weekAgo);
 }

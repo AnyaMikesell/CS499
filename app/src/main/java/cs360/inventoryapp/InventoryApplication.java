@@ -22,18 +22,40 @@ import android.app.Application;
 
 import androidx.room.Room;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.migrations.DatabaseMigrations;
+import cs360.inventoryapp.database.repositories.AuditLogRepository;
+import cs360.inventoryapp.database.repositories.NotificationRepository;
+import cs360.inventoryapp.database.repositories.ProductRepository;
+import cs360.inventoryapp.database.repositories.UserRepository;
 
 public class InventoryApplication extends Application {
-    // Instantiate singleton instance of database
+    // Declare shared singleton instance of database
     private InventoryRoomDatabase database;
+
+    // Declare ExecutorService instance for database operations
+    // This ensures database operations and UI operations run on separate threads
+    private ExecutorService executorService;
+
+    // Declare shared repository instances
+    private ProductRepository productRepository;
+    private UserRepository userRepository;
+    private AuditLogRepository auditLogRepository;
+    private NotificationRepository notificationRepository;
 
     // Create database when application is created
     // Ensure that migrations are applied
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Create executor service
+        executorService = Executors.newSingleThreadExecutor();
+
+        // Build the database
         database = Room.databaseBuilder(
                 getApplicationContext(),
                 InventoryRoomDatabase.class,
@@ -41,8 +63,11 @@ public class InventoryApplication extends Application {
         ).addMigrations(
                 DatabaseMigrations.MIGRATION_6_7
         ).build();
-    }
-    public InventoryRoomDatabase getDatabase() {
-        return database;
+
+        // Create repository instances
+        productRepository = new ProductRepository(database.productDao(), executorService);
+        userRepository = new UserRepository(database.userDao(), executorService);
+        auditLogRepository = new AuditLogRepository(database.auditLogDao(), executorService);
+        notificationRepository = new NotificationRepository(database.notificationDao(), executorService);
     }
 }

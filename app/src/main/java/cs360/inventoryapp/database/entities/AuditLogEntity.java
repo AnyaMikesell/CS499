@@ -73,7 +73,7 @@ public class AuditLogEntity {
     @ColumnInfo(name = "item_id")
     private long itemId;
     @NonNull
-    private final Instant timestamp; //*default
+    private final Instant timestamp;
 
     public AuditLogEntity(long id, long userId, long affectedUserId, @NonNull String action, @NonNull String description,
                    long itemId, @NonNull Instant timestamp) {

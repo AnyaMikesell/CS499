@@ -19,6 +19,7 @@
 
 package cs360.inventoryapp.database.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -34,17 +35,17 @@ import cs360.inventoryapp.enums.NotificationFilters;
 public interface NotificationDao {
     // Create/Insert new notification
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(NotificationEntity notification);
+    void createNotification(NotificationEntity notification);
 
     // Get list of all notifications
     @Query("SELECT * FROM notifications WHERE is_read = :filter ORDER BY timestamp DESC")
-    List<NotificationEntity> getAllNotifications(NotificationFilters filter);
+    LiveData<List<NotificationEntity>> getAllNotifications(NotificationFilters filter);
 
     // Update notification status
     @Query("UPDATE notifications SET is_read = :isRead WHERE notification_id = :notificationId")
-    void update(long notificationId, boolean isRead);
+    void updateNotification(long notificationId, boolean isRead);
 
     // Delete notification
     @Delete
-    void delete(NotificationEntity notification);
+    void deleteNotification(NotificationEntity notification);
 }
