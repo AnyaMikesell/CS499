@@ -100,47 +100,52 @@ public class ProductRepository {
     // Wrapper method to update product
     // Executor service is used to avoid blocking the UI
     public void updateProduct(ProductEntity product) {
-        try {
-            executorService.execute(() -> productDao.updateProduct(product));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("ProductRepository", "Failed to update product.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                productDao.updateProduct(product);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to update product.", e);
+            }
+        });
     }
 
     // Wrapper method to update product quantity
     // Executor service is used to avoid blocking the UI
     public void updateQuantity(long batchId, int newQuantity) {
-        try {
-            executorService.execute(() ->
-                    productDao.updateQuantity(batchId, newQuantity, InventoryConfig.getCurrentTime()));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("ProductRepository", "Failed to update product quantity.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                productDao.updateQuantity(batchId, newQuantity, InventoryConfig.getCurrentTime());
+            } catch(Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to update product quantity.", e);
+            }
+        });
     }
 
     // Wrapper method to update product location
     // Executor service is used to avoid blocking the UI
     public void updateLocation(long itemId, String newLocation) {
-        try {
-            executorService.execute(() ->
-                    productDao.updateLocation(itemId, newLocation, InventoryConfig.getCurrentTime()));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("ProductRepository", "Failed to update product location.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                productDao.updateLocation(itemId, newLocation, InventoryConfig.getCurrentTime());
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to update product location.", e);
+            }
+        });
     }
 
     // Wrapper method to soft-delete product
     // Executor service is used to avoid blocking the UI
     public void remove(long itemId) {
-        try {
-            executorService.execute(() ->
-                    productDao.softDelete(itemId, InventoryConfig.getCurrentTime()));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("ProductRepository", "Failed to remove product.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                productDao.softDelete(itemId, InventoryConfig.getCurrentTime());
+            } catch(Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to remove product.", e);
+            }
+    });
     }
 }

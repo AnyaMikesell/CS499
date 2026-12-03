@@ -71,10 +71,6 @@ public class UserViewModel extends AndroidViewModel {
         return repository.getUserByUserId(userId);
     }
 
-    public LiveData<String> getPasswordHashByEmployeeId(String employeeId) {
-        return repository.getPasswordHashByEmployeeId(employeeId);
-    }
-
     public void updateUserRole(long userId, String newRole) {
         repository.updateUserRole(userId, newRole);
     }

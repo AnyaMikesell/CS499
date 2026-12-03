@@ -20,19 +20,26 @@
 
 package cs360.inventoryapp.viewmodels;
 
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
 import java.util.List;
 
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.database.repositories.AuditLogRepository;
 
-public class AuditLogViewModel {
+public class AuditLogViewModel extends AndroidViewModel {
     private final AuditLogRepository repository;
     private final LiveData<List<AuditLogEntity>> auditLogs;
 
-    public AuditLogViewModel(AuditLogRepository repository) {
-        this.repository = repository;
+    public AuditLogViewModel(@NonNull Application application) {
+        super(application);
+        InventoryApplication app = (InventoryApplication) application;
+        repository = app.getAuditLogRepository();
         auditLogs = repository.getAllAuditLogs();
     }
 

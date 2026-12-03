@@ -19,5 +19,40 @@
 
 package cs360.inventoryapp.common;
 
+import cs360.inventoryapp.database.entities.UserEntity;
+
 public class AuthResult {
+    private final boolean success;
+    private final String message;
+    private final UserEntity user;
+
+    private AuthResult(boolean success, String message, UserEntity user) {
+        this.success = success;
+        this.message = message;
+        this.user = user;
+    }
+
+    // Factory methods for creating AuthResult instances
+    // Successful instance; query succeeded
+    public static AuthResult success(UserEntity user) {
+        return new AuthResult(true, null, user);
+    }
+
+    // Failed instance; query failed
+    public static AuthResult failure(String message) {
+        return new AuthResult(false, message, null);
+    }
+
+    // Verify success of query
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public UserEntity getUser() {
+        return user;
+    }
 }

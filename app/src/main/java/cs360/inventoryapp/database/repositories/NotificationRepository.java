@@ -44,13 +44,14 @@ public class NotificationRepository {
     }
 
     public void createNotification(NotificationEntity notification) {
-        try {
-            executorService.execute(() -> notificationDao.createNotification(notification));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("NotificationRepository", "Failed to create notification.", e);
-        }
-
+        executorService.execute(() -> {
+            try {
+                notificationDao.createNotification(notification);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("NotificationRepository", "Failed to create notification.", e);
+            }
+        });
     }
 
     public LiveData<List<NotificationEntity>> getAllNotifications() {
@@ -67,21 +68,25 @@ public class NotificationRepository {
 
     // Update notification read status
     public void updateNotification(long notificationId, boolean isRead) {
-        try {
-            executorService.execute(() -> notificationDao.updateNotification(notificationId, isRead));
-        } catch(Exception e) {
-            // Log error if query fails
-            Log.e("NotificationRepository", "Failed to update notification.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                notificationDao.updateNotification(notificationId, isRead);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("NotificationRepository", "Failed to update notification.", e);
+            }
+        });
     }
 
     // Delete notification from db
     public void deleteNotification(NotificationEntity notification) {
-        try {
-            executorService.execute(() -> notificationDao.deleteNotification(notification));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("NotificationRepository", "Failed to delete notification.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                notificationDao.deleteNotification(notification);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("NotificationRepository", "Failed to delete notification.", e);
+            }
+        });
     }
 }

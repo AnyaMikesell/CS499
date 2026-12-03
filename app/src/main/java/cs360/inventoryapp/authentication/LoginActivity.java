@@ -1,5 +1,6 @@
 package cs360.inventoryapp.authentication;
 
+import android.app.Application;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
@@ -11,10 +12,12 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import cs360.inventoryapp.BuildConfig;
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.activities.CreateAccountActivity;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.activities.InventoryDisplayActivity;
 import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.repositories.UserRepository;
 
 public class LoginActivity extends AppCompatActivity{
     private EditText mEmployeeIdLoginInput;
@@ -35,8 +38,11 @@ public class LoginActivity extends AppCompatActivity{
         // Add underlines to the link style button option
         mSignUp.setPaintFlags(mSignUp.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
 
+        Application application = (Application) getApplication();
+        InventoryApplication app = (InventoryApplication) application;
+
         // Create AuthManager instance
-        AuthManager authManager = new AuthManager(this);
+        AuthManager authManager = new AuthManager(app.getUserRepository());
 
         // Set click listeners for buttons
 
@@ -70,7 +76,7 @@ public class LoginActivity extends AppCompatActivity{
         }
 
         // Pass inputs to AuthManager class to handle login authentication
-        boolean success = authManager.login(employeeId, password);
+        boolean success = authManager.login(employeeId, password).isSuccess();
 
         // If login succeeds, open InventoryDisplay
         if (success) {

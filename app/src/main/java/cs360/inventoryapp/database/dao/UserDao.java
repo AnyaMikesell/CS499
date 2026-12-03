@@ -22,7 +22,9 @@ package cs360.inventoryapp.database.dao;
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import java.util.List;
 
@@ -43,7 +45,7 @@ public interface UserDao {
     void createUser(UserEntity user);
 
     // Activate user account by user
-    @Insert
+    @Update(onConflict = OnConflictStrategy.REPLACE)
     void activateUser(UserEntity user);
 
     // Soft delete user (deactivate account)
@@ -62,9 +64,18 @@ public interface UserDao {
     @Query("SELECT * FROM users WHERE user_id = :userId")
     LiveData<UserEntity> getUserByUserId(long userId);
 
+    // Authentication methods
+    // Get user by employee ID, not live data, one-time read
+    @Query("SELECT * FROM users WHERE employee_id = :employeeId")
+    UserEntity getUserForAuthentication(String employeeId);
+
+    // Get user by user ID
+    @Query("SELECT * FROM users WHERE user_id = :userId")
+    UserEntity getUserForAuthenticationByUserId(long userId);
+
     // Get password hash by employee ID
     @Query("SELECT password_hash FROM users WHERE employee_id = :employeeId")
-    LiveData<String> getPasswordHashByEmployeeId(String employeeId);
+    String getPasswordHashByEmployeeId(String employeeId);
 
     // Update user online status
     @Query("UPDATE users SET is_online = :status WHERE user_id = :userId")
@@ -73,4 +84,8 @@ public interface UserDao {
     // Update user role
     @Query("UPDATE users SET role = :newRole WHERE user_id = :userId")
     void updateUserRole(long userId, String newRole);
+
+    // Delete user by employeeID
+    @Query("DELETE FROM users WHERE employee_id = :employeeId")
+    void deleteUserByEmployeeId(String employeeId);
 }

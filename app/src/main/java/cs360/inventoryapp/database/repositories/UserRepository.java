@@ -26,7 +26,9 @@ import androidx.lifecycle.LiveData;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
+import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.UserEntity;
 import cs360.inventoryapp.enums.UserOnlineStatus;
@@ -64,22 +66,26 @@ public class UserRepository {
 
     // Wrapper method for activating user
     public void activateUser(UserEntity user) {
-        try {
-            executorService.execute(() -> userDao.activateUser(user));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("UserRepository", "Failed to activate user.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                userDao.activateUser(user);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to activate user.", e);
+            }
+        });
     }
 
     // Wrapper method for removing user
     public void removeUser(long userId) {
-        try {
-            executorService.execute(() -> userDao.removeUser(userId, UserStatus.DEACTIVATED));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("UserRepository", "Failed to remove user.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                userDao.removeUser(userId, UserStatus.DEACTIVATED);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to remove user.", e);
+            }
+        });
     }
 
     // Wrapper method for retrieving user by employee ID
@@ -92,28 +98,85 @@ public class UserRepository {
         return userDao.getUserByUserId(userId);
     }
 
-    // Wrapper method for retrieving password hash by employee ID
-    public LiveData<String> getPasswordHashByEmployeeId(String employeeId) {
-        return userDao.getPasswordHashByEmployeeId(employeeId);
+    // Authentication methods
+    // Wrapper method for retrieving user for authentication
+    public Future<DatabaseResult<UserEntity>> getUserForAuthentication(String employeeId) {
+        return executorService.submit(() -> {
+            try {
+                // Try to retrieve user by employee ID and return result if successful
+                UserEntity user = userDao.getUserForAuthentication(employeeId);
+                return DatabaseResult.querySuccess(user);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to retrieve user for authentication.", e);
+                return DatabaseResult.queryFailure("Failed to retrieve user account.");
+            }
+        });
     }
 
-    // Wrapper method for updating user role
-    public void updateUserRole(long userId, String newRole) {
-        try {
-            executorService.execute(() -> userDao.updateUserRole(userId, newRole));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("UserRepository", "Failed to update user role.", e);
-        }
+    // Wrapper method for retrieving user for authentication by user ID
+    public Future<DatabaseResult<UserEntity>> getUserForAuthenticationByUserId(long userId) {
+        return executorService.submit(() -> {
+            try {
+                // Try to retrieve user by user ID and return result if successful
+                UserEntity user = userDao.getUserForAuthenticationByUserId(userId);
+                return DatabaseResult.querySuccess(user);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to retrieve user for authentication.", e);
+                return DatabaseResult.queryFailure("Failed to retrieve user account.");
+            }
+        });
+    }
+
+    // Wrapper method for retrieving password hash by employee ID
+    public Future<DatabaseResult<String>> getPasswordHashByEmployeeId(String employeeId) {
+        return executorService.submit(() -> {
+            try {
+                // Try to retrieve password hash by employee ID and return result if successful
+                String passwordHash = userDao.getPasswordHashByEmployeeId(employeeId);
+                return DatabaseResult.querySuccess(passwordHash);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to retrieve password hash by employee ID.", e);
+                return DatabaseResult.queryFailure("Failed to retrieve password hash.");
+            }
+        });
     }
 
     // Wrapper method for updating user online status
     public void updateUserOnlineStatus(long userId, UserOnlineStatus status) {
-        try {
-            executorService.execute(() -> userDao.updateUserOnlineStatus(userId, status));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("UserRepository", "Failed to update user online status.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                userDao.updateUserOnlineStatus(userId, status);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to update user online status.", e);
+            }
+        });
+    }
+
+    // Wrapper method for updating user role
+    public void updateUserRole(long userId, String newRole) {
+        executorService.execute(() -> {
+            try {
+                userDao.updateUserRole(userId, newRole);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to update user role.", e);
+            }
+        });
+    }
+
+    // Wrapper method for deleting user by employee ID
+    public void deleteUserByEmployeeId(String employeeId) {
+        executorService.execute(() -> {
+            try {
+                userDao.deleteUserByEmployeeId(employeeId);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to delete user.", e);
+            }
+        });
     }
 }

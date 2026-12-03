@@ -48,12 +48,14 @@ public class AuditLogRepository {
 
     // Wrapper method for creating audit log
     public void createAuditLog(AuditLogEntity log) {
-        try {
-            executorService.execute(() -> auditLogDao.createAuditLog(log));
-        } catch (Exception e) {
-            // Log error if query fails
-            Log.e("AuditLogRepository", "Failed to create audit log.", e);
-        }
+        executorService.execute(() -> {
+            try {
+                auditLogDao.createAuditLog(log);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("AuditLogRepository", "Failed to create audit log.", e);
+            }
+        });
     }
 
     public LiveData<List<AuditLogEntity>> getAllAuditLogs() {
