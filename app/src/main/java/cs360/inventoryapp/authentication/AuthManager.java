@@ -1,4 +1,24 @@
-
+/*
+ * FILE: AuthManager.java
+ *
+ * PURPOSE: This file implements the AuthManager class, which is responsible for
+ * managing the authentication logic.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 4/02/2026
+ * LAST REVISED: 12/02/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage authentication actions.
+ * - Handle user logins.
+ * - Handle account creation.
+ * - Handle account activation.
+ * - Handle log out functionality.
+ */
 
 package cs360.inventoryapp.authentication;
 
@@ -81,7 +101,7 @@ public class AuthManager {
             if (!verified) {
                 loginAttempts++;
 
-                // Check if failed login attempts exceed the maximum limit
+                // Check if failed login attempts count exceeds the maximum limit
                 if (loginAttempts >= MAX_LOGIN_ATTEMPTS) {
                     isLocked = true;
                     return AuthResult.failure("Login failed too many times. Account is locked.");
@@ -111,8 +131,6 @@ public class AuthManager {
 
     // Method to handle account creation
     public boolean createAccountByAdmin(String employeeId, String fullName, UserRole role) {
-        long userId;
-
         // Verify that all required fields are filled in
         if (employeeId == null || employeeId.isEmpty()) return false;
         if (fullName == null || fullName.isEmpty()) return false;

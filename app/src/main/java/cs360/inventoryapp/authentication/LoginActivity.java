@@ -1,3 +1,21 @@
+/*
+ * FILE: LoginActivity.java
+ *
+ * PURPOSE: This file implements the LoginActivity class, which is responsible for
+ * managing the login functionality.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/02/2026
+ * LAST REVISED: 12/02/2026
+ *
+ * RESPONSIBILITIES:
+ * - Handle user logins.
+ */
+
 package cs360.inventoryapp.authentication;
 
 import android.app.Application;

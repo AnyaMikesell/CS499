@@ -1,4 +1,20 @@
-
+/*
+ * FILE: LoginViewModel.java
+ *
+ * PURPOSE: This file implements the LoginViewModel class, which is responsible for
+ * interacting with the authentication logic.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/02/2026
+ * LAST REVISED: 12/02/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage user logins.
+ */
 
 package cs360.inventoryapp.viewmodels;
 
