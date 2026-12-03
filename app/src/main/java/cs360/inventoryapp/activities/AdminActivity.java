@@ -2,7 +2,6 @@ package cs360.inventoryapp.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,7 +13,6 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
@@ -24,7 +22,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,10 +29,8 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import cs360.inventoryapp.InventoryAdapter;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.UsersAdapter;
 import cs360.inventoryapp.authentication.AuthManager;
@@ -43,7 +38,7 @@ import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.InventoryDatabase;
 import cs360.inventoryapp.permissions.PermissionManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class AdminActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {

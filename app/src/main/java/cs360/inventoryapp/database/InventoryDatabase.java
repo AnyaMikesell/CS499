@@ -29,7 +29,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class InventoryDatabase extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "inventory.db";

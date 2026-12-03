@@ -10,16 +10,17 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
  * - Provides methods to perform CRUD operations on inventory products.
  * - Communicates with the ProductDao to perform database operations.
- * - Cleans and formats data before returning it to the UI/View layer.
  */
 
 package cs360.inventoryapp.database.repositories;
+
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
@@ -49,13 +50,25 @@ public class ProductRepository {
     // Wrapper method to insert product into database
     // Must use executor service to avoid blocking the UI
     public void insertProduct(ProductEntity product) {
-        executorService.execute(() -> productDao.insertProduct(product));
+        executorService.execute(() -> {
+            try {
+                productDao.insertProduct(product);
+            } catch (Exception e) {
+                Log.e("ProductRepository ", "Failed to insert product. ", e);
+            }
+        });
     }
 
     // Wrapper method to insert product batch into database
     // Must use executor service to avoid blocking the UI
     public void insertBatch(ProductBatchEntity batch) {
-        executorService.execute(() -> productDao.insertBatch(batch));
+        executorService.execute(() -> {
+            try {
+                productDao.insertBatch(batch);
+            } catch (Exception e) {
+                Log.e("ProductRepository ", "Failed to insert product batch. ", e);
+            }
+        });
     }
 
     // Wrapper method returns all inventory list products
@@ -81,33 +94,53 @@ public class ProductRepository {
 
     // Wrapper method to get inventory display metrics
     public LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics() {
-        return productDao.getInventoryDisplayMetrics(InventoryConfig.LOW_STOCK_THRESHOLD, InventoryConfig.currentTime);
+        return productDao.getInventoryDisplayMetrics(InventoryConfig.LOW_STOCK_THRESHOLD, InventoryConfig.getCurrentTime());
     }
 
     // Wrapper method to update product
     // Executor service is used to avoid blocking the UI
     public void updateProduct(ProductEntity product) {
-        executorService.execute(() -> productDao.updateProduct(product));
+        try {
+            executorService.execute(() -> productDao.updateProduct(product));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("ProductRepository", "Failed to update product.", e);
+        }
     }
 
     // Wrapper method to update product quantity
     // Executor service is used to avoid blocking the UI
     public void updateQuantity(long batchId, int newQuantity) {
-        executorService.execute(() ->
-                productDao.updateQuantity(batchId, newQuantity, InventoryConfig.currentTime));
+        try {
+            executorService.execute(() ->
+                    productDao.updateQuantity(batchId, newQuantity, InventoryConfig.getCurrentTime()));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("ProductRepository", "Failed to update product quantity.", e);
+        }
     }
 
     // Wrapper method to update product location
     // Executor service is used to avoid blocking the UI
     public void updateLocation(long itemId, String newLocation) {
-        executorService.execute(() ->
-                productDao.updateLocation(itemId, newLocation, InventoryConfig.currentTime));
+        try {
+            executorService.execute(() ->
+                    productDao.updateLocation(itemId, newLocation, InventoryConfig.getCurrentTime()));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("ProductRepository", "Failed to update product location.", e);
+        }
     }
 
     // Wrapper method to soft-delete product
     // Executor service is used to avoid blocking the UI
     public void remove(long itemId) {
-        executorService.execute(() ->
-                productDao.softDelete(itemId, InventoryConfig.currentTime));
+        try {
+            executorService.execute(() ->
+                    productDao.softDelete(itemId, InventoryConfig.getCurrentTime()));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("ProductRepository", "Failed to remove product.", e);
+        }
     }
 }

@@ -10,16 +10,17 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
  * - Provides methods to perform CRUD operations on inventory audit logs.
  * - Communicates with the AuditLogDao to perform database operations.
- * - Cleans and formats data before returning it to the UI/View layer.
  */
 
 package cs360.inventoryapp.database.repositories;
+
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
@@ -45,8 +46,14 @@ public class AuditLogRepository {
         this.executorService = executorService;
     }
 
+    // Wrapper method for creating audit log
     public void createAuditLog(AuditLogEntity log) {
-        executorService.execute(() -> auditLogDao.createAuditLog(log));
+        try {
+            executorService.execute(() -> auditLogDao.createAuditLog(log));
+        } catch (Exception e) {
+            // Log error if query fails
+            Log.e("AuditLogRepository", "Failed to create audit log.", e);
+        }
     }
 
     public LiveData<List<AuditLogEntity>> getAllAuditLogs() {
@@ -54,6 +61,6 @@ public class AuditLogRepository {
     }
 
     public LiveData<List<AuditLogEntity>> getAuditLogsFromLastWeek() {
-        return auditLogDao.getAuditLogsFromLastWeek(InventoryConfig.WEEK_AGO);
+        return auditLogDao.getAuditLogsFromLastWeek(InventoryConfig.getWeekAgo());
     }
 }

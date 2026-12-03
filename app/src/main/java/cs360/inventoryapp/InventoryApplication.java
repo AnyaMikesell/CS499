@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 11/30/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage the Room database.
@@ -69,5 +69,21 @@ public class InventoryApplication extends Application {
         userRepository = new UserRepository(database.userDao(), executorService);
         auditLogRepository = new AuditLogRepository(database.auditLogDao(), executorService);
         notificationRepository = new NotificationRepository(database.notificationDao(), executorService);
+    }
+
+    public ProductRepository getProductRepository() {
+        return this.productRepository;
+    }
+
+    public UserRepository getUserRepository() {
+        return this.userRepository;
+    }
+
+    public AuditLogRepository getAuditLogRepository() {
+        return this.auditLogRepository;
+    }
+
+    public NotificationRepository getNotificationRepository() {
+        return this.notificationRepository;
     }
 }

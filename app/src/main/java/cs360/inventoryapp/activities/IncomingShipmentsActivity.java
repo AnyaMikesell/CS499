@@ -27,7 +27,7 @@ import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.InventoryDatabase;
 import cs360.inventoryapp.permissions.PermissionManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class IncomingShipmentsActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {

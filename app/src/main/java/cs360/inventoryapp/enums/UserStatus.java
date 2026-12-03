@@ -1,8 +1,8 @@
 /*
  * FILE: UserStatus.java
  *
- * PURPOSE: This file implements the UserStatus class, which is responsible
- * for managing user statuses in the inventory management system.
+ * PURPOSE: This file implements the UserStatus enum, which is responsible
+ * for defining user/employee statuses in the inventory management system.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,10 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage user statuses.
+ * - Define user statuses.
  */
 
 package cs360.inventoryapp.enums;
@@ -21,6 +21,8 @@ package cs360.inventoryapp.enums;
 public enum UserStatus {
     PENDING_HIRE,
     PENDING_FIRE,
+    // This is the fallback default for any unrecognized values
+    // or database errors.
     ACTIVE,
     DEACTIVATED;
 }

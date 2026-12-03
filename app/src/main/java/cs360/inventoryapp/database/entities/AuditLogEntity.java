@@ -2,7 +2,7 @@
  * FILE: AuditLogEntity.java
  *
  * PURPOSE: This file implements the AuditLogEntity class, which represents
- * the inventory audit log Room Entity within the database.
+ * the inventory audit log Room Entity.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,12 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage inventory audit logs.
+ * - Define audit log entity.
+ * - Define audit_logs table and columns.
+ * - Define foreign key relationships and indices.
  *
  * NOTE: Maintains original database's column names using snake case.
  * This maintains compatibility with the previously stored data while
@@ -38,17 +40,17 @@ import java.time.Instant;
                 entity = UserEntity.class,
                 parentColumns = "user_id",
                 childColumns = "user_id",
-                onDelete = ForeignKey.CASCADE
+                onDelete = ForeignKey.SET_NULL
         ), @ForeignKey(
                 entity = ProductEntity.class,
                 parentColumns = "item_id",
                 childColumns = "item_id",
-                onDelete = ForeignKey.CASCADE
+                onDelete = ForeignKey.SET_NULL
         ), @ForeignKey(
                 entity = UserEntity.class,
                 parentColumns = "user_id",
                 childColumns = "affected_user_id",
-                onDelete = ForeignKey.CASCADE
+                onDelete = ForeignKey.SET_NULL
         )},
         indices = {
                 @Index(value = "user_id"),
@@ -61,9 +63,9 @@ public class AuditLogEntity {
     @ColumnInfo(name = "log_id")
     private final long id;
     @ColumnInfo(name = "user_id")
-    private long userId;
+    private final long userId;
     @ColumnInfo(name = "affected_user_id")
-    private long affectedUserId;
+    private Long affectedUserId;
     @NonNull
     @ColumnInfo(name = "inventory_action")
     private final String action;
@@ -71,12 +73,12 @@ public class AuditLogEntity {
     @ColumnInfo(name = "action_description")
     private final String description;
     @ColumnInfo(name = "item_id")
-    private long itemId;
+    private Long itemId;
     @NonNull
     private final Instant timestamp;
 
-    public AuditLogEntity(long id, long userId, long affectedUserId, @NonNull String action, @NonNull String description,
-                   long itemId, @NonNull Instant timestamp) {
+    public AuditLogEntity(long id, long userId, Long affectedUserId, @NonNull String action, @NonNull String description,
+                   Long itemId, @NonNull Instant timestamp) {
         this.id = id;
         this.userId = userId;
         this.affectedUserId = affectedUserId;
@@ -89,16 +91,11 @@ public class AuditLogEntity {
     // Overloaded constructor for setting defaults
     @Ignore
     public AuditLogEntity(long userId, @NonNull String action, @NonNull String description, @NonNull Instant timestamp) {
-        this(0, userId, 0, action, description, 0, timestamp);
+        this(0, userId, null, action, description, null, timestamp);
     }
 
     // Fluent setters to enable chaining
-    public AuditLogEntity setUserId(long userId) {
-        this.userId = userId;
-        return this;
-    }
-
-    public AuditLogEntity setAffectedUserId(long affectedUserId) {
+    public AuditLogEntity setAffectedUserId(Long affectedUserId) {
         this.affectedUserId = affectedUserId;
         return this;
     }
@@ -109,37 +106,40 @@ public class AuditLogEntity {
     }
 
     // Method to get audit log ID
-    public long getAuditLogId() {
+    public long getId() {
         return this.id;
     }
 
     // Method to get audit log user ID
-    public long getAuditLogUserId() {
+    public long getUserId() {
         return this.userId;
     }
 
     // Method to get audit log affected user ID
-    public long getAffectedUserId() {
+    public Long getAffectedUserId() {
         return this.affectedUserId;
     }
 
     // Method to get audit log action
-    public String getAuditAction() {
+    @NonNull
+    public String getAction() {
         return this.action;
     }
 
     // Method to get audit log description
-    public String getAuditLogDescription() {
+    @NonNull
+    public String getDescription() {
         return this.description;
     }
 
     // Method to get audit log timestamp
-    public Instant getAuditLogTimestamp() {
+    @NonNull
+    public Instant getTimestamp() {
         return this.timestamp;
     }
 
     // Method to get audit log item ID
-    public long getAuditLogItemId() {
+    public Long getItemId() {
         return this.itemId;
     }
 }

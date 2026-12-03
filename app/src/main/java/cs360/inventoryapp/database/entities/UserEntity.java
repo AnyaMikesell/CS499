@@ -2,7 +2,7 @@
  * FILE: UserEntity.java
  *
  * PURPOSE: This file implements the UserEntity class, which represents
- * the inventory user Room Entity within the database.
+ * the inventory user Room Entity.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,12 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage inventory users.
+ * - Define user entity.
+ * - Define users table and columns.
+ * - Define foreign key relationships and indices.
  */
 
 package cs360.inventoryapp.database.entities;
@@ -25,11 +27,9 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-import java.util.List;
-
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserStatus;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 @Entity(tableName = "users",
         indices = {
@@ -78,7 +78,7 @@ public class UserEntity {
     }
 
     // Fluent setter
-    public UserEntity setOnlineStatus(UserOnlineStatus isOnline) {
+    public UserEntity setIsOnline(UserOnlineStatus isOnline) {
         this.isOnline = isOnline;
         return this;
     }
@@ -138,7 +138,8 @@ public class UserEntity {
     }
 
     // Method to get a user's online status
-    public UserOnlineStatus getOnlineStatus() {
+    @NonNull
+    public UserOnlineStatus getIsOnline() {
         return this.isOnline;
     }
 }

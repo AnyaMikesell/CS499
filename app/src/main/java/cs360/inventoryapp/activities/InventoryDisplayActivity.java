@@ -1,18 +1,11 @@
 package cs360.inventoryapp.activities;
 
-import android.Manifest;
-import android.app.Dialog;
-import android.content.ContentValues;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -23,7 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -39,7 +31,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import cs360.inventoryapp.BuildConfig;
 import cs360.inventoryapp.InventoryAdapter;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
@@ -47,7 +38,7 @@ import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.InventoryDatabase;
 import cs360.inventoryapp.permissions.PermissionManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class InventoryDisplayActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {

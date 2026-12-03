@@ -1,6 +1,6 @@
 package cs360.inventoryapp.authentication;
 
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 // Manages current session by identifying the user and managing logins, logouts, and userId and role accessor methods.
 public class SessionManager {

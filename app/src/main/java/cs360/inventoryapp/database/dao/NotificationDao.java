@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage notifications.
@@ -38,8 +38,16 @@ public interface NotificationDao {
     void createNotification(NotificationEntity notification);
 
     // Get list of all notifications
-    @Query("SELECT * FROM notifications WHERE is_read = :filter ORDER BY timestamp DESC")
-    LiveData<List<NotificationEntity>> getAllNotifications(NotificationFilters filter);
+    @Query("SELECT * FROM notifications ORDER BY timestamp DESC")
+    LiveData<List<NotificationEntity>> getAllNotifications();
+
+    // Get list of read notifications
+    @Query("SELECT * FROM notifications WHERE is_read = 1 ORDER BY timestamp DESC")
+    LiveData<List<NotificationEntity>> getReadNotifications();
+
+    // Get list of unread notifications
+    @Query("SELECT * FROM notifications WHERE is_read = 0 ORDER BY timestamp DESC")
+    LiveData<List<NotificationEntity>> getUnreadNotifications();
 
     // Update notification status
     @Query("UPDATE notifications SET is_read = :isRead WHERE notification_id = :notificationId")

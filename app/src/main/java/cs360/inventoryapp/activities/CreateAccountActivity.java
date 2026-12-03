@@ -14,7 +14,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import cs360.inventoryapp.BuildConfig;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class CreateAccountActivity extends AppCompatActivity {
     private EditText mEmployeeIdInput;

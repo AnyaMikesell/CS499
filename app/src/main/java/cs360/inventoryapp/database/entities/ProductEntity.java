@@ -2,7 +2,7 @@
  * FILE: ProductEntity.java
  *
  * PURPOSE: This file implements the ProductEntity class, which represents
- * the inventory product Room Entity within the database.
+ * the inventory product Room Entity.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,12 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage inventory products.
+ * - Define product entity.
+ * - Define products table and columns.
+ * - Define foreign key relationships and indices.
  */
 
 package cs360.inventoryapp.database.entities;
@@ -130,13 +132,18 @@ public class ProductEntity {
     }
 
     // Method to get an item's SKU
-    public String getSKU() {
+    public String getSku() {
         return this.sku;
     }
 
     // Method to check if an item is active
-    public boolean getIsActive() {
+    public boolean isActive() {
         return this.isActive;
+    }
+
+    // Method to get an item's modified date
+    public Instant getModified() {
+        return this.modified;
     }
 
     // Method to set an item's modified date
@@ -146,6 +153,7 @@ public class ProductEntity {
 }
 
 // TODO: check if these need implemented:
-//  String getFormattedQuantity()
-//  String getFormattedLocation()
 //  parseExpiration
+//  Implement generic wrapper to check for failed operations.
+//  Alter repositories to use Future<> where necessary with executorService.submit() for operations that need success/failure checking.
+//  Add return result validation within AuthManager and activities for operations that must be checked for success/failure, using generic wrapper.

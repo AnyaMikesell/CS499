@@ -1,8 +1,8 @@
 /*
  * FILE: NotificationFilters.java
  *
- * PURPOSE: This file implements the NotificationFilters class, which is responsible
- * for managing notification filters for the inventory management system.
+ * PURPOSE: This file implements the NotificationFilters enum, which is responsible
+ * for defining notification filter options for the inventory management system.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,15 +10,17 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage notification filters.
+ * - Define notification filters.
  */
 
 package cs360.inventoryapp.enums;
 
 public enum NotificationFilters {
+    // This is the fallback default for any unrecognized values
+    // or database errors.
     ALL,
     UNREAD,
     READ;

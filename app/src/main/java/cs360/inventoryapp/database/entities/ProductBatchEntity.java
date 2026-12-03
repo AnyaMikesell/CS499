@@ -2,7 +2,7 @@
  * FILE: ProductBatchEntity.java
  *
  * PURPOSE: This file implements the ProductBatchEntity class, which represents
- * the inventory product batch Room Entity within the database.
+ * the inventory product batch Room Entity.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,12 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage inventory product batches.
+ * - Define product batch entity.
+ * - Define product_batches table and columns.
+ * - Define foreign key relationships and indices.
  */
 
 package cs360.inventoryapp.database.entities;
@@ -69,6 +71,11 @@ public class ProductBatchEntity {
     public ProductBatchEntity setExpiration(Instant expiration) {
         this.expiration = expiration;
         return this;
+    }
+
+    // Method to get an item's batch ID
+    public long getBatchId() {
+        return this.batchId;
     }
 
     // Method to get an item's nearest expiration date

@@ -10,16 +10,17 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
  * - Provides methods to perform CRUD operations on inventory notifications.
  * - Communicates with the NotificationDao to perform database operations.
- * - Cleans and formats data before returning it to the UI/View layer.
  */
 
 package cs360.inventoryapp.database.repositories;
+
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
@@ -28,7 +29,6 @@ import java.util.concurrent.ExecutorService;
 
 import cs360.inventoryapp.database.dao.NotificationDao;
 import cs360.inventoryapp.database.entities.NotificationEntity;
-import cs360.inventoryapp.enums.NotificationFilters;
 
 public class NotificationRepository {
     //TODO: add methods:
@@ -44,18 +44,44 @@ public class NotificationRepository {
     }
 
     public void createNotification(NotificationEntity notification) {
-        executorService.execute(() -> notificationDao.createNotification(notification));
+        try {
+            executorService.execute(() -> notificationDao.createNotification(notification));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("NotificationRepository", "Failed to create notification.", e);
+        }
+
     }
 
-    public LiveData<List<NotificationEntity>> getAllNotifications(NotificationFilters filter) {
-        return notificationDao.getAllNotifications(filter);
+    public LiveData<List<NotificationEntity>> getAllNotifications() {
+        return notificationDao.getAllNotifications();
     }
 
+    public LiveData<List<NotificationEntity>> getReadNotifications() {
+        return notificationDao.getReadNotifications();
+    }
+
+    public LiveData<List<NotificationEntity>> getUnreadNotifications() {
+        return notificationDao.getUnreadNotifications();
+    }
+
+    // Update notification read status
     public void updateNotification(long notificationId, boolean isRead) {
-        executorService.execute(() -> notificationDao.updateNotification(notificationId, isRead));
+        try {
+            executorService.execute(() -> notificationDao.updateNotification(notificationId, isRead));
+        } catch(Exception e) {
+            // Log error if query fails
+            Log.e("NotificationRepository", "Failed to update notification.", e);
+        }
     }
 
+    // Delete notification from db
     public void deleteNotification(NotificationEntity notification) {
-        executorService.execute(() -> notificationDao.deleteNotification(notification));
+        try {
+            executorService.execute(() -> notificationDao.deleteNotification(notification));
+        } catch (Exception e) {
+            // Log error if query fails
+            Log.e("NotificationRepository", "Failed to delete notification.", e);
+        }
     }
 }

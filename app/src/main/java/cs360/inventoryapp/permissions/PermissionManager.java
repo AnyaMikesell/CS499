@@ -1,6 +1,26 @@
+/*
+ * FILE: PermissionManager.java
+ *
+ * PURPOSE: This file implements the PermissionManager class, which is responsible
+ * for managing user permissions for the inventory management system.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/2/2026
+ * LAST REVISED: 12/02/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage user permissions.
+ */
+
 package cs360.inventoryapp.permissions;
 
 import java.util.EnumSet;
+
+import cs360.inventoryapp.enums.UserRole;
 
 // User role permissions manager class
 public class PermissionManager {

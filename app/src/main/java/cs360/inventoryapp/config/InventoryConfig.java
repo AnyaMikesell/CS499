@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage inventory configurations.
@@ -29,7 +29,13 @@ public class InventoryConfig {
     // Inventory item low stock threshold; items with quantity less than this value are low stock
     public static final int LOW_STOCK_THRESHOLD = 5;
 
-    public static Instant currentTime = Instant.now();
+    // These are defined as accessor methods to ensure that each
+    // call to these methods reflects the current time.
+    public static Instant getCurrentTime() {
+        return Instant.now();
+    }
 
-    public static Instant WEEK_AGO = Instant.now().minus(7, ChronoUnit.DAYS);
+    public static Instant getWeekAgo() {
+        return Instant.now().minus(7, ChronoUnit.DAYS);
+    }
 }

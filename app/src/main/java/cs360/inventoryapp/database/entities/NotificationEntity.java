@@ -2,7 +2,7 @@
  * FILE: NotificationEntity.java
  *
  * PURPOSE: This file implements the NotificationEntity class, which represents
- * the inventory notification Room Entity within the database.
+ * the inventory notification Room Entity.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -10,10 +10,12 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Manage inventory notifications.
+ * - Define notification entity.
+ * - Define notifications table and columns.
+ * - Define foreign key relationships and indices.
  *
  * NOTE: Maintains original database's column names using snake case.
  * This maintains compatibility with the previously stored data while

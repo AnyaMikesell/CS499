@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/28/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage audit logs.
@@ -33,7 +33,7 @@ import cs360.inventoryapp.database.entities.AuditLogEntity;
 @Dao
 public interface AuditLogDao {
     // Insert/create audit log
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     public void createAuditLog(AuditLogEntity auditLog);
 
     // Get all audit logs in descending order

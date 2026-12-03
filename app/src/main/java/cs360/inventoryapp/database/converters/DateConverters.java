@@ -3,7 +3,7 @@
  *
  * PURPOSE: This file implements the DateConverters class, which is responsible
  * for converting between Java Instant object and Long for SQLite storage.
- * Allows Android Room to automatically convert Java objects to SQL types.
+ * This allows Android Room to automatically convert Java objects to SQL types.
  *
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
@@ -11,11 +11,11 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 11/30/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Convert Java Instant object to Long for SQLite storage.
- * - Convert Long to Java Instant.
+ * - Convert Long data types from the database to Java Instant types.
  */
 
 package cs360.inventoryapp.database.converters;
@@ -41,6 +41,9 @@ public class DateConverters {
     public static Instant toInstant(Long millisSinceEpoch) {
         if (millisSinceEpoch == null) {
             return null;
+        }
+        else if (millisSinceEpoch == 0) {
+            return Instant.EPOCH;
         }
         else {
             return Instant.ofEpochMilli(millisSinceEpoch);

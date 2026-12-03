@@ -1,13 +1,11 @@
 package cs360.inventoryapp.authentication;
 
 import android.content.Context;
-import android.util.Log;
 
 
 import cs360.inventoryapp.BuildConfig;
 import cs360.inventoryapp.database.InventoryDatabase;
-import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class AuthManager {
     private final InventoryDatabase db;

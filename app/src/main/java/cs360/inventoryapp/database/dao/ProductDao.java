@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage inventory products.
@@ -38,7 +38,7 @@ import cs360.inventoryapp.database.models.ProductDetails;
 @Dao
 public interface ProductDao {
     // Create/Insert new product
-    // If product already exists, replace existing data with the new product data
+    // Operation fails if product already exists
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertProduct(ProductEntity product);
 
@@ -85,7 +85,11 @@ public interface ProductDao {
             "MIN(batches.expiration) AS nearestExpiration, " +
             // Calculate last modified date
             // Equivalent to maximum/greatest ms since epoch
-            "COALESCE(MAX(batches.modified), 0) AS lastModified " +
+            "CASE " +
+            "WHEN COALESCE(MAX(batches.modified), 0) > COALESCE(products.modified, 0) " +
+            "THEN COALESCE(MAX(batches.modified), 0) " +
+            "ELSE COALESCE(products.modified, 0) " +
+            "END AS lastModified " +
             "FROM products " +
             "LEFT JOIN product_batches batches ON products.item_id = batches.product_id " +
             "WHERE products.item_id = :itemId " +

@@ -11,7 +11,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
  * - Convert Strings to Enum values.
@@ -25,13 +25,19 @@ import androidx.room.TypeConverter;
 import cs360.inventoryapp.enums.UserStatus;
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.NotificationFilters;
-import cs360.inventoryapp.permissions.UserRole;
+import cs360.inventoryapp.enums.UserRole;
 
 public class EnumConverters {
     // Convert strings to UserRole enum values
     @TypeConverter
     public static UserRole userRoleFromString(String value) {
-        return UserRole.valueOf(value.toUpperCase());
+        try {
+            return UserRole.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            // Return a default value if the string is not recognized
+            return UserRole.ASSOCIATE;
+        }
+
     }
 
     // Convert UserRole enum values to Strings
@@ -43,7 +49,12 @@ public class EnumConverters {
     // Convert strings to UserOnlineStatus enum values
     @TypeConverter
     public static UserOnlineStatus userOnlineStatusFromString(String value) {
-        return UserOnlineStatus.valueOf(value.toUpperCase());
+        try {
+            return UserOnlineStatus.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            // Return a default value if the string is not recognized
+            return UserOnlineStatus.OFFLINE;
+        }
     }
 
     // Convert UserOnlineStatus enum values to strings
@@ -55,7 +66,12 @@ public class EnumConverters {
     // Convert strings to UserStatus enum values
     @TypeConverter
     public static UserStatus userStatusFromString(String value) {
-        return UserStatus.valueOf(value.toUpperCase());
+        try {
+            return UserStatus.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            // Return a default value if the string is not recognized
+            return UserStatus.ACTIVE;
+        }
     }
 
     // Convert UserStatus enum values to strings
@@ -67,7 +83,12 @@ public class EnumConverters {
     // Convert strings to NotificationFilters enum values
     @TypeConverter
     public static NotificationFilters notificationFilterFromString(String value) {
-        return NotificationFilters.valueOf(value.toUpperCase());
+        try {
+            return NotificationFilters.valueOf(value.trim().toUpperCase());
+        } catch(IllegalArgumentException e) {
+            // Return a default value if the string is not recognized
+            return NotificationFilters.ALL;
+        }
     }
 
     // Convert NotificationFilters enum values to strings

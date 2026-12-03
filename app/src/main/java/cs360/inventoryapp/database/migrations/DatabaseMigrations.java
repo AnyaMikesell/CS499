@@ -10,10 +10,11 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 12/01/2026
+ * LAST REVISED: 12/02/2026
  *
  * RESPONSIBILITIES:
- * - Migrate the Room database from version 6 to version 7.
+ * - Define database migrations.
+ * - Migrate the Room database between defined versions.
  */
 
 package cs360.inventoryapp.database.migrations;
@@ -46,7 +47,7 @@ public class DatabaseMigrations {
             // Copy data from old table to new table and set defaults
             database.execSQL("INSERT INTO `products_new` (" +
                     "`item_id`, `image_path`, `title`, `description`, `sku`, " +
-                    "`location`, `is_active`) " +
+                    "`location`, `is_active`, `modified`) " +
                     "SELECT `item_id`, `image_path`, " +
                     "IFNULL(`title`, ''), " +
                     "IFNULL(`description`, ''), " +
