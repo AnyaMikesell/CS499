@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 4/02/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Manage authentication actions.
@@ -22,6 +22,9 @@
 
 package cs360.inventoryapp.authentication;
 
+
+import java.time.Duration;
+import java.time.Instant;
 
 import cs360.inventoryapp.BuildConfig;
 import cs360.inventoryapp.common.AuthResult;
@@ -35,20 +38,14 @@ import cs360.inventoryapp.enums.UserStatus;
 public class AuthManager {
     private final UserRepository repository;
     private static final int MAX_LOGIN_ATTEMPTS = 5;
-    private int loginAttempts = 0;
-    private boolean isLocked = false;
 
     public AuthManager(UserRepository repository) {
         this.repository = repository;
+        createTestAccount();
     }
 
     // Method to handle user logins
     public AuthResult login(String employeeId, String password) {
-        // Check if account is locked and handle it accordingly
-        if (isLocked) {
-            return AuthResult.failure("Account is temporarily locked. Please try again later.");
-        }
-
         // Allow test account only in debug builds
         // UPDATED: Replaced hardcoded test credentials with environment variables
         if (BuildConfig.DEBUG) {
@@ -68,7 +65,7 @@ public class AuthManager {
                     .get();
 
             if (!userResult.isSuccess()) {
-                return AuthResult.failure(userResult.getErrorMessage());
+                return AuthResult.failure("User account not found.");
             }
 
             // Get user account from query result
@@ -80,8 +77,20 @@ public class AuthManager {
             }
 
             // Ensure user account is active
+            // Each user can only have one status, so this also verifies that the account
+            // is not permanently locked.
             if (user.getStatus() != UserStatus.ACTIVE) {
                 return AuthResult.failure("User account is not active.");
+            }
+
+            // Check if account is locked and handle it accordingly
+            if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(Instant.now())) {
+                return AuthResult.failure("Account is temporarily locked. Please try again later.");
+            }
+            else if (user.getLockedUntil() != null && user.getLockedUntil().isBefore(Instant.now())) {
+                // If lockout duration has expired, reset user's lockout status
+                user.setLockedUntil(null);
+                repository.updateUser(user);
             }
 
             // Retrieve stored password hash from db
@@ -91,31 +100,43 @@ public class AuthManager {
 
             // Check if password hash query was successful
             if (!passwordHashResult.isSuccess()) {
-                return AuthResult.failure(passwordHashResult.getErrorMessage());
+                return AuthResult.failure("Failed to retrieve password hash.");
             }
 
             // Verify passwords match
             boolean verified = PasswordUtils.verifyPassword(password, passwordHashResult.getData());
 
-            // Handle invalid login attempt
+            // Handle invalid login attempts
             if (!verified) {
-                loginAttempts++;
+                int loginAttempts = user.getLoginAttempts() + 1;
+                // Update in memory user object
+                user.setLoginAttempts(loginAttempts);
+                // Update db user object
+                repository.setLoginAttempts(user.getId(), loginAttempts);
 
                 // Check if failed login attempts count exceeds the maximum limit
                 if (loginAttempts >= MAX_LOGIN_ATTEMPTS) {
-                    isLocked = true;
+                    // Lock user account
+                    handleAccountLockout(user);
+
+                    if (user.getStatus() == UserStatus.ACCOUNT_PERMANENTLY_LOCKED) {
+                        return AuthResult.failure("Too many failed login attempts. Account is permanently locked.");
+                    }
+
                     return AuthResult.failure("Login failed too many times. Account is locked.");
                 }
 
                 return AuthResult.failure("Incorrect password.");
             }
 
-            // Upon successful login, reset login attempts and lock status
-            loginAttempts = 0;
-            isLocked = false;
-
-            // Update user's online status upon successful login
-            repository.updateUserOnlineStatus(user.getId(), UserOnlineStatus.ONLINE);
+            // Upon successful login, reset user's login attempts, lock status, and lockout count
+            user.setLoginAttempts(0);
+            user.setLockedUntil(null);
+            user.setLockoutCount(0);
+            // Update user's online status
+            user.setIsOnline(UserOnlineStatus.ONLINE);
+            // Persist changes to database
+            repository.updateUser(user);
 
             // Start session
             SessionManager.startSession(user.getId(), user.getRole());
@@ -127,6 +148,81 @@ public class AuthManager {
             // Handle exceptions during login process
             return AuthResult.failure("Authentication Failure: An error occurred during login.");
         }
+    }
+
+    // Helper method to handle account lockout
+    private void handleAccountLockout(UserEntity user) {
+        // Lock user account and update login attempts
+        Duration duration;
+
+        // Get user's current number of consecutive failed login attempts
+        int lockoutCount = user.getLockoutCount();
+
+        // Determine duration of account lockout based on user's current
+        // number of consecutive failed login lockouts.
+        switch (lockoutCount) {
+            case 0:
+                // The first account lockout duration is 15 minutes
+                duration = Duration.ofMinutes(15);
+                break;
+            case 1:
+                // The second account lockout duration is 30 minutes
+                duration = Duration.ofMinutes(30);
+                break;
+            case 2:
+                // The third account lockout duration is 1 hour
+                duration = Duration.ofHours(1);
+                break;
+            case 3:
+                // The fourth account lockout duration is 24 hours
+                duration = Duration.ofHours(24);
+                break;
+            default:
+                // The fifth account lockout is permanent
+                duration = null;
+                break;
+        }
+
+        // Set user's account lockout duration accordingly
+        if (duration != null) {
+            user.setLockedUntil(Instant.now().plus(duration));
+        }
+
+        // If user has accumulated 5 consecutive account lockouts,
+        // their account is permanently locked.
+        // This is equivalent to 25 consecutive failed login attempts
+        else {
+            user.setStatus(UserStatus.ACCOUNT_PERMANENTLY_LOCKED);
+        }
+
+        // Update user's lockout count
+        user.setLockoutCount(lockoutCount + 1);
+
+        // Reset user's login attempts
+        user.setLoginAttempts(0);
+
+        // Persist changes to database
+        repository.updateUser(user);
+    }
+
+    // Debug test account creation
+    // Updated: Replaced hardcoded test credentials with environment variables
+    public void createTestAccount() {
+        if (BuildConfig.DEBUG) {
+            // Check if the test user is already there before trying to create it
+            try {
+                DatabaseResult<UserEntity> userResult = repository.getUserForAuthentication(BuildConfig.TEST_CREATE_ID).get();
+                // If query was successful, then test account already exists in db, return
+                if (userResult.isSuccess() && userResult.getData() != null) {
+                    return;
+                }
+            } catch (Exception e) {
+                return;
+            }
+        }
+
+        // Add fake user to test account creation
+        createAccountByAdmin(BuildConfig.TEST_CREATE_ID, BuildConfig.TEST_CREATE_NAME, UserRole.ASSOCIATE);
     }
 
     // Method to handle account creation

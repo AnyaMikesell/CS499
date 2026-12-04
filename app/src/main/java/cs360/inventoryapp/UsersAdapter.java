@@ -1,3 +1,22 @@
+/*
+ * FILE: UsersAdapter.java
+ *
+ * PURPOSE: This file implements the UsersAdapter class, which is responsible
+ * for managing user list items in the recycler view.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/03/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage user list items.
+ * - Display user information.
+ */
+
 package cs360.inventoryapp;
 
 import android.view.LayoutInflater;
@@ -9,19 +28,20 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.entities.UserEntity;
 
 public class UsersAdapter extends RecyclerView.Adapter<UsersAdapter.ViewHolder>{
     // Initialize users list
-    private List<InventoryDatabase.InventoryUser> userList;
+    private List<UserEntity> userList;
     // Define listener for options button click
     private UsersAdapter.OnOptionsClickListener optionsListener;
 
     // Constructor for users adapter
-    public UsersAdapter(List<InventoryDatabase.InventoryUser> userList) {
-        this.userList = userList;
+    public UsersAdapter() {
+        this.userList = new ArrayList<>();
     }
 
     // ViewHolder class for each user in list
@@ -53,7 +73,7 @@ public class UsersAdapter extends RecyclerView.Adapter<UsersAdapter.ViewHolder>{
     // Bind data to each item card
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
-        InventoryDatabase.InventoryUser user = userList.get(position);
+        UserEntity user = userList.get(position);
         // Set name and info for each user list item
         holder.userName.setText(user.getName());
         String userInfoText = user.getId() + " | " + user.getStatus() + " | " + user.getRole();
@@ -76,21 +96,21 @@ public class UsersAdapter extends RecyclerView.Adapter<UsersAdapter.ViewHolder>{
     }
 
     // Set users list
-    public void setUsers(List<InventoryDatabase.InventoryUser> newUsers) {
+    public void setUsers(List<UserEntity> newUsers) {
         this.userList.clear();
         this.userList.addAll(newUsers);
         notifyDataSetChanged();
     }
 
     // Update the recycler view with new users list
-    public void updateList(List<InventoryDatabase.InventoryUser> newList) {
+    public void updateList(List<UserEntity> newList) {
         userList = newList;
         notifyDataSetChanged();
     }
 
     // Listener interface for options button click
     public interface OnOptionsClickListener {
-        void onOptionsClick(View view, InventoryDatabase.InventoryUser user);
+        void onOptionsClick(View view, UserEntity user);
     }
 
     // Set listener for options button click

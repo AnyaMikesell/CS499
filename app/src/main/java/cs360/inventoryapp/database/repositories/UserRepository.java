@@ -24,23 +24,29 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
 import cs360.inventoryapp.common.DatabaseResult;
+import cs360.inventoryapp.config.InventoryConfig;
 import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.UserEntity;
+import cs360.inventoryapp.database.models.ManagerDashboardMetrics;
 import cs360.inventoryapp.enums.UserOnlineStatus;
+import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
 
 public class UserRepository {
     private final UserDao userDao;
     private final ExecutorService executorService;
+    private final LiveData<ManagerDashboardMetrics> managerDashboardMetrics;
 
     public UserRepository(UserDao userDao, ExecutorService executorService) {
         this.userDao = userDao;
         this.executorService = executorService;
+        this.managerDashboardMetrics = userDao.getManagerDashboardMetrics(InventoryConfig.getWeekAgo());
     }
 
     // Wrapper method to get all users
@@ -48,6 +54,11 @@ public class UserRepository {
     // and execute asynchronously.
     public LiveData<List<UserEntity>> getAllUsers() {
         return userDao.getUserList();
+    }
+
+    // Wrapper method to get manager dashboard metrics
+    public LiveData<ManagerDashboardMetrics> getManagerDashboardMetrics() {
+        return managerDashboardMetrics;
     }
 
     // Wrapper method for creating user
@@ -72,6 +83,18 @@ public class UserRepository {
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to activate user.", e);
+            }
+        });
+    }
+
+    // Wrapper method for updating user
+    public void updateUser(UserEntity user) {
+        executorService.execute(() -> {
+            try {
+                userDao.updateUser(user);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to update user.", e);
             }
         });
     }
@@ -157,7 +180,7 @@ public class UserRepository {
     }
 
     // Wrapper method for updating user role
-    public void updateUserRole(long userId, String newRole) {
+    public void updateUserRole(long userId, UserRole newRole) {
         executorService.execute(() -> {
             try {
                 userDao.updateUserRole(userId, newRole);
@@ -176,6 +199,42 @@ public class UserRepository {
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to delete user.", e);
+            }
+        });
+    }
+
+    // Wrapper method for setting user account lockout time
+    public void setLockedUntil(long userId, Instant time) {
+        executorService.execute(() -> {
+            try {
+                userDao.setLockedUntil(userId, time);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to set user account lockout duration.", e);
+            }
+        });
+    }
+
+    // Wrapper method for setting user login attempts
+    public void setLoginAttempts(long userId, int loginAttempts) {
+        executorService.execute(() -> {
+            try {
+                userDao.setLoginAttempts(userId, loginAttempts);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to set user login attempts.", e);
+            }
+        });
+    }
+
+    // Wrapper method for setting user lockout count
+    public void setLockoutCount(long userId, int lockoutCount) {
+        executorService.execute(() -> {
+            try {
+                userDao.setLockoutCount(userId, lockoutCount);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("UserRepository", "Failed to set user lockout count.", e);
             }
         });
     }

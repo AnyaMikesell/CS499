@@ -2,20 +2,14 @@ package cs360.inventoryapp.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.Html;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -27,25 +21,27 @@ import java.util.List;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
-import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
-import cs360.inventoryapp.permissions.PermissionManager;
+import cs360.inventoryapp.database.entities.NotificationEntity;
+import cs360.inventoryapp.enums.NotificationFilters;
+import cs360.inventoryapp.viewmodels.NotificationViewModel;
 
 public class NotificationsActivity extends AppCompatActivity {
     private ListView mListView;
     private MaterialButtonToggleGroup mFilterGroup;
-    private InventoryDatabase db;
-    private List<InventoryDatabase.Notifications> currentNotifications;
+    private List<NotificationEntity> currentNotifications;
     private MaterialToolbar mToolbar;
     private Menu optionsMenu;
+    private NotificationViewModel notificationViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
+        // Initialize notification view model
+        notificationViewModel = new ViewModelProvider(this).get(NotificationViewModel.class);
+
         // Initialize views and database
-        db = new InventoryDatabase(this);
         mListView = findViewById(R.id.notifications_list_view);
         mFilterGroup = findViewById(R.id.notifications_segmented_button);
 
@@ -141,14 +137,14 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     // Load notifications
-    private void loadNotifications(InventoryDatabase.NotificationFilter filter) {
+    private void loadNotifications(NotificationFilters filter) {
         // Get all notifications from db based on filter
-        currentNotifications = db.getAllNotifications(filter);
+        currentNotifications = notificationViewModel.getNotifications(filter);
 
         // Create a list of char strings to display in the ListView
         // CharSequence is used to enable text styling for easy visual distinction between read/unread messages
         List<CharSequence> displayList = new ArrayList<>();
-        for (InventoryDatabase.Notifications n : currentNotifications) {
+        for (NotificationEntity n : currentNotifications) {
             if (!n.isRead()) {
                 // Unread messages are bolded
                 String boldMessage = "<b>" + n.getMessage() + "</b>";

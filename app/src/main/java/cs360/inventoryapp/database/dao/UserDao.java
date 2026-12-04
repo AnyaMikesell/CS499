@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 11/29/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage user accounts.
@@ -26,17 +26,18 @@ import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
+import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.UserEntity;
+import cs360.inventoryapp.database.models.ManagerDashboardMetrics;
 import cs360.inventoryapp.enums.UserOnlineStatus;
+import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
 
 //TODO: fix account creation logic so that admin creates account with basic password and employee simply changes password
-//TODO: add login attempt cap
 //TODO: add password complexity requirements
 //TODO: complete undo action functionality
-//TODO: implement repositories for each DAO
 
 @Dao
 public interface UserDao {
@@ -48,6 +49,10 @@ public interface UserDao {
     @Update(onConflict = OnConflictStrategy.REPLACE)
     void activateUser(UserEntity user);
 
+    // Method to update user
+    @Update(onConflict = OnConflictStrategy.REPLACE)
+    void updateUser(UserEntity user);
+
     // Soft delete user (deactivate account)
     @Query("UPDATE users SET status = :status WHERE user_id = :userId")
     void removeUser(long userId, UserStatus status);
@@ -55,6 +60,14 @@ public interface UserDao {
     // Get user list
     @Query("SELECT * FROM users")
     LiveData<List<UserEntity>> getUserList();
+
+    // Get data for ManagerDashboardMetrics
+    @Query("SELECT " +
+            "(SELECT COUNT(*) FROM users WHERE status = 'PENDING_HIRE') AS pendingHiresCount, " +
+            "(SELECT COUNT(*) FROM users WHERE status = 'PENDING_FIRE') AS pendingFiresCount, " +
+            "(SELECT COUNT(*) FROM users WHERE is_online = 'ONLINE') AS onlineUsersCount, " +
+            "(SELECT COUNT(*) FROM audit_logs WHERE timestamp > :weekAgo) AS recentAuditsCount")
+    LiveData<ManagerDashboardMetrics> getManagerDashboardMetrics(Instant weekAgo);
 
     // Get user by employee ID
     @Query("SELECT * FROM users WHERE employee_id = :employeeId")
@@ -83,9 +96,21 @@ public interface UserDao {
 
     // Update user role
     @Query("UPDATE users SET role = :newRole WHERE user_id = :userId")
-    void updateUserRole(long userId, String newRole);
+    void updateUserRole(long userId, UserRole newRole);
 
     // Delete user by employeeID
     @Query("DELETE FROM users WHERE employee_id = :employeeId")
     void deleteUserByEmployeeId(String employeeId);
+
+    // Set user account lockout duration
+    @Query("UPDATE users SET locked_until = :time WHERE user_id = :userId")
+    void setLockedUntil(long userId, Instant time);
+
+    // Set user login attempts
+    @Query("UPDATE users SET login_attempts = :loginAttempts WHERE user_id = :userId")
+    void setLoginAttempts(long userId, int loginAttempts);
+
+    // Set user lockout count
+    @Query("UPDATE users SET lockout_count = :lockoutCount WHERE user_id = :userId")
+    void setLockoutCount(long userId, int lockoutCount);
 }

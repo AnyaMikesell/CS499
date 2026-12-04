@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
@@ -32,12 +32,6 @@ import cs360.inventoryapp.database.dao.AuditLogDao;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 
 public class AuditLogRepository {
-    //TODO: Implement undoInventoryAction in viewModel? here?
-    //TODO: somewhere, implement
-    // isSmsEnabled()
-    // sendSms()
-    // checkAndSendSmsAlert()
-
     private final AuditLogDao auditLogDao;
     private final ExecutorService executorService;
 

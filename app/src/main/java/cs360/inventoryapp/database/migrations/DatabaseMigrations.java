@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Define database migrations.
@@ -98,19 +98,26 @@ public class DatabaseMigrations {
                     "`status` TEXT NOT NULL, " +
                     "`full_name` TEXT NOT NULL, " +
                     "`password_hash` TEXT NOT NULL, " +
-                    "`is_online` TEXT NOT NULL)"
+                    "`is_online` TEXT NOT NULL, " +
+                    "`locked_until` INTEGER NOT NULL, " +
+                    "`login_attempts` INTEGER NOT NULL, " +
+                    "`lockout_count` INTEGER NOT NULL)"
             );
 
             // Copy data from old table to new table and set defaults
             database.execSQL("INSERT INTO `users_new` (" +
-                    "`user_id`, `employee_id`, `role`, `status`, `full_name`, `password_hash`, `is_online`) " +
+                    "`user_id`, `employee_id`, `role`, `status`, `full_name`, `password_hash`, " +
+                    "`is_online`, `locked_until`, `login_attempts`, `lockout_count`) " +
                     "SELECT `user_id`, " +
                     "IFNULL(`employee_id`, ''), " +
                     "IFNULL(`role`, 'ASSOCIATE'), " +
                     "IFNULL(`status`, 'PENDING_HIRE'), " +
                     "IFNULL(`full_name`, ''), " +
                     "IFNULL(`password_hash`, ''), " +
-                    "IFNULL(`is_online`, 'OFFLINE') " +
+                    "IFNULL(`is_online`, 'OFFLINE'), " +
+                    "0, " +     // Default value for locked_until
+                    "0, " +     // Default value for login_attempts
+                    "0 " +      // Default value for lockout_count
                     "FROM `users`"
             );
 

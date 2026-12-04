@@ -1,5 +1,6 @@
 package cs360.inventoryapp.activities;
 
+import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -12,23 +13,28 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.entities.AuditLogEntity;
+import cs360.inventoryapp.viewmodels.AuditLogViewModel;
+
 
 public class AuditLogsActivity extends AppCompatActivity {
     private MaterialToolbar mToolbar;
-    private InventoryDatabase db;
     private Menu mOptionsMenu;
     private ListView mAuditLogsListView;
-    private List<InventoryDatabase.AuditLogs> mAuditLogs;
-
+    private List<AuditLogEntity> mAuditLogs;
+    private InventoryApplication app;
+    private AuditLogViewModel auditLogViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,15 +42,21 @@ public class AuditLogsActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_audit_logs);
 
-        // Instantiate database object
-        db = new InventoryDatabase(getApplicationContext());
+        app = (InventoryApplication) getApplication();
+        auditLogViewModel = new ViewModelProvider(this).get(AuditLogViewModel.class);
 
         // Initialize toolbar and navigationView
         mToolbar = findViewById(R.id.audits_toolbar);
         setSupportActionBar(mToolbar);
 
-        // Initialize list view
         mAuditLogsListView = findViewById(R.id.audits_list_view);
+
+        // Initialize list view
+        auditLogViewModel
+                .getAllAuditLogs()
+                .observe(this, auditLogs -> {
+                    mAuditLogs = new ArrayList<>(auditLogs);
+                });
 
         // Ensure the UP arrow button is displayed
         if (getSupportActionBar() != null) {
@@ -76,8 +88,11 @@ public class AuditLogsActivity extends AppCompatActivity {
         // Get the ID for the option selected
         int id = item.getItemId();
 
+        Application application = (Application) getApplication();
+        InventoryApplication app = (InventoryApplication) application;
+
         // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(this);
+        AuthManager authManager = new AuthManager(app.getUserRepository());
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -90,7 +105,6 @@ public class AuditLogsActivity extends AppCompatActivity {
             // This resets the list to original state and undoes any filters so
             // item must be unchecked
             item.setChecked(false);
-            refreshAuditLogsScreen();
             return true;
         }
 
@@ -104,10 +118,5 @@ public class AuditLogsActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    // Method to refresh screen
-    public void refreshAuditLogsScreen() {
-        // Implement method to refresh screen
     }
 }

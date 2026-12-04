@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage inventory products.
@@ -40,7 +40,7 @@ public interface ProductDao {
     // Create/Insert new product
     // Operation fails if product already exists
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    void insertProduct(ProductEntity product);
+    long insertProduct(ProductEntity product);
 
     // Create/Insert new product batch
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -58,7 +58,8 @@ public interface ProductDao {
             "products.title AS title, " +
             "products.location AS location, " +
             // Calculate total quantity for each product; if null, value summed is 0
-            "COALESCE(SUM(batches.quantity), 0) AS quantity " +
+            "COALESCE(SUM(batches.quantity), 0) AS quantity, " +
+            "MIN(batches.expiration) AS expiration " +
             "FROM products " +
             "LEFT JOIN product_batches batches ON products.item_id = batches.product_id " +
             // Only active inventory products
@@ -116,6 +117,12 @@ public interface ProductDao {
             "INNER JOIN products prods ON batches.product_id = prods.item_id " +
             "WHERE batches.expiration IS NOT NULL AND batches.expiration < :currentDate AND prods.is_active = 1) AS expiredProductsCount")
     LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics(int lowStockThreshold, Instant currentDate);
+
+    // Get all products with a low quantity
+    @Query("SELECT * FROM products WHERE item_id IN " +
+            "(SELECT product_id FROM product_batches WHERE quantity < :lowStockThreshold)")
+    List<ProductEntity> getLowStockProducts(int lowStockThreshold);
+
 
     // Basic product update
     @Update

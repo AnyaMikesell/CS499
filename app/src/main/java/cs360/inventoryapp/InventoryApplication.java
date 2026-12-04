@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage the Room database.
@@ -32,6 +32,7 @@ import cs360.inventoryapp.database.repositories.AuditLogRepository;
 import cs360.inventoryapp.database.repositories.NotificationRepository;
 import cs360.inventoryapp.database.repositories.ProductRepository;
 import cs360.inventoryapp.database.repositories.UserRepository;
+import cs360.inventoryapp.managers.NotificationManager;
 
 public class InventoryApplication extends Application {
     // Declare shared singleton instance of database
@@ -46,6 +47,7 @@ public class InventoryApplication extends Application {
     private UserRepository userRepository;
     private AuditLogRepository auditLogRepository;
     private NotificationRepository notificationRepository;
+    private NotificationManager notificationManager;
 
     // Create database when application is created
     // Ensure that migrations are applied
@@ -70,6 +72,7 @@ public class InventoryApplication extends Application {
         userRepository = new UserRepository(database.userDao(), executorService);
         auditLogRepository = new AuditLogRepository(database.auditLogDao(), executorService);
         notificationRepository = new NotificationRepository(database.notificationDao(), executorService);
+        notificationManager = new NotificationManager(this, notificationRepository, productRepository);
     }
 
     public ProductRepository getProductRepository() {
@@ -86,6 +89,10 @@ public class InventoryApplication extends Application {
 
     public NotificationRepository getNotificationRepository() {
         return this.notificationRepository;
+    }
+
+    public NotificationManager getNotificationManager() {
+        return this.notificationManager;
     }
 
     public AuthManager getAuthManager() {

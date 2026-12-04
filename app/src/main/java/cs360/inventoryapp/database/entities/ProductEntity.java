@@ -151,9 +151,3 @@ public class ProductEntity {
         this.modified = modified;
     }
 }
-
-// TODO: check if these need implemented:
-//  parseExpiration
-//  Implement generic wrapper to check for failed operations.
-//  Alter repositories to use Future<> where necessary with executorService.submit() for operations that need success/failure checking.
-//  Add return result validation within AuthManager and activities for operations that must be checked for success/failure, using generic wrapper.

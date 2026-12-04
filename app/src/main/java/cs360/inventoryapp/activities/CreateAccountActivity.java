@@ -11,10 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-import cs360.inventoryapp.BuildConfig;
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
-import cs360.inventoryapp.enums.UserRole;
 
 public class CreateAccountActivity extends AppCompatActivity {
     private EditText mEmployeeIdInput;
@@ -23,11 +22,15 @@ public class CreateAccountActivity extends AppCompatActivity {
     private EditText mConfirmPasswordInput;
     private CheckBox mCheckboxTerms;
     private Button mCreateAccountButton;
+    private InventoryApplication app;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_account);
+
+        app = (InventoryApplication) getApplication();
+        AuthManager authManager = app.getAuthManager();
 
         // Retrieve toolbar from the activity's layout file
         MaterialToolbar toolbar = findViewById(R.id.createAccountToolbar);
@@ -48,9 +51,6 @@ public class CreateAccountActivity extends AppCompatActivity {
         mCheckboxTerms = findViewById(R.id.checkboxTerms);
         mCreateAccountButton = findViewById(R.id.createAccountButton);
 
-        // Create AuthManager instance
-        AuthManager authManager = new AuthManager(this);
-
         // Set click listeners for buttons
         // Click listener for create account button
         mCreateAccountButton.setOnClickListener(
@@ -61,21 +61,6 @@ public class CreateAccountActivity extends AppCompatActivity {
         mCheckboxTerms.setOnCheckedChangeListener((buttonView, isChecked) -> {
             mCreateAccountButton.setEnabled(isChecked);
         });
-
-        // Allow test account only in debug builds
-        if (BuildConfig.DEBUG) {
-            // Check if the test user is already there before trying to create it
-            if (authManager.getUser(BuildConfig.TEST_CREATE_ID) == null) {
-                // Add fake user to test account creation
-                boolean success = authManager.createAccountByAdmin(BuildConfig.TEST_CREATE_ID,
-                        BuildConfig.TEST_CREATE_NAME, UserRole.ASSOCIATE);
-                if (success) {
-                    Toast.makeText(this, "Test account initialized", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(this, "Test account creation failed", Toast.LENGTH_SHORT).show();
-                }
-            }
-        }
     }
 
     // Create new account method

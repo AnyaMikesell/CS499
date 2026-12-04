@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
@@ -26,7 +26,9 @@ import androidx.lifecycle.LiveData;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
+import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.config.InventoryConfig;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.entities.ProductBatchEntity;
@@ -49,10 +51,14 @@ public class ProductRepository {
 
     // Wrapper method to insert product into database
     // Must use executor service to avoid blocking the UI
-    public void insertProduct(ProductEntity product) {
+    public void insertProduct(ProductEntity product, int quantity) {
         executorService.execute(() -> {
             try {
-                productDao.insertProduct(product);
+                long productId = productDao.insertProduct(product);
+                if (quantity > 0) {
+                    ProductBatchEntity batch = new ProductBatchEntity(productId, quantity, InventoryConfig.getCurrentTime());
+                    productDao.insertBatch(batch);
+                }
             } catch (Exception e) {
                 Log.e("ProductRepository ", "Failed to insert product. ", e);
             }
@@ -95,6 +101,20 @@ public class ProductRepository {
     // Wrapper method to get inventory display metrics
     public LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics() {
         return productDao.getInventoryDisplayMetrics(InventoryConfig.LOW_STOCK_THRESHOLD, InventoryConfig.getCurrentTime());
+    }
+
+    // Wrapper method to get low stock products
+    public Future<DatabaseResult<List<ProductEntity>>> getLowStockProducts() {
+        return executorService.submit(() -> {
+            try {
+                List<ProductEntity> lowStockProducts = productDao.getLowStockProducts(InventoryConfig.LOW_STOCK_THRESHOLD);
+                return DatabaseResult.querySuccess(lowStockProducts);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to retrieve low stock products.", e);
+                return DatabaseResult.queryFailure("Failed to retrieve low stock products.");
+            }
+        });
     }
 
     // Wrapper method to update product
@@ -146,6 +166,6 @@ public class ProductRepository {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to remove product.", e);
             }
-    });
+        });
     }
 }

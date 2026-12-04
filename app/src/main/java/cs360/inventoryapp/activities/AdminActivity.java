@@ -1,3 +1,25 @@
+/*
+ * FILE: AdminActivity.java
+ *
+ * PURPOSE: This file implements the AdminActivity class, which is responsible
+ * for managing the admin screen.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/03/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage the admin screen.
+ * - Manage administrative functionalities.
+ * - Display user information.
+ * - Handle administrative user options.
+ */
+
+
 package cs360.inventoryapp.activities;
 
 import android.content.Intent;
@@ -22,6 +44,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,40 +52,40 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.UsersAdapter;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.entities.UserEntity;
 import cs360.inventoryapp.permissions.PermissionManager;
 import cs360.inventoryapp.enums.UserRole;
+import cs360.inventoryapp.utils.InputValidator;
+import cs360.inventoryapp.viewmodels.UserViewModel;
 
 public class AdminActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
     private DrawerLayout mDrawerLayout;
-    private NavigationView mNavigationView;
-    private MaterialToolbar mToolbar;
     private UsersAdapter adapter;
-    private InventoryDatabase db;
-    private Menu mOptionsMenu;
-    private List<InventoryDatabase.InventoryUser> mUsersList;
+    private List<UserEntity> mUsersList;
     private TextView mActiveUsers;
     private TextView mPendingApprovals;
     private TextView mNewUsers;
     private TextView mTerminatedUsers;
-    private RecyclerView mUsersListView;
-    private FloatingActionButton mAddUserButton;
-    private Button mActivityLogButton;
+    private InventoryApplication app;
+    private UserViewModel userViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin);
-        // Instantiate database object
-        db = new InventoryDatabase(getApplicationContext());
+
+        app = (InventoryApplication) getApplication();
+        userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
         // Ensure that only admins can access this screen (additional safeguard)
         if (!PermissionManager.canAccessAdmin(SessionManager.getRole())) {
@@ -70,10 +93,10 @@ public class AdminActivity extends AppCompatActivity
             return;
         }
         // Initialize toolbar, drawerLayout, and navigationView
-        mToolbar = findViewById(R.id.admin_toolbar);
+        MaterialToolbar mToolbar = findViewById(R.id.admin_toolbar);
         setSupportActionBar(mToolbar);
         mDrawerLayout = findViewById(R.id.admin_drawer_layout);
-        mNavigationView = findViewById(R.id.admin_navigation_view);
+        NavigationView mNavigationView = findViewById(R.id.admin_navigation_view);
         // Explicitly highlight the menu item for this activity
         mNavigationView.setCheckedItem(R.id.admin_option);
 
@@ -82,15 +105,23 @@ public class AdminActivity extends AppCompatActivity
         mPendingApprovals = findViewById(R.id.approvals_info);
         mNewUsers = findViewById(R.id.new_users_info);
         mTerminatedUsers = findViewById(R.id.terminated_users_info);
-        mAddUserButton = findViewById(R.id.add_user_button);
-        mActivityLogButton = findViewById(R.id.activity_log_button);
-        mUsersListView = findViewById(R.id.users_list_view);
+        FloatingActionButton mAddUserButton = findViewById(R.id.add_user_button);
+        Button mActivityLogButton = findViewById(R.id.activity_log_button);
+        RecyclerView mUsersListView = findViewById(R.id.users_list_view);
 
-        // Set the values for the active users, pending approvals, new users, and terminated users views
-        mActiveUsers.setText(String.valueOf(db.getOnlineUsersCount()));
-        mPendingApprovals.setText(String.valueOf(db.getRecentAuditLogCount()));
-        mNewUsers.setText(String.valueOf(db.getNewHiresCount()));
-        mTerminatedUsers.setText(String.valueOf(db.getNewFiresCount()));
+        // Observe the manager dashboard metrics; LiveData
+        userViewModel
+                .getManagerDashboardMetrics()
+                .observe(this, metrics -> {
+                            if (metrics == null) {
+                                return;
+                            }
+                            // Set the values for the active users, pending approvals, new users, and terminated users views
+                            mActiveUsers.setText(String.valueOf(metrics.getOnlineUsersCount()));
+                            mPendingApprovals.setText(String.valueOf(metrics.getRecentAuditsCount()));
+                            mNewUsers.setText(String.valueOf(metrics.getPendingHiresCount()));
+                            mTerminatedUsers.setText(String.valueOf(metrics.getPendingFiresCount()));
+                        });
 
         // Set listeners the addUserButton
         mAddUserButton.setOnClickListener(this::onAddUserClick);
@@ -98,12 +129,18 @@ public class AdminActivity extends AppCompatActivity
         // Set the layout manager for the user list view
         mUsersListView.setLayoutManager(new LinearLayoutManager(this));
 
-        // Get all users
-        mUsersList = db.getUserList();
-
         // Initialize the adapter for the user list view
-        adapter = new UsersAdapter(mUsersList);
+        adapter = new UsersAdapter();
+
         mUsersListView.setAdapter(adapter);
+
+        // Observe the user list; LiveData
+        userViewModel
+                .getAllUsers()
+                .observe(this, users -> {
+                    mUsersList = new ArrayList<>(users);
+                    adapter.setUsers(mUsersList);
+                });
 
         // Set up app toolbar
         setSupportActionBar(mToolbar);
@@ -130,9 +167,6 @@ public class AdminActivity extends AppCompatActivity
         // Set a listener for handling navigation menu item clicks
         mNavigationView.setNavigationItemSelectedListener(this);
 
-        // Use navigationView menu file to set the navigation drawer menu options
-        Menu menu = mNavigationView.getMenu();
-
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -143,9 +177,7 @@ public class AdminActivity extends AppCompatActivity
         adapter.setOnOptionsClickListener(this::handleUserOptions);
 
         // Set listener for activity log button
-        mActivityLogButton.setOnClickListener(v -> {
-            startActivity(new Intent(this, AuditLogsActivity.class));
-        });
+        mActivityLogButton.setOnClickListener(v -> startActivity(new Intent(this, AuditLogsActivity.class)));
     }
 
     // Inflate toolbar menus
@@ -155,7 +187,6 @@ public class AdminActivity extends AppCompatActivity
         menu.clear();
         // Inflate the base menu file
         getMenuInflater().inflate(R.menu.base_toolbar_menu, menu);
-        this.mOptionsMenu = menu;
         return true;
     }
 
@@ -205,14 +236,15 @@ public class AdminActivity extends AppCompatActivity
         int id = item.getItemId();
 
         // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(this);
+        AuthManager authManager = app.getAuthManager();
 
         // Handle manual refresh if selected
         if (id == R.id.action_refresh) {
             // This resets the list to original state and undoes any filters so
             // item must be unchecked
+            // LiveData is used so data refreshes automatically
+            Toast.makeText(this, "Refreshed", Toast.LENGTH_SHORT).show();
             item.setChecked(false);
-            refreshAdminScreen();
             return true;
         }
 
@@ -229,7 +261,7 @@ public class AdminActivity extends AppCompatActivity
     }
 
     // Method to handle user options
-    private void handleUserOptions(View anchor, InventoryDatabase.InventoryUser user) {
+    private void handleUserOptions(View anchor, UserEntity user) {
         // Initialize popup menu anchored to the options button
         PopupMenu popup = new PopupMenu(this, anchor);
 
@@ -249,13 +281,9 @@ public class AdminActivity extends AppCompatActivity
                         // Set the positive button to enable user confirmation
                         .setPositiveButton("Deactivate", (dialog, which) -> {
                             // Call db method to deactivate user
-                            boolean success = db.removeUser(user);
-                            if (success) {
-                                // Notify admin that user was deactivated
-                                Toast.makeText(this, "User deactivated", Toast.LENGTH_SHORT).show();
-                                // Refresh the UI
-                                refreshAdminScreen();
-                            }
+                            userViewModel.removeUser(user.getId());
+                            // Notify admin that user was deactivated
+                            Toast.makeText(this, "User deactivated", Toast.LENGTH_SHORT).show();
                         })
                         // Set the negative button to cancel the deletion
                         .setNegativeButton("Cancel", null)
@@ -291,13 +319,9 @@ public class AdminActivity extends AppCompatActivity
                             UserRole chosenRole = roles[selectedIndex[0]];
 
                             // Call updateUserRole() method to update the user's role
-                            boolean success = db.updateUserRole(user, chosenRole);
+                            userViewModel.updateUserRole(user.getId(), chosenRole);
                             // Notify admin that role was updated
-                            if (success) {
-                                Toast.makeText(this, "Role updated to " + chosenRole.name(), Toast.LENGTH_SHORT).show();
-                                // Refresh the UI to reflect the change
-                                refreshAdminScreen();
-                            }
+                            Toast.makeText(this, "Role updated to " + chosenRole.name(), Toast.LENGTH_SHORT).show();
                         })
                         // Set the negative button to cancel the update
                         .setNegativeButton("Cancel", null)
@@ -341,37 +365,55 @@ public class AdminActivity extends AppCompatActivity
                     if (employeeId.isEmpty() || employeeName.isEmpty() || selectedId == -1) {
                         Toast.makeText(this, "All fields required", Toast.LENGTH_SHORT).show();
                     }
-                    // If all fields are valid, create a new user
+
                     else {
-                        // Search within dialogView
-                        RadioButton selectedButton = dialogView.findViewById(selectedId);
-                        String selectedRole = selectedButton.getText().toString();
-                        // Convert string to enum
-                        UserRole selectedRoleEnum = UserRole.fromString(selectedRole);
-                        // Call method to save user to database
-                        db.createUserByAdmin(employeeId, employeeName, selectedRoleEnum);
-                        // Notify admin that user was created
-                        Toast.makeText(this, "New User: " + employeeName +
-                                " created", Toast.LENGTH_SHORT).show();
-                        // Close dialog
-                        dialog.dismiss();
+                        boolean employeeIdIsValid = true;
+                        boolean employeeNameIsValid = true;
+                        boolean employeeExists = false;
+
+                        // Validate user inputs using whitelisting
+                        if (!InputValidator.isValidEmployeeId(employeeId)) {
+                            employeeIdIsValid = false;
+                            Toast.makeText(this, "Invalid employee ID", Toast.LENGTH_SHORT).show();
+                        }
+
+                        if (!InputValidator.isValidEmployeeName(employeeName)) {
+                            employeeNameIsValid = false;
+                            Toast.makeText(this, "Invalid employee name", Toast.LENGTH_SHORT).show();
+                        }
+
+                        // Check if user already exists
+                        if (userAlreadyExists(employeeId)) {
+                            employeeExists = true;
+                            Toast.makeText(this, "User already exists", Toast.LENGTH_SHORT).show();
+                        }
+
+                        // If all fields are valid, create a new user
+                        if (employeeIdIsValid && employeeNameIsValid && !employeeExists) {
+                            // Search within dialogView
+                            RadioButton selectedButton = dialogView.findViewById(selectedId);
+                            String selectedRole = selectedButton.getText().toString();
+                            // Convert string to enum
+                            UserRole selectedRoleEnum = UserRole.fromString(selectedRole);
+                            // Call method to save user to database
+                            userViewModel.createUser(employeeId, selectedRoleEnum, employeeName, null);
+                            // Notify admin that user was created
+                            Toast.makeText(this, "New User: " + employeeName +
+                                    " created", Toast.LENGTH_SHORT).show();
+                            // Close dialog
+                            dialog.dismiss();
+                        }
                     }
                 });
     }
 
-    // Refresh screen
-    private void refreshAdminScreen() {
-        List<InventoryDatabase.InventoryUser> users = db.getUserList();
-        adapter.setUsers(users);
-        adapter.notifyDataSetChanged();
-        refreshAdminMetrics();
-    }
-
-    // Refresh four-card metric overview data
-    private void refreshAdminMetrics() {
-        mActiveUsers.setText(String.valueOf(db.getOnlineUsersCount()));
-        mPendingApprovals.setText(String.valueOf(db.getRecentAuditLogCount()));
-        mNewUsers.setText(String.valueOf(db.getNewHiresCount()));
-        mTerminatedUsers.setText(String.valueOf(db.getNewFiresCount()));
+    // Method to check if user already exists
+    private boolean userAlreadyExists(String employeeId) {
+        for (UserEntity user : mUsersList) {
+            if (user.getEmployeeId().equals(employeeId)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

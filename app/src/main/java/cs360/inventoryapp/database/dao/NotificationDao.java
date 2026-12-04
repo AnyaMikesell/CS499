@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Create and manage notifications.
@@ -26,6 +26,7 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
+import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.NotificationEntity;
@@ -48,6 +49,10 @@ public interface NotificationDao {
     // Get list of unread notifications
     @Query("SELECT * FROM notifications WHERE is_read = 0 ORDER BY timestamp DESC")
     LiveData<List<NotificationEntity>> getUnreadNotifications();
+
+    // Get all notifications from last week
+    @Query("SELECT * FROM notifications WHERE timestamp >= :lastWeek ORDER BY timestamp DESC")
+    List<NotificationEntity> getNotificationsFromLastWeek(Instant lastWeek);
 
     // Update notification status
     @Query("UPDATE notifications SET is_read = :isRead WHERE notification_id = :notificationId")

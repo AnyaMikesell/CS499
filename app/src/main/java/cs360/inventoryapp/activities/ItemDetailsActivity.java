@@ -20,7 +20,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -33,24 +32,29 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
+
+import org.jetbrains.annotations.UnknownNullability;
 
 import java.text.SimpleDateFormat;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.Locale;
 
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.models.ProductDetails;
 import cs360.inventoryapp.permissions.PermissionManager;
+import cs360.inventoryapp.viewmodels.ProductViewModel;
 
 public class ItemDetailsActivity extends AppCompatActivity {
     private MaterialToolbar mToolbar;
-    private InventoryDatabase db;
     private ImageView mItemImageView;
     private EditText mItemTitleEditTextView;
     private EditText mItemDescriptionEditTextView;
@@ -62,7 +66,8 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private Button mMoveItemButton;
     private ImageView mIncrementButton;
     private Menu optionsMenu;
-    private InventoryDatabase.InventoryItem inventoryItem;
+    private ProductViewModel productViewModel;
+    private LiveData<ProductDetails> inventoryItem;
     private boolean isEditing = false;
     private String sku;
     private String modified;
@@ -71,15 +76,20 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private String expiration;
     private static final int SMS_PERMISSION_CODE = 100;
     private String userPhoneNumber = "";
+    private InventoryApplication app;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_item_details);
 
+        // Initialize app object
+        app = (InventoryApplication) getApplication();
+
         mToolbar = findViewById(R.id.item_details_toolbar);
-        // Instantiate database object
-        db = new InventoryDatabase(getApplicationContext());
+
+        // Initialize product view model
+        productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
 
         // Set up app toolbar
         setSupportActionBar(mToolbar);
@@ -91,9 +101,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Get item ID from intent
         long itemId = getIntent().getLongExtra("item_id", -1);
-
-        // Get the inventory item via id
-        inventoryItem = db.getItemById(itemId);
 
         // Initialize views
         mItemImageView = findViewById(R.id.item_details_image);
@@ -107,34 +114,44 @@ public class ItemDetailsActivity extends AppCompatActivity {
         mMoveItemButton = findViewById(R.id.move_item_button);
         mIncrementButton = findViewById(R.id.button_increment);
 
-        // Set the values for the title and description TextViews
-        mItemTitleEditTextView.setText(String.valueOf(inventoryItem.getItemTitle()));
-        mItemDescriptionEditTextView.setText(String.valueOf(inventoryItem.getDescription()));
+        productViewModel
+                .getProductDetailsById(itemId)
+                .observe(this, inventoryItem -> {
 
-        // Set and format the Editable Views (EditText views will be uneditable unless edit is selected)
-        String skuHeader = getString(R.string.item_sku_header);
-        sku = skuHeader + "\n" + inventoryItem.getSKU();
-        // Format the string so that the label/header is bolded
-        SpannableString skuSpannable = formatStringInfo(sku, skuHeader);
-        mItemSkuEditTextView.setText(skuSpannable);
+                    if (inventoryItem == null) {
+                        finish();
+                        return;
+                    }
 
-        String expHeader = getString(R.string.item_expiration_header);
-        expiration = expHeader + "\n" + convertDateToString(inventoryItem.getExpiration());
-        // Format the string so that the label/header is bolded
-        SpannableString expSpannable = formatStringInfo(expiration, expHeader);
-        mItemExpirationEditTextView.setText(expSpannable);
+                    // Set the values for the title and description TextViews
+                    mItemTitleEditTextView.setText(String.valueOf(inventoryItem.getTitle()));
+                    mItemDescriptionEditTextView.setText(String.valueOf(inventoryItem.getDescription()));
 
-        // Set the values for the other TextViews
-        // First get the item's details and headers
-        String modDate = convertDateToString(inventoryItem.getModified());
-        modified = getString(R.string.item_last_modified_header, modDate);
-        location = getString(R.string.item_location_header, inventoryItem.getLocation());
-        quantity = getString(R.string.item_quantity_header, inventoryItem.getQuantity());
+                    // Set and format the Editable Views (EditText views will be uneditable unless edit is selected)
+                    String skuHeader = getString(R.string.item_sku_header);
+                    sku = skuHeader + "\n" + inventoryItem.getSku();
+                    // Format the string so that the label/header is bolded
+                    SpannableString skuSpannable = formatStringInfo(sku, skuHeader);
+                    mItemSkuEditTextView.setText(skuSpannable);
 
-        // Convert the escaped HTML from strings.xml back into styled text
-        mItemModDateTextView.setText(Html.fromHtml(modified, Html.FROM_HTML_MODE_LEGACY));
-        mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
-        mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
+                    String expHeader = getString(R.string.item_expiration_header);
+                    expiration = expHeader + "\n" + inventoryItem.getNearestExpiration().toString();
+                    // Format the string so that the label/header is bolded
+                    SpannableString expSpannable = formatStringInfo(expiration, expHeader);
+                    mItemExpirationEditTextView.setText(expSpannable);
+
+                    // Set the values for the other TextViews
+                    // First get the item's details and headers
+                    String modDate = inventoryItem.getLastModified().toString();
+                    modified = getString(R.string.item_last_modified_header, modDate);
+                    location = getString(R.string.item_location_header, inventoryItem.getLocation());
+                    quantity = getString(R.string.item_quantity_header, inventoryItem.getTotalQuantity());
+
+                    // Convert the escaped HTML from strings.xml back into styled text
+                    mItemModDateTextView.setText(Html.fromHtml(modified, Html.FROM_HTML_MODE_LEGACY));
+                    mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
+                    mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
+                });
 
         // Set button listeners
         mMoveItemButton.setOnClickListener(v -> {
@@ -162,10 +179,10 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Refresh item details
-    private void refreshItemDetails() {
+    /*private void refreshItemDetails() {
         // Set and format the Editable Views (sku and expiration date)
         String skuHeader = getString(R.string.item_sku_header);
-        sku = skuHeader + "\n" + inventoryItem.getSKU();
+        sku = skuHeader + "\n" + inventoryItem.getSku();
         // Format the string so that the label/header is bolded
         SpannableString skuSpannable = formatStringInfo(sku, skuHeader);
         mItemSkuEditTextView.setText(skuSpannable);
@@ -189,7 +206,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         mItemModDateTextView.setText(Html.fromHtml(modified, Html.FROM_HTML_MODE_LEGACY));
         mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
         mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
-    }
+    }*/
 
     // Prepare the options menu - runs before it is loaded
     @Override
@@ -235,7 +252,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         int id = item.getItemId();
 
         // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(this);
+        AuthManager authManager = app.getAuthManager();
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -404,7 +421,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Method to handle updates to an item's location
-    public void onMoveItemSelection(InventoryDatabase.InventoryItem item) {
+    public void onMoveItemSelection(@UnknownNullability LiveData<ProductDetails> item) {
         // Get new item location with EditText dialog
         final EditText input = new EditText(this);
         // Fill input with current location
@@ -439,7 +456,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Method to handle updates to an item's quantity
-    private void onUpdateQuantity(InventoryDatabase.InventoryItem item) {
+    private void onUpdateQuantity(LiveData<ProductDetails> item) {
         // Build dialog to update quantity
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         // Inflate the update_quantity dialog

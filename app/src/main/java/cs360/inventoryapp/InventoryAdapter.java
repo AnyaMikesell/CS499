@@ -10,24 +10,25 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.models.InventoryListItem;
 import cs360.inventoryapp.permissions.PermissionManager;
 
 // Manages interactions with inventory grid items in recycler view
 public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.ViewHolder> {
     // Initialize inventory grid list
-    private List<InventoryDatabase.InventoryListItem> itemList;
+    private List<InventoryListItem> itemList;
     // Initialize listener for item card click
     private OnItemClickListener listener;
     // Define listener for delete button click
     private OnDeleteClickListener deleteListener;
 
     // Constructor for inventory adapter
-    public InventoryAdapter(List<InventoryDatabase.InventoryListItem> itemList) {
-        this.itemList = itemList;
+    public InventoryAdapter() {
+        this.itemList = new ArrayList<>();
     }
 
     // ViewHolder class for each item in the inventory grid
@@ -71,7 +72,7 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.View
     // Bind data to each item card
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
-        InventoryDatabase.InventoryListItem item = itemList.get(position);
+        InventoryListItem item = itemList.get(position);
         // Set image, title, and overview for each item card
         //TODO: Set item image for item card in grid view
         holder.title.setText(item.getTitle());
@@ -102,7 +103,7 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.View
 
     // Enable selection of each item card
     public interface OnItemClickListener {
-        void onItemClick(InventoryDatabase.InventoryListItem item);
+        void onItemClick(InventoryListItem item);
     }
 
     // Get the number of items in the inventory grid
@@ -112,21 +113,21 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.View
     }
 
     // Set inventory grid items list
-    public void setItems(List<InventoryDatabase.InventoryListItem> newItems) {
+    public void setItems(List<InventoryListItem> newItems) {
         this.itemList.clear();
         this.itemList.addAll(newItems);
         notifyDataSetChanged();
     }
 
     // Update the inventory grid with new items list
-    public void updateList(List<InventoryDatabase.InventoryListItem> newList) {
+    public void updateList(List<InventoryListItem> newList) {
         itemList = newList;
         notifyDataSetChanged();
     }
 
     // Listener interface for delete button click
     public interface OnDeleteClickListener {
-        void onDeleteClick(InventoryDatabase.InventoryListItem item);
+        void onDeleteClick(InventoryListItem item);
     }
 
     // Set listener for delete button click

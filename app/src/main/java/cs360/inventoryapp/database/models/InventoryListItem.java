@@ -20,6 +20,10 @@ package cs360.inventoryapp.database.models;
 
 import static cs360.inventoryapp.config.InventoryConfig.LOW_STOCK_THRESHOLD;
 
+import org.jspecify.annotations.Nullable;
+
+import java.time.Instant;
+
 public class InventoryListItem {
     private final long id;
     private final String imagePath;
@@ -27,12 +31,16 @@ public class InventoryListItem {
     private final String location;
     private final int quantity;
 
-    public InventoryListItem(long id, String imagePath, String title, String location, int quantity) {
+    @Nullable
+    private final Instant expiration;
+
+    public InventoryListItem(long id, String imagePath, String title, String location, int quantity, @Nullable Instant expiration) {
         this.id = id;
         this.imagePath = imagePath;
         this.title = title;
         this.location = location;
         this.quantity = quantity;
+        this.expiration = expiration;
     }
     // Method to get item's ID
     public long getItemId() {
@@ -72,5 +80,16 @@ public class InventoryListItem {
     // Method to check if item is low on stock
     public boolean isLowStock() {
         return this.quantity < LOW_STOCK_THRESHOLD;
+    }
+
+    // Method to get item's nearest expiration date
+    @Nullable
+    public Instant getExpiration() {
+        return this.expiration;
+    }
+
+    // Method to check if item is expired
+    public boolean isExpired() {
+        return this.expiration != null && this.expiration.isBefore(Instant.now());
     }
 }

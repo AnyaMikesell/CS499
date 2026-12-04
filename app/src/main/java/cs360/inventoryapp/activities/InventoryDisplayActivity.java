@@ -1,14 +1,34 @@
+/*
+ * FILE: InventoryDisplayActivity.java
+ *
+ * PURPOSE: This file implements the InventoryDisplayActivity class, which is responsible
+ * for displaying inventory items in a grid layout.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/03/2026
+ *
+ * RESPONSIBILITIES:
+ * - Display inventory items in a grid layout.
+ * - Handle user actions.
+ * - Handle add item logic.
+ * - Handle filter and sort options.
+ * - Handle navigation menu item clicks.
+ */
+
 package cs360.inventoryapp.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +38,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,32 +53,32 @@ import java.util.Comparator;
 import java.util.List;
 
 import cs360.inventoryapp.InventoryAdapter;
+import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
+import cs360.inventoryapp.database.models.InventoryListItem;
+import cs360.inventoryapp.managers.NotificationManager;
+import cs360.inventoryapp.utils.InputValidator;
+import cs360.inventoryapp.viewmodels.ProductViewModel;
 import cs360.inventoryapp.permissions.PermissionManager;
 import cs360.inventoryapp.enums.UserRole;
 
 public class InventoryDisplayActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
-
+    private ProductViewModel productViewModel;
     private DrawerLayout drawerLayout;
-    private NavigationView navigationView;
-    private MaterialToolbar toolbar;
-    private InventoryDatabase db;
     private InventoryAdapter adapter;
     private Menu optionsMenu;
-    private List<InventoryDatabase.InventoryListItem> itemsList = new ArrayList<>();
     private TextView totalQuantity;
     private TextView totalProducts;
     private TextView lowStock;
     private TextView expiredProducts;
-    private ImageButton deleteButton;
-    private RecyclerView inventoryItemsGrid;
-    private FloatingActionButton addItemButton;
-
+    private List<InventoryListItem> itemsList;
+    private InventoryApplication app;
+    private Integer currentFilter = null;
+    private Integer currentSort = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,16 +86,16 @@ public class InventoryDisplayActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_inventory_display);
 
-        // Instantiate database object
-        db = new InventoryDatabase(getApplicationContext());
+        app = (InventoryApplication) getApplication();
+        productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
 
         // Initialize the drawerLayout, navigationView, and toolbar views
         drawerLayout = findViewById(R.id.inventory_drawer_layout);
-        navigationView = findViewById(R.id.navigation_view);
-        toolbar = findViewById(R.id.inventory_display_toolbar);
+        NavigationView navigationView = findViewById(R.id.navigation_view);
+        MaterialToolbar toolbar = findViewById(R.id.inventory_display_toolbar);
 
         // Initialize the recyclerView for the inventoryGridDisplay
-        inventoryItemsGrid = findViewById(R.id.inventory_recycler_view);
+        RecyclerView inventoryItemsGrid = findViewById(R.id.inventory_recycler_view);
 
         // Initialize the totalQuantity, totalProducts, lowStock, and expiredProducts views
         totalProducts = findViewById(R.id.total_products_info);
@@ -82,25 +103,39 @@ public class InventoryDisplayActivity extends AppCompatActivity
         lowStock = findViewById(R.id.low_stock_info);
         expiredProducts = findViewById(R.id.expired_products_info);
 
-        // Set the values for the totalQuantity, totalProducts, lowStock, and expiredProducts views
-        totalProducts.setText(String.valueOf(db.getTotalProducts()));
-        totalQuantity.setText(String.valueOf(db.getTotalQuantity()));
-        lowStock.setText(String.valueOf(db.getLowStockCount()));
-        expiredProducts.setText(String.valueOf(db.getExpiredItemsCount()));
+        // Observe the inventory display metrics; LiveData
+        productViewModel
+                .getInventoryDisplayMetrics()
+                .observe(this, metrics -> {
+            if (metrics == null) {
+                return;
+            }
+
+            totalProducts.setText(String.valueOf(metrics.getTotalProductsCount()));
+            totalQuantity.setText(String.valueOf(metrics.getTotalQuantity()));
+            lowStock.setText(String.valueOf(metrics.getLowStockCount()));
+            expiredProducts.setText(String.valueOf(metrics.getExpiredProductsCount()));
+        });
 
         // Initialize the addItemButton
-        addItemButton = findViewById(R.id.add_item_button);
+        FloatingActionButton addItemButton = findViewById(R.id.add_item_button);
         addItemButton.setOnClickListener(this::onAddItemClick);
 
         // Set the layout manager for the inventoryItemsGrid display
         inventoryItemsGrid.setLayoutManager(new GridLayoutManager(this, 2));
 
-        // Get all active items
-        itemsList = db.getInventoryItemList();
+        // Initialize the adapter for the inventoryItemsGrid display
+        adapter = new InventoryAdapter();
 
-        // Initialize the adapter for the inventoryItemsGrid display (handles inventory display actions)
-        adapter = new InventoryAdapter(itemsList);
         inventoryItemsGrid.setAdapter(adapter);
+
+        // Observe the inventory display items; LiveData
+        productViewModel
+                .getInventoryItemList()
+                .observe(this, items -> {
+                    itemsList = new ArrayList<>(items);
+                    applyCurrentView();
+                });
 
         // Set up app toolbar
         setSupportActionBar(toolbar);
@@ -163,63 +198,21 @@ public class InventoryDisplayActivity extends AppCompatActivity
                     // Set the positive button to enable user confirmation of item deletion
                     .setPositiveButton("Delete", (dialog, which) -> {
                         // Call db method to delete item
-                        boolean success = db.removeItem(item.getItemId());
-                        if (success) {
-                            // Notify user that item was deleted
-                            Toast.makeText(this, "Item deleted", Toast.LENGTH_SHORT).show();
-                            // Refresh the UI
-                            refreshInventory();
-                        }
+                        productViewModel.remove(item.getItemId());
+
+                        // Notify user that item was deleted
+                        Toast.makeText(this, "Item deleted", Toast.LENGTH_SHORT).show();
                     })
                     // Set the negative button to cancel the deletion
                     .setNegativeButton("Cancel", null)
                     .show();
         });
-
-        // Initialize loading overlay view
-        View overlay = findViewById(R.id.loading_overlay);
-
-        new Thread(() -> {
-            try {
-                // Only add fake items to db if db is currently empty
-                if (db.getTotalProducts() == 0) {
-                    addTestData();
-                }
-            }
-            // Handle exceptions
-            catch (Exception e) {
-                Log.e("DB_FATAL", "Error in background thread", e);
-            } finally {
-                // This ensures the overlay loader disappears
-                runOnUiThread(() -> {
-                    overlay.setVisibility(View.GONE);
-                    refreshInventory();
-                });
-            }
-        }).start();
     }
 
     // Refresh metrics and inventory display when resuming activity
     @Override
     protected void onResume() {
         super.onResume();
-        refreshInventory();
-    }
-
-    // Refresh inventory display
-    private void refreshInventory() {
-        List<InventoryDatabase.InventoryListItem> items = db.getInventoryItemList();
-        adapter.setItems(items);
-        adapter.notifyDataSetChanged();
-        refreshMetrics();
-    }
-
-    // Refresh four-card metric overview data
-    private void refreshMetrics() {
-        totalProducts.setText(String.valueOf(db.getTotalProducts()));
-        totalQuantity.setText(String.valueOf(db.getTotalQuantity()));
-        lowStock.setText(String.valueOf(db.getLowStockCount()));
-        expiredProducts.setText(String.valueOf(db.getExpiredItemsCount()));
     }
 
     // Inflate toolbar menus
@@ -286,16 +279,17 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(this);
+        // Get instance of AuthManager
+        AuthManager authManager = app.getAuthManager();
 
         // Handle sort options
         if (item.getGroupId() == R.id.sort_group) {
             // If it's already checked, uncheck it
             if (item.isChecked()) {
                 item.setChecked(false);
+                currentSort = null;
                 // Reset list to original state
-                refreshInventory();
+                applyCurrentView();
             }
             else {
                 // Set the chosen menu option to checked
@@ -311,8 +305,9 @@ public class InventoryDisplayActivity extends AppCompatActivity
             // If it's already checked, uncheck it
             if (item.isChecked()) {
                 item.setChecked(false);
+                currentFilter = null;
                 // Reset list to original state
-                refreshInventory();
+                applyCurrentView();
             }
             else {
                 // Uncheck other items in the filter group first
@@ -331,7 +326,9 @@ public class InventoryDisplayActivity extends AppCompatActivity
             // This resets the list to original state and undoes any filters so
             // item must be unchecked
             item.setChecked(false);
-            refreshInventory();
+            currentFilter = null;
+            currentSort = null;
+            applyCurrentView();
             return true;
         }
 
@@ -348,8 +345,9 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Handle notifications option if selected
         if (item.getItemId() == R.id.action_notification) {
             // Navigate to notifications screen
-            // Sync low stock notifications
-            db.syncLowStockNotifications();
+            // Sync low stock notifications using NotificationManager
+            NotificationManager notificationManager = app.getNotificationManager();
+            notificationManager.syncLowStockNotifications();
 
             startActivity(new Intent(this, NotificationsActivity.class));
             return true;
@@ -362,61 +360,24 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Early exit safety if list is null or empty
         if (itemsList == null || itemsList.isEmpty()) return;
 
-        try {
-            if (id == R.id.alphabetic) {
-                // Sort items alphabetically by title
-                itemsList.sort(Comparator.comparing(InventoryDatabase.InventoryListItem::getTitle, String.CASE_INSENSITIVE_ORDER));
-            } else if (id == R.id.desc_alphabetic) {
-                // Sort items in reverse alphabetical order by title
-                itemsList.sort(Comparator.comparing(InventoryDatabase.InventoryListItem::getTitle, String.CASE_INSENSITIVE_ORDER).reversed());
-            } else if (id == R.id.quantity_low_high) {
-                // Sort items by quantity in ascending order
-                itemsList.sort(Comparator.comparingInt(InventoryDatabase.InventoryListItem::getQuantity));
-            } else if (id == R.id.quantity_high_low) {
-                // Sort items by quantity in descending order
-                itemsList.sort(Comparator.comparingInt(InventoryDatabase.InventoryListItem::getQuantity).reversed());
-            } else if (id == R.id.nearing_expiration) {
-                // Sort items by expiration date in ascending order
-                itemsList.sort(Comparator.comparing(InventoryDatabase.InventoryListItem::getExpiration, Comparator.nullsLast(Comparator.naturalOrder())));
-            }
+        // Set the chosen menu option to checked
+        currentSort = id;
 
-            adapter.notifyDataSetChanged();
-
-        } // Catch and log exceptions that may occur
-        catch (Exception e) {
-            Log.e("SortError", "Failed to sort list", e);
-            Toast.makeText(this, "Error sorting items", Toast.LENGTH_SHORT).show();
-        }
+        // Apply the specific sort logic
+        applyCurrentView();
     }
 
     // Handle filter options
     private void filterList(int id, MenuItem menuItem) {
-        List<InventoryDatabase.InventoryListItem> filteredList = new ArrayList<>();
-        try {
-            for (InventoryDatabase.InventoryListItem item : itemsList) {
-                // Handle filter option for Low Stock items
-                if (id == R.id.low_stock && item.isLowStock()) {
-                    filteredList.add(item);
-                }
-                // Handle filter option for Expired items
-                else if (id == R.id.expired && item.isExpired()) {
-                    filteredList.add(item);
-                }
-            }
-            // Handle empty list
-            if (filteredList.isEmpty()) {
-                Toast.makeText(this, "No matching items found", Toast.LENGTH_SHORT).show();
-                // Uncheck the item if no results found and refresh the display
-                menuItem.setChecked(false);
-                refreshInventory();
-            } else {
-                // Update the adapter with the filtered list
-                adapter.updateList(filteredList);
-            }
-        } // Catch and log exceptions that may occur
-        catch (Exception e) {
-            Log.e("FilterError", "Failed to filter list", e);
-            Toast.makeText(this, "Error filtering items", Toast.LENGTH_SHORT).show();
+        currentFilter = id;
+
+        applyCurrentView();
+
+        if (adapter.getItemCount() == 0) {
+            currentFilter = null;
+            menuItem.setChecked(false);
+            applyCurrentView();
+            Toast.makeText(this, "No matching products found", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -467,16 +428,38 @@ public class InventoryDisplayActivity extends AppCompatActivity
             // Convert quantity string to integer
             int quantity = Integer.parseInt(quantityStr);
 
-            // Add item to database via createItem() method
-            InventoryDatabase db = new InventoryDatabase(this);
-            long itemId = db.createItem(title, sku, description, location, quantity);
-
-            // Update the inventory display
-            if (itemId != -1) {
-                adapter.updateList(db.getInventoryItemList());
-                // Close bottom sheet
-                dialog.dismiss();
+            if (sku.isEmpty()) {
+                sku = null;
             }
+
+            // Validate user input
+            if (!InputValidator.isValidTitle(title)) {
+                Toast.makeText(this, "Invalid title", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!InputValidator.isValidSku(sku)) {
+                Toast.makeText(this, "Invalid SKU", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!InputValidator.isValidDescription(description)) {
+                Toast.makeText(this, "Invalid description", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!InputValidator.isValidLocation(location)) {
+                Toast.makeText(this, "Invalid location", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!InputValidator.isValidQuantity(quantity)) {
+                Toast.makeText(this, "Invalid quantity", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Add item to database
+            // Automatically adds batch if quantity is greater than 0
+            productViewModel.insertProduct(title, sku, description, location, quantity);
+
+            // Close bottom sheet
+            dialog.dismiss();
         });
         // Handle cancel button logic (close dialog)
         cancelButton.setFocusable(false);
@@ -485,55 +468,43 @@ public class InventoryDisplayActivity extends AppCompatActivity
         dialog.show();
     }
 
-    // Method to add fake testing data to the database. This enables full execution and testing of application
-    private void addTestData() {
-        // Add test items to the database. First two have normal quantities
-        long item1Id = db.createItem("Charmin Ultra Strong 12 ct", "abc123",
-                "Charmin Ultra Strong toilet paper - 12 jumbo rolls.", "Shelf 5, Row 2", 12);
-        long item2Id = db.createItem("Charmin Ultra Strong 18 ct", "def456",
-                "Charmin Ultra Strong toilet paper - 24 jumbo rolls.", "Shelf 5, Row 1", 24);
-        // Add two items with low quantity amounts
-        long item3Id = db.createItem("Kroger Paper Plates 300 ct", "ghi789",
-                "Kroger Everyday 9in Paper Plates - 300 ct.", "Shelf 2, Row 3", 3);
-        long item4Id = db.createItem("Kroger Napkins 250 ct", "jkl012",
-                "Kroger Everyday strong and absorbent 2-ply napkins - 250 ct.", "Shelf 2, Row 1", 4);
-        // Add two items with zero quantity
-        long item5Id = db.createItem("Kroger Plastic Dinnerware set 48 ct", "mno345",
-                "Kroger Everyday plastic dinnerware set with 16 sets. Includes spoons, " +
-                        "knifes, and forks with a total of 48 pieces.", "Shelf 2, Row 3", 0);
-        long item6Id = db.createItem("Choice 12oz Paper Cups 200 ct", "pqr678",
-                "Choice Kraft Poly Paper 12oz Cups - 200 ct.", "Shelf 2, Row 3", 0);
-        // Add four items with normal info and then update to add expiration dates
-        long item7Id = db.createItem("Candy Assortment 500 ct", "stu910",
-                "Mixed Candy Assortment bag - 500 pieces.", "Shelf 7, Row 1", 50);
-        long item8Id = db.createItem("Candy Assortment 100 ct", "vwx123",
-                "Mixed Candy Assortment bag - 100 pieces.", "Shelf 7, Row 1", 10);
-        long item9Id = db.createItem("Trail Mix Energy Blend 24oz", "yza456",
-                "Mixed nuts and dried fruit energy blend trail mix - 24oz.", "Shelf 7, Row 2", 12);
-        long item10Id = db.createItem("Trail Mix Dark Chocolate 24oz", "bcd789",
-                "Mixed nuts and dark chocolate trail mix - 24oz.", "Shelf 7, Row 2", 34);
 
-        // Check that all items were added
-        if (item1Id == -1 || item2Id == -1 || item3Id == -1 || item4Id == -1 || item5Id == -1 || item6Id == -1 ||
-                item7Id == -1 || item8Id == -1 || item9Id == -1 || item10Id == -1) {
-            Log.e("DB_ERROR", "Failed to insert fake item");
-        } else {
-            // Log action of adding fake data to database
-            Log.d("DB_SEED", "Database seeded with 10 items.");
+    // Method to apply current view based on filter and sort options
+    private void applyCurrentView() {
+        List<InventoryListItem> displayList = new ArrayList<>(itemsList);
+
+        // Filter items based on current filter option
+        if (currentFilter != null) {
+            List<InventoryListItem> filtered = new ArrayList<>();
+
+            for (InventoryListItem item : displayList) {
+                if (currentFilter == R.id.low_stock && item.isLowStock()) {
+                    filtered.add(item);
+                } else if (currentFilter == R.id.expired && item.isExpired()) {
+                    filtered.add(item);
+                }
+            }
+            displayList = filtered;
         }
 
-        // Update the four items above to add expiration dates (2 that are expired, and 2 that are close to expiration)
-        boolean update1 = db.updateInventoryItem(item7Id, null, null, null, null, "2026-02-22");
-        boolean update2 = db.updateInventoryItem(item8Id, null, null, null, null, "2025-03-01");
-        boolean update3 = db.updateInventoryItem(item9Id, null, null, null, null, "2026-04-29");
-        boolean update4 = db.updateInventoryItem(item10Id, null, null, null, null, "2026-05-23");
-
-        if (!update1 || !update2 || !update3 || !update4) {
-            // Log exception if update fails
-            Log.e("DB_ERROR", "Failed to update fake item");
-        } else {
-            // Log action of adding expiration dates to fake database items
-            Log.d("DB_SEED", "Database seeded with expiration dates.");
+        // Sort items based on current sort option
+        if (currentSort != null) {
+            if (currentSort == R.id.alphabetic) {
+                displayList.sort(Comparator.comparing(InventoryListItem::getTitle, String.CASE_INSENSITIVE_ORDER));
+            }
+            else if (currentSort == R.id.desc_alphabetic) {
+                displayList.sort(Comparator.comparing(InventoryListItem::getTitle, String.CASE_INSENSITIVE_ORDER).reversed());
+            }
+            else if (currentSort == R.id.quantity_low_high) {
+                displayList.sort(Comparator.comparingInt(InventoryListItem::getQuantity));
+            }
+            else if (currentSort == R.id.quantity_high_low) {
+                displayList.sort(Comparator.comparingInt(InventoryListItem::getQuantity).reversed());
+            }
+            else if (currentSort == R.id.nearing_expiration) {
+                displayList.sort(Comparator.comparing(InventoryListItem::getExpiration, Comparator.nullsLast(Comparator.naturalOrder())));
+            }
+        }
+        adapter.updateList(displayList);
         }
     }
-}

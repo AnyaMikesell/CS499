@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/01/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Fetches data from the database.
@@ -26,15 +26,14 @@ import androidx.lifecycle.LiveData;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
+import cs360.inventoryapp.common.DatabaseResult;
+import cs360.inventoryapp.config.InventoryConfig;
 import cs360.inventoryapp.database.dao.NotificationDao;
 import cs360.inventoryapp.database.entities.NotificationEntity;
 
 public class NotificationRepository {
-    //TODO: add methods:
-    // hasRecentNotification()
-    // syncLowStockNotifications - but put this in viewmodel
-
     private final NotificationDao notificationDao;
     private final ExecutorService executorService;
 
@@ -64,6 +63,20 @@ public class NotificationRepository {
 
     public LiveData<List<NotificationEntity>> getUnreadNotifications() {
         return notificationDao.getUnreadNotifications();
+    }
+
+    public Future<DatabaseResult<List<NotificationEntity>>> getNotificationsFromLastWeek() {
+        return executorService.submit(() -> {
+            try {
+                // Try to retrieve notifications from last week and return result if successful
+                List<NotificationEntity> notifications = notificationDao.getNotificationsFromLastWeek(InventoryConfig.getWeekAgo());
+                return DatabaseResult.querySuccess(notifications);
+            } catch (Exception e) {
+                // Log error if query fails
+                Log.e("NotificationRepository", "Failed to retrieve notifications from last week.", e);
+                return DatabaseResult.queryFailure("Failed to retrieve notifications.");
+            }
+        });
     }
 
     // Update notification read status

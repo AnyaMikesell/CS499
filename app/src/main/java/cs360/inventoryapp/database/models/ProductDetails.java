@@ -58,7 +58,7 @@ public class ProductDetails {
     public String getDescription() {
         return description;
     }
-    public String getSKU() {
+    public String getSku() {
         return sku;
     }
     public String getLocation() {

@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Define user statuses.
@@ -24,5 +24,6 @@ public enum UserStatus {
     // This is the fallback default for any unrecognized values
     // or database errors.
     ACTIVE,
-    DEACTIVATED;
+    DEACTIVATED,
+    ACCOUNT_PERMANENTLY_LOCKED;
 }

@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/28/2026
- * LAST REVISED: 12/02/2026
+ * LAST REVISED: 12/03/2026
  *
  * RESPONSIBILITIES:
  * - Define user entity.
@@ -26,6 +26,8 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
+
+import java.time.Instant;
 
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserStatus;
@@ -57,6 +59,15 @@ public class UserEntity {
     @ColumnInfo(name = "is_online")
     private UserOnlineStatus isOnline;
 
+    // NEW FIELDS for authentication purposes
+    // Default values are for new accounts/sessions
+    @ColumnInfo(name = "locked_until")
+    private Instant lockedUntil = null;
+    @ColumnInfo(name = "login_attempts")
+    private int loginAttempts = 0;
+    @ColumnInfo(name = "lockout_count")
+    private int lockoutCount = 0;
+
     public UserEntity(long id, @NonNull String employeeID, @NonNull UserRole role,
                @NonNull String name, @NonNull String passwordHash,
                @NonNull UserStatus status, @NonNull UserOnlineStatus isOnline) {
@@ -78,9 +89,32 @@ public class UserEntity {
     }
 
     // Fluent setter
-    public UserEntity setIsOnline(UserOnlineStatus isOnline) {
+    public void setIsOnline(@NonNull UserOnlineStatus isOnline) {
         this.isOnline = isOnline;
-        return this;
+    }
+
+    public void setLockedUntil(Instant time) {
+        this.lockedUntil = time;
+    }
+
+    public Instant getLockedUntil() {
+        return this.lockedUntil;
+    }
+
+    public void setLoginAttempts(int loginAttempts) {
+        this.loginAttempts = loginAttempts;
+    }
+
+    public int getLoginAttempts() {
+        return this.loginAttempts;
+    }
+
+    public void setLockoutCount(int lockoutCount) {
+        this.lockoutCount = lockoutCount;
+    }
+
+    public int getLockoutCount() {
+        return this.lockoutCount;
     }
 
     // Method to get user's ID
@@ -139,7 +173,7 @@ public class UserEntity {
 
     // Method to get a user's online status
     @NonNull
-    public UserOnlineStatus getIsOnline() {
+    public UserOnlineStatus isOnline() {
         return this.isOnline;
     }
 }

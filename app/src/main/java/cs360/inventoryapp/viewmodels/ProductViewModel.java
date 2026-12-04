@@ -23,12 +23,16 @@ package cs360.inventoryapp.viewmodels;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.Future;
 
 import cs360.inventoryapp.InventoryApplication;
+import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
 import cs360.inventoryapp.database.models.InventoryDisplayMetrics;
@@ -51,15 +55,19 @@ public class ProductViewModel extends AndroidViewModel {
     }
 
     // Wrapper method for creating/inserting new product
-    public void insertProduct(ProductEntity product) {
+    public void insertProduct(String title, @Nullable String sku, String description, String location, int quantity) {
+        ProductEntity product;
+        if (sku != null) {
+            product = new ProductEntity(title, description, location, Instant.now())
+                    .setSku(sku)
+                    .setIsActive(true);
+        }
+        else {
+            product = new ProductEntity(title, description, location, Instant.now())
+                    .setIsActive(true);
+        }
         // Call repository method to insert product
-        repository.insertProduct(product);
-    }
-
-    // Wrapper method for creating/inserting new product batch
-    public void insertBatch(ProductBatchEntity batch) {
-        // Call repository method to insert product batch
-        repository.insertBatch(batch);
+        repository.insertProduct(product, quantity);
     }
 
     // Wrapper methods for retrieving product data
@@ -77,6 +85,10 @@ public class ProductViewModel extends AndroidViewModel {
 
     public LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics() {
         return repository.getInventoryDisplayMetrics();
+    }
+
+    public Future<DatabaseResult<List<ProductEntity>>> getLowStockProducts() {
+        return repository.getLowStockProducts();
     }
 
     public void updateProduct(ProductEntity product) {
