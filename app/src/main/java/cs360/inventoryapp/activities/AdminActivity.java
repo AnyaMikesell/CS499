@@ -55,10 +55,9 @@ import com.google.android.material.navigation.NavigationView;
 import java.util.ArrayList;
 import java.util.List;
 
-import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.UsersAdapter;
-import cs360.inventoryapp.authentication.AuthManager;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.entities.UserEntity;
@@ -76,7 +75,6 @@ public class AdminActivity extends AppCompatActivity
     private TextView mPendingApprovals;
     private TextView mNewUsers;
     private TextView mTerminatedUsers;
-    private InventoryApplication app;
     private UserViewModel userViewModel;
 
     @Override
@@ -84,7 +82,6 @@ public class AdminActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin);
 
-        app = (InventoryApplication) getApplication();
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
         // Ensure that only admins can access this screen (additional safeguard)
@@ -203,24 +200,6 @@ public class AdminActivity extends AppCompatActivity
             return true;
         }
 
-        // If user selects incoming shipments screen, navigate to that screen and close the drawer
-        else if (id == R.id.shipments_option) {
-            // Navigate to the Incoming Shipments screen
-            startActivity(new Intent(this, IncomingShipmentsActivity.class));
-            // Close the navigation drawer menu
-            mDrawerLayout.closeDrawers();
-            return true;
-        }
-
-        // If user selects purchase orders screen, navigate to that screen and close the drawer
-        else if (id == R.id.purchase_orders_option) {
-            // Navigate to the Purchase Orders screen
-            startActivity(new Intent(this, PurchaseOrdersActivity.class));
-            // Close the navigation drawer menu
-            mDrawerLayout.closeDrawers();
-            return true;
-        }
-
         // If user selects current screen, close the drawer
         else if (id == R.id.admin_option) {
             mDrawerLayout.closeDrawers();
@@ -235,8 +214,8 @@ public class AdminActivity extends AppCompatActivity
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of AuthManager class
-        AuthManager authManager = app.getAuthManager();
+        // Initialize instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Handle manual refresh if selected
         if (id == R.id.action_refresh) {
@@ -251,7 +230,7 @@ public class AdminActivity extends AppCompatActivity
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            authManager.logout();
+            loginViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -396,7 +375,8 @@ public class AdminActivity extends AppCompatActivity
                             // Convert string to enum
                             UserRole selectedRoleEnum = UserRole.fromString(selectedRole);
                             // Call method to save user to database
-                            userViewModel.createUser(employeeId, selectedRoleEnum, employeeName, null);
+                            LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+                            loginViewModel.createAccountByAdmin(employeeId, employeeName, selectedRoleEnum);
                             // Notify admin that user was created
                             Toast.makeText(this, "New User: " + employeeName +
                                     " created", Toast.LENGTH_SHORT).show();

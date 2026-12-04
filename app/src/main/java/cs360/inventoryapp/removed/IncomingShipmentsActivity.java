@@ -1,4 +1,4 @@
-package cs360.inventoryapp.activities;
+package cs360.inventoryapp.removed;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs360.inventoryapp.R;
+import cs360.inventoryapp.activities.AdminActivity;
+import cs360.inventoryapp.activities.InventoryDisplayActivity;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
@@ -29,7 +31,7 @@ import cs360.inventoryapp.database.InventoryDatabase;
 import cs360.inventoryapp.permissions.PermissionManager;
 import cs360.inventoryapp.enums.UserRole;
 
-public class IncomingShipmentsActivity extends AppCompatActivity
+/*public class IncomingShipmentsActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
@@ -255,4 +257,4 @@ public class IncomingShipmentsActivity extends AppCompatActivity
         mFilterGroup.check(R.id.pending_button);
         loadShipments(InventoryDatabase.ShipmentFilter.fromString("pending"));
     }
-}
+} */

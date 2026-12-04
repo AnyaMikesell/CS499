@@ -22,19 +22,14 @@ import java.util.List;
 
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
-import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.viewmodels.AuditLogViewModel;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 
 
 public class AuditLogsActivity extends AppCompatActivity {
-    private MaterialToolbar mToolbar;
-    private Menu mOptionsMenu;
-    private ListView mAuditLogsListView;
     private List<AuditLogEntity> mAuditLogs;
-    private InventoryApplication app;
-    private AuditLogViewModel auditLogViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,14 +37,13 @@ public class AuditLogsActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_audit_logs);
 
-        app = (InventoryApplication) getApplication();
-        auditLogViewModel = new ViewModelProvider(this).get(AuditLogViewModel.class);
+        AuditLogViewModel auditLogViewModel = new ViewModelProvider(this).get(AuditLogViewModel.class);
 
         // Initialize toolbar and navigationView
-        mToolbar = findViewById(R.id.audits_toolbar);
+        MaterialToolbar mToolbar = findViewById(R.id.audits_toolbar);
         setSupportActionBar(mToolbar);
 
-        mAuditLogsListView = findViewById(R.id.audits_list_view);
+        ListView mAuditLogsListView = findViewById(R.id.audits_list_view);
 
         // Initialize list view
         auditLogViewModel
@@ -68,7 +62,6 @@ public class AuditLogsActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        // Load all purchase orders
     }
 
     // Inflate toolbar menus
@@ -78,7 +71,6 @@ public class AuditLogsActivity extends AppCompatActivity {
         menu.clear();
         // Inflate the base menu file
         getMenuInflater().inflate(R.menu.base_toolbar_menu, menu);
-        this.mOptionsMenu = menu;
         return true;
     }
 
@@ -91,8 +83,8 @@ public class AuditLogsActivity extends AppCompatActivity {
         Application application = (Application) getApplication();
         InventoryApplication app = (InventoryApplication) application;
 
-        // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(app.getUserRepository());
+        // Initialize instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -111,7 +103,7 @@ public class AuditLogsActivity extends AppCompatActivity {
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            authManager.logout();
+            loginViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();

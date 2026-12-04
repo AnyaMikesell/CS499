@@ -12,6 +12,7 @@ drawerLayout = "1.2.0"
 window = "1.5.1"
 slf4j = "1.7.36"
 logback-android = "2.0.0"
+room = "2.6.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -29,3 +30,4 @@ logback-android = { group = "com.github.tony19", name = "logback-android", versi
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+androidx-room = { id = "androidx.room", version.ref = "room" }

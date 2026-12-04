@@ -1,0 +1,170 @@
+package cs360.inventoryapp;
+
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteConstraintException;
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.room.Room;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import cs360.inventoryapp.database.InventoryRoomDatabase;
+import cs360.inventoryapp.database.dao.NotificationDao;
+import cs360.inventoryapp.database.dao.ProductDao;
+import cs360.inventoryapp.database.entities.NotificationEntity;
+import cs360.inventoryapp.database.entities.ProductEntity;
+
+@RunWith(AndroidJUnit4.class)
+public class NotificationDaoTest {
+    @Rule
+    public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
+
+    private InventoryRoomDatabase db;
+    private NotificationDao notificationDao;
+    private long testProductId;
+
+    @Before
+    public void createDb() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        db = Room.inMemoryDatabaseBuilder(context, InventoryRoomDatabase.class)
+                .allowMainThreadQueries()
+                .build();
+        notificationDao = db.notificationDao();
+        ProductDao productDao = db.productDao();
+
+        // Insert a valid parent product so foreign key constraints on item_id succeed
+        testProductId = productDao.insertProduct(
+                new ProductEntity(0, null, "Test Item", "Desc", "SKU-NOTIF", "Aisle 1", true, Instant.now())
+        );
+    }
+
+    @After
+    public void closeDb() {
+        db.close();
+    }
+
+    @Test
+    public void createAndGetAllNotifications_ordersByTimestampDescending() throws Exception {
+        Instant older = Instant.now().minus(2, ChronoUnit.HOURS);
+        Instant newer = Instant.now();
+
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Older Alert", "Low stock", false, older)
+        );
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Newer Alert", "Expired item", false, newer)
+        );
+
+        List<NotificationEntity> all = LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications());
+        assertEquals(2, all.size());
+        // Newest timestamp should be returned first (ORDER BY timestamp DESC)
+        assertEquals("Newer Alert", all.get(0).getTitle());
+        assertEquals("Older Alert", all.get(1).getTitle());
+    }
+
+    @Test(expected = SQLiteConstraintException.class)
+    public void createNotificationForNonExistentProduct_throwsConstraintException() {
+        notificationDao.createNotification(
+                new NotificationEntity(0, 9999L, "Orphan", "Invalid product ID", false, Instant.now())
+        );
+    }
+
+    @Test
+    public void getReadAndUnreadNotifications_filtersProperly() throws Exception {
+        Instant now = Instant.now();
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Unread 1", "Msg 1", false, now)
+        );
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Read 1", "Msg 2", true, now)
+        );
+
+        List<NotificationEntity> unread = LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications());
+        List<NotificationEntity> read = LiveDataTestUtil.getOrAwaitValue(notificationDao.getReadNotifications());
+
+        assertEquals(1, unread.size());
+        assertEquals("Unread 1", unread.get(0).getTitle());
+
+        assertEquals(1, read.size());
+        assertEquals("Read 1", read.get(0).getTitle());
+    }
+
+    @Test
+    public void updateNotification_togglesReadStatus() throws Exception {
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Alert", "Check stock", false, Instant.now())
+        );
+
+        List<NotificationEntity> initial = LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications());
+        assertEquals(1, initial.size());
+        long notifId = initial.get(0).getId();
+
+        // Mark as read
+        notificationDao.updateNotification(notifId, true);
+
+        assertEquals(0, LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications()).size());
+        assertEquals(1, LiveDataTestUtil.getOrAwaitValue(notificationDao.getReadNotifications()).size());
+    }
+
+    @Test
+    public void getNotificationsFromLastWeek_excludesOlderNotifications() {
+        Instant now = Instant.now();
+        Instant twoDaysAgo = now.minus(2, ChronoUnit.DAYS);
+        Instant tenDaysAgo = now.minus(10, ChronoUnit.DAYS);
+        Instant sevenDaysAgo = now.minus(7, ChronoUnit.DAYS);
+
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Recent", "Within 7 days", false, twoDaysAgo)
+        );
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Old", "Over 7 days ago", false, tenDaysAgo)
+        );
+
+        List<NotificationEntity> recentList = notificationDao.getNotificationsFromLastWeek(sevenDaysAgo);
+        assertEquals(1, recentList.size());
+        assertEquals("Recent", recentList.get(0).getTitle());
+    }
+
+    @Test
+    public void deleteNotification_removesRecord() throws Exception {
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "To Delete", "Msg", false, Instant.now())
+        );
+
+        List<NotificationEntity> all = LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications());
+        assertEquals(1, all.size());
+
+        notificationDao.deleteNotification(all.get(0));
+
+        assertTrue(LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications()).isEmpty());
+    }
+
+    @Test
+    public void deleteParentProduct_cascadesAndDeletesNotifications() throws Exception {
+        notificationDao.createNotification(
+                new NotificationEntity(0, testProductId, "Cascade Test", "Msg", false, Instant.now())
+        );
+        assertEquals(1, LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications()).size());
+
+        // Deleting product should cascade to notifications
+        db.getOpenHelper().getWritableDatabase().execSQL(
+                "DELETE FROM products WHERE item_id = ?", new Object[]{testProductId}
+        );
+
+        assertTrue(LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications()).isEmpty());
+    }
+}

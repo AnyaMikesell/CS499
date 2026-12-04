@@ -19,10 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cs360.inventoryapp.R;
-import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.database.entities.NotificationEntity;
 import cs360.inventoryapp.enums.NotificationFilters;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 import cs360.inventoryapp.viewmodels.NotificationViewModel;
 
 public class NotificationsActivity extends AppCompatActivity {
@@ -38,6 +38,7 @@ public class NotificationsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
+        /*
         // Initialize notification view model
         notificationViewModel = new ViewModelProvider(this).get(NotificationViewModel.class);
 
@@ -58,9 +59,10 @@ public class NotificationsActivity extends AppCompatActivity {
             if (isChecked) {
                 if (checkedId == R.id.unread_button) loadNotifications(InventoryDatabase.NotificationFilter.fromString("unread"));
                 else if (checkedId == R.id.read_button) loadNotifications(InventoryDatabase.NotificationFilter.fromString("read"));
-                else loadNotifications(InventoryDatabase.NotificationFilter.fromString("all"));
+                else loadNotifications(notificationViewModel.getNotifications(NotificationFilters.ALL));
             }
         });
+
 
         // Click a notification to mark as read
         mListView.setOnItemClickListener((parent, view, position, id) -> {
@@ -108,8 +110,8 @@ public class NotificationsActivity extends AppCompatActivity {
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of AuthManager class
-        AuthManager authManager = new AuthManager(this);
+        // Initialize instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -127,7 +129,7 @@ public class NotificationsActivity extends AppCompatActivity {
         // Handle logging out
         if (id == R.id.action_log_out) {
             // Log user out
-            authManager.logout();
+            loginViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -189,5 +191,6 @@ public class NotificationsActivity extends AppCompatActivity {
         // Force the "All" button to be pressed and load all notifications
         mFilterGroup.check(R.id.all_button);
         loadNotifications(InventoryDatabase.NotificationFilter.fromString("all"));
+    } */
     }
 }

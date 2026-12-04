@@ -44,7 +44,7 @@ public class UserEntity {
     private final long id;
     @NonNull
     @ColumnInfo(name = "employee_id")
-    private final String employeeID;
+    private final String employeeId;
     @NonNull
     private UserRole role;
     @NonNull
@@ -68,11 +68,11 @@ public class UserEntity {
     @ColumnInfo(name = "lockout_count")
     private int lockoutCount = 0;
 
-    public UserEntity(long id, @NonNull String employeeID, @NonNull UserRole role,
+    public UserEntity(long id, @NonNull String employeeId, @NonNull UserRole role,
                @NonNull String name, @NonNull String passwordHash,
                @NonNull UserStatus status, @NonNull UserOnlineStatus isOnline) {
         this.id = id;
-        this.employeeID = employeeID;
+        this.employeeId = employeeId;
         this.role = role;
         this.name = name;
         this.passwordHash = passwordHash;
@@ -82,10 +82,10 @@ public class UserEntity {
 
     // Overloaded constructor to allow setting default values
     @Ignore
-    public UserEntity(@NonNull String employeeID, @NonNull UserRole role,
+    public UserEntity(@NonNull String employeeId, @NonNull UserRole role,
                @NonNull String name, @NonNull String passwordHash,
                @NonNull UserStatus status) {
-        this(0, employeeID, role, name, passwordHash, status, UserOnlineStatus.OFFLINE);
+        this(0, employeeId, role, name, passwordHash, status, UserOnlineStatus.OFFLINE);
     }
 
     // Fluent setter
@@ -123,8 +123,9 @@ public class UserEntity {
     }
 
     // Method to get user's employeeID
+    @NonNull
     public String getEmployeeId() {
-        return this.employeeID;
+        return this.employeeId;
     }
 
     // Method to get user's role

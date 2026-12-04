@@ -19,6 +19,8 @@
 
 package cs360.inventoryapp.database.migrations;
 
+import android.database.Cursor;
+
 import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -27,6 +29,7 @@ public class DatabaseMigrations {
     public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("PRAGMA foreign_keys = OFF;");
             // Drop tables from original database (version 6) that are unused in this new version
             database.execSQL("DROP TABLE IF EXISTS new_hires_and_fires");
             database.execSQL("DROP TABLE IF EXISTS shipments");
@@ -41,7 +44,7 @@ public class DatabaseMigrations {
                     "`sku` TEXT, " +
                     "`location` TEXT NOT NULL, " +
                     "`is_active` INTEGER NOT NULL, " +
-                    "`modified` INTEGER NOT NULL)"
+                    "`modified` INTEGER)"
             );
 
             // Copy data from old table to new table and set defaults
@@ -99,7 +102,7 @@ public class DatabaseMigrations {
                     "`full_name` TEXT NOT NULL, " +
                     "`password_hash` TEXT NOT NULL, " +
                     "`is_online` TEXT NOT NULL, " +
-                    "`locked_until` INTEGER NOT NULL, " +
+                    "`locked_until` INTEGER, " +
                     "`login_attempts` INTEGER NOT NULL, " +
                     "`lockout_count` INTEGER NOT NULL)"
             );
@@ -115,7 +118,7 @@ public class DatabaseMigrations {
                     "IFNULL(`full_name`, ''), " +
                     "IFNULL(`password_hash`, ''), " +
                     "IFNULL(`is_online`, 'OFFLINE'), " +
-                    "0, " +     // Default value for locked_until
+                    "NULL, " +  // Default value for locked_until
                     "0, " +     // Default value for login_attempts
                     "0 " +      // Default value for lockout_count
                     "FROM `users`"
@@ -139,13 +142,16 @@ public class DatabaseMigrations {
                     "`timestamp` INTEGER NOT NULL, " +
                     "FOREIGN KEY(`user_id`) " +
                     "REFERENCES `users`(`user_id`) " +
-                    "ON DELETE CASCADE, " +
+                    "ON UPDATE NO ACTION " +
+                    "ON DELETE SET NULL, " +
                     "FOREIGN KEY(`affected_user_id`) " +
                     "REFERENCES `users`(`user_id`) " +
-                    "ON DELETE CASCADE, " +
+                    "ON UPDATE NO ACTION " +
+                    "ON DELETE SET NULL, " +
                     "FOREIGN KEY(`item_id`) " +
                     "REFERENCES `products`(`item_id`) " +
-                    "ON DELETE CASCADE)"
+                    "ON UPDATE NO ACTION " +
+                    "ON DELETE SET NULL)"
             );
 
             // Copy data from old table to new table and set defaults
@@ -177,7 +183,7 @@ public class DatabaseMigrations {
             // Migrate notifications table to set variable changes
             database.execSQL("CREATE TABLE IF NOT EXISTS `notifications_new` (" +
                     "`notification_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                    "`item_id` INTEGER, " +
+                    "`item_id` INTEGER NOT NULL, " +
                     "`title` TEXT NOT NULL, " +
                     "`message` TEXT NOT NULL, " +
                     "`is_read` INTEGER NOT NULL, " +
@@ -204,6 +210,13 @@ public class DatabaseMigrations {
             // Rename new table to old table name
             database.execSQL("ALTER TABLE `notifications_new` RENAME TO `notifications`");
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_item_id` ON `notifications` (`item_id`)");
+
+            database.execSQL("PRAGMA foreign_keys = ON;");
+            try (Cursor foreignKeyCheck = database.query("PRAGMA foreign_key_check")) {
+                if (foreignKeyCheck.moveToFirst()) {
+                    throw new IllegalStateException("Foreign key violation post migration!");
+                }
+            }
         }
     };
 }

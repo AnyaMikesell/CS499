@@ -1,4 +1,4 @@
-package cs360.inventoryapp.activities;
+package cs360.inventoryapp.removed;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -26,13 +26,15 @@ import com.google.android.material.navigation.NavigationView;
 import java.util.List;
 
 import cs360.inventoryapp.R;
+import cs360.inventoryapp.activities.AdminActivity;
+import cs360.inventoryapp.activities.InventoryDisplayActivity;
 import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.InventoryDatabase;
 import cs360.inventoryapp.permissions.PermissionManager;
 import cs360.inventoryapp.enums.UserRole;
-
+/*
 public class PurchaseOrdersActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
     private DrawerLayout mDrawerLayout;
@@ -47,6 +49,7 @@ public class PurchaseOrdersActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_purchase_orders);
 
@@ -204,4 +207,5 @@ public class PurchaseOrdersActivity extends AppCompatActivity
     }
 
     // Implement method to load all purchase orders (no db method)
-}
+    }
+} */

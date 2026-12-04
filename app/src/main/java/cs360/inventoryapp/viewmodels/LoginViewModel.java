@@ -28,8 +28,6 @@ import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.enums.UserRole;
 
-//TODO: during refactor, wire activities to use this instead of AuthManager
-
 public class LoginViewModel extends AndroidViewModel {
     private final AuthManager authManager;
 
@@ -43,8 +41,8 @@ public class LoginViewModel extends AndroidViewModel {
         return authManager.login(employeeId, password);
     }
 
-    public boolean createAccountByAdmin(String employeeId, String fullName, UserRole role) {
-        return authManager.createAccountByAdmin(employeeId, fullName, role);
+    public void createAccountByAdmin(String employeeId, String fullName, UserRole role) {
+        authManager.createAccountByAdmin(employeeId, fullName, role);
     }
 
     public boolean activateUserAccount(String employeeId, String name,

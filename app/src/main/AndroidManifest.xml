@@ -29,12 +29,6 @@
             android:exported="false"
             android:parentActivityName=".activities.AdminActivity" />
         <activity
-            android:name=".activities.PurchaseOrdersActivity"
-            android:exported="false" />
-        <activity
-            android:name=".activities.IncomingShipmentsActivity"
-            android:exported="false" />
-        <activity
             android:name=".activities.NotificationsActivity"
             android:exported="false"
             android:parentActivityName=".activities.InventoryDisplayActivity" />

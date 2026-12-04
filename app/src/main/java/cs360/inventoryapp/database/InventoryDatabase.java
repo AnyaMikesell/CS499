@@ -45,6 +45,11 @@ public class InventoryDatabase extends SQLiteOpenHelper {
         this.mContext = context;
     }
 
+    public InventoryDatabase(Context context, String dbName) {
+        super(context, dbName, null, VERSION);
+        this.mContext = context;
+    }
+
     // Method to check if SMS notifications are enabled
     private boolean isSmsEnabled() {
         return mContext.getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)

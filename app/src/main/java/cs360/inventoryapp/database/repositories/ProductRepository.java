@@ -117,6 +117,16 @@ public class ProductRepository {
         });
     }
 
+    // Wrapper method to get batch by ID
+    public LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId) {
+        return productDao.getBatchesByProductId(productId);
+    }
+
+    // Wrapper method to get batch by ID
+    public LiveData<ProductBatchEntity> getBatchById(long batchId) {
+        return productDao.getBatchById(batchId);
+    }
+
     // Wrapper method to update product
     // Executor service is used to avoid blocking the UI
     public void updateProduct(ProductEntity product) {

@@ -46,11 +46,11 @@ import java.util.Locale;
 
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
-import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.models.ProductDetails;
 import cs360.inventoryapp.permissions.PermissionManager;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 import cs360.inventoryapp.viewmodels.ProductViewModel;
 
 public class ItemDetailsActivity extends AppCompatActivity {
@@ -88,9 +88,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         mToolbar = findViewById(R.id.item_details_toolbar);
 
-        // Initialize product view model
-        productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
-
         // Set up app toolbar
         setSupportActionBar(mToolbar);
 
@@ -101,6 +98,8 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Get item ID from intent
         long itemId = getIntent().getLongExtra("item_id", -1);
+        // Initialize product view model
+        productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
 
         // Initialize views
         mItemImageView = findViewById(R.id.item_details_image);
@@ -135,7 +134,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     mItemSkuEditTextView.setText(skuSpannable);
 
                     String expHeader = getString(R.string.item_expiration_header);
-                    expiration = expHeader + "\n" + inventoryItem.getNearestExpiration().toString();
+                    String expValue;
+                    if (inventoryItem.getNearestExpiration() != null) {
+                        expValue = inventoryItem.getNearestExpiration().toString();
+                    } else {
+                        expValue = "None";
+                    }
+                    expiration = expHeader + "\n" + expValue;
                     // Format the string so that the label/header is bolded
                     SpannableString expSpannable = formatStringInfo(expiration, expHeader);
                     mItemExpirationEditTextView.setText(expSpannable);
@@ -152,7 +157,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
                     mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
                 });
-
+/*
         // Set button listeners
         mMoveItemButton.setOnClickListener(v -> {
             // Handle move item button click
@@ -177,36 +182,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
         super.onResume();
         refreshItemDetails();
     }
-
-    // Refresh item details
-    /*private void refreshItemDetails() {
-        // Set and format the Editable Views (sku and expiration date)
-        String skuHeader = getString(R.string.item_sku_header);
-        sku = skuHeader + "\n" + inventoryItem.getSku();
-        // Format the string so that the label/header is bolded
-        SpannableString skuSpannable = formatStringInfo(sku, skuHeader);
-        mItemSkuEditTextView.setText(skuSpannable);
-
-        String expHeader = getString(R.string.item_expiration_header);
-        expiration = expHeader + "\n" + convertDateToString(inventoryItem.getExpiration());
-        // Format the string so that the label/header is bolded
-        SpannableString expSpannable = formatStringInfo(expiration, expHeader);
-        mItemExpirationEditTextView.setText(expSpannable);
-
-        // Get the item's details again in case of updates or changes
-        mItemTitleEditTextView.setText(String.valueOf(inventoryItem.getItemTitle()));
-        mItemDescriptionEditTextView.setText(String.valueOf(inventoryItem.getDescription()));
-        // Convert modification date to a string so it represents a proper date rather than milliseconds
-        String modDate = convertDateToString(inventoryItem.getModified());
-        modified = getString(R.string.item_last_modified_header, modDate);
-        location = getString(R.string.item_location_header, inventoryItem.getLocation());
-        quantity = getString(R.string.item_quantity_header, inventoryItem.getQuantity());
-
-        // Convert the escaped HTML from strings.xml back into styled text
-        mItemModDateTextView.setText(Html.fromHtml(modified, Html.FROM_HTML_MODE_LEGACY));
-        mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
-        mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
-    }*/
 
     // Prepare the options menu - runs before it is loaded
     @Override
@@ -251,8 +226,8 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of AuthManager class
-        AuthManager authManager = app.getAuthManager();
+        // Initialize instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -310,13 +285,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Handle logging out
         if (id == R.id.action_log_out) {
             // Log user out
-            authManager.logout();
+            loginViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();
             return true;
         }
-        return super.onOptionsItemSelected(item);
+        return super.onOptionsItemSelected(item); */
     }
 
     // Enable/disable editing of item details
@@ -351,12 +326,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemSkuEditTextView.setBackgroundResource(android.R.drawable.edit_text);
             mItemExpirationEditTextView.setBackgroundResource(android.R.drawable.edit_text);
 
+            /*
             // Strip headers so user sees raw data to edit
             // This prevents the bold labels from being part of the edited string
             mItemSkuEditTextView.setText(inventoryItem.getSKU());
             mItemExpirationEditTextView.setText(convertDateToString(inventoryItem.getExpiration()));
             mItemTitleEditTextView.setText(inventoryItem.getItemTitle());
-            mItemDescriptionEditTextView.setText(inventoryItem.getDescription());
+            mItemDescriptionEditTextView.setText(inventoryItem.getDescription()); */
 
             // Focus the first field and show keyboard
             mItemTitleEditTextView.requestFocus();
@@ -373,7 +349,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mToolbar.requestFocus();
 
             // Disable editing and reset header/label formatting to include bolding
-            refreshItemDetails();
+            //refreshItemDetails();
 
             // Hide the keyboard in case user doesn't close it
             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -384,7 +360,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Save new item details
-    private boolean saveItemChanges() {
+    /*private boolean saveItemChanges() {
         try {
             long itemId = inventoryItem.getItemId();
             if (itemId == -1 || inventoryItem == null) return false;
@@ -456,7 +432,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Method to handle updates to an item's quantity
-    private void onUpdateQuantity(LiveData<ProductDetails> item) {
+    private void onUpdateQuantity(ProductDetails item) {
         // Build dialog to update quantity
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         // Inflate the update_quantity dialog
@@ -479,7 +455,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         ImageButton closeButton = dialogView.findViewById(R.id.closeWindowButton);
 
         // Set initial value
-        final int[] currentQty = {item.getQuantity()};
+        final int[] currentQty = {item.getTotalQuantity()};
         quantityText.setText(String.valueOf(currentQty[0]));
 
         // Decrement button listener
@@ -499,22 +475,20 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Save button listener
         saveButton.setOnClickListener(v -> {
-            // Update database to reflect new quantity
-            boolean success = db.updateItemQuantity(item, currentQty[0]);
-            if (success) {
-                // Update local object's quantity
-                item.setQuantity(currentQty[0]);
+            productViewModel.getBatchByProductId(item.getId()
+                    .observe(this, batch -> {
+                        if (batch != null) {
+                            productViewModel.updateQuantity(batch.getBatchId(), currentQty[0]);
+                        }
+                    }));
 
-                // This is the point where the quantity has officially changed
+                // Send SMS alert
                 db.checkAndSendSmsAlert(item.getItemTitle(), currentQty[0]);
 
-                // Refresh UI
-                refreshItemDetails();
                 // Close dialog and notify user
                 dialog.dismiss();
                 Toast.makeText(this, "Quantity updated", Toast.LENGTH_SHORT).show();
-            }
-        });
+            });
         // Close button listener (closes dialog)
         closeButton.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -568,7 +542,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Request permission to send SMS quantity notifications
         ActivityCompat.requestPermissions(this,
                 new String[]{Manifest.permission.SEND_SMS}, SMS_PERMISSION_CODE);
-    }
+    } */
 
     // Handle permission results
     @Override
@@ -601,7 +575,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
     // Handle item deletion
     private void deleteItem() {
-        try {
+        /*try {
             // Attempt to soft delete inventory item
             boolean removed = db.removeItem(inventoryItem.getItemId());
             // If successful, notify user and return to previous screen
@@ -618,7 +592,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         catch (Exception e) {
             Log.e("RemovalError", "Failed to remove item", e);
             Toast.makeText(this, "Error removing item", Toast.LENGTH_SHORT).show();
-        }
+        } */
     }
 
     // Helper method to build and show the dialog that confirms user wants to remove inventory item

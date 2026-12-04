@@ -73,9 +73,10 @@ public interface ProductDao {
 
     // Get product details by ID
     @Query("SELECT " +
-            "products.item_id AS itemId, " +
+            "products.item_id AS id, " +
             "products.title AS title, " +
             "products.description AS description, " +
+            "products.sku AS sku, " +
             "products.location AS location, " +
             "products.image_path AS imagePath, " +
             "products.is_active AS isActive, " +
@@ -119,10 +120,20 @@ public interface ProductDao {
     LiveData<InventoryDisplayMetrics> getInventoryDisplayMetrics(int lowStockThreshold, Instant currentDate);
 
     // Get all products with a low quantity
-    @Query("SELECT * FROM products WHERE item_id IN " +
-            "(SELECT product_id FROM product_batches WHERE quantity < :lowStockThreshold)")
+    @Query("SELECT products.* FROM products " +
+            "LEFT JOIN product_batches batches ON products.item_id = batches.product_id " +
+            "WHERE products.is_active = 1 " +
+            "GROUP BY products.item_id " +
+            "HAVING COALESCE(SUM(batches.quantity), 0) < :lowStockThreshold")
     List<ProductEntity> getLowStockProducts(int lowStockThreshold);
 
+    // Get batch by product ID
+    @Query("SELECT * FROM product_batches WHERE product_id = :productId")
+    LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId);
+
+    // Get a single batch by its id
+    @Query("SELECT * FROM product_batches WHERE batch_id = :batchId")
+    LiveData<ProductBatchEntity> getBatchById(long batchId);
 
     // Basic product update
     @Update

@@ -55,7 +55,7 @@ import java.util.List;
 import cs360.inventoryapp.InventoryAdapter;
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
-import cs360.inventoryapp.authentication.AuthManager;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.models.InventoryListItem;
@@ -237,24 +237,6 @@ public class InventoryDisplayActivity extends AppCompatActivity
             return true;
         }
 
-        // If user selects incoming shipments screen, navigate to that screen and close the drawer
-        else if (id == R.id.shipments_option) {
-            // Navigate to the Incoming Shipments screen
-            startActivity(new Intent(this, IncomingShipmentsActivity.class));
-            // Close the navigation drawer menu
-            drawerLayout.closeDrawers();
-            return true;
-        }
-
-        // If user selects purchase orders screen, navigate to that screen and close the drawer
-        else if (id == R.id.purchase_orders_option) {
-            // Navigate to the Purchase Orders screen
-            startActivity(new Intent(this, PurchaseOrdersActivity.class));
-            // Close the navigation drawer menu
-            drawerLayout.closeDrawers();
-            return true;
-        }
-
         // If user selects admin screen, navigate to that screen and close the drawer
         else if (id == R.id.admin_option) {
             // Restrict access to admins only for the Admin screen
@@ -279,8 +261,8 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Get instance of AuthManager
-        AuthManager authManager = app.getAuthManager();
+        // Get instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Handle sort options
         if (item.getGroupId() == R.id.sort_group) {
@@ -335,7 +317,7 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            authManager.logout();
+            loginViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();

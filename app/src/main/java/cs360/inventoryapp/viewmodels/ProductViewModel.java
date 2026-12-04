@@ -91,6 +91,14 @@ public class ProductViewModel extends AndroidViewModel {
         return repository.getLowStockProducts();
     }
 
+    public LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId) {
+        return repository.getBatchesByProductId(productId);
+    }
+
+    public LiveData<ProductBatchEntity> getBatchById(long batchId) {
+        return repository.getBatchById(batchId);
+    }
+
     public void updateProduct(ProductEntity product) {
         repository.updateProduct(product);
     }

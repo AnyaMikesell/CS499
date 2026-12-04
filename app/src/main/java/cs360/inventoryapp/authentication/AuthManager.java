@@ -23,6 +23,8 @@
 package cs360.inventoryapp.authentication;
 
 
+import android.util.Log;
+
 import java.time.Duration;
 import java.time.Instant;
 
@@ -100,7 +102,7 @@ public class AuthManager {
 
             // Check if password hash query was successful
             if (!passwordHashResult.isSuccess()) {
-                return AuthResult.failure("Failed to retrieve password hash.");
+                return AuthResult.failure("Failed to retrieve password.");
             }
 
             // Verify passwords match
@@ -220,23 +222,22 @@ public class AuthManager {
                 return;
             }
         }
-
         // Add fake user to test account creation
         createAccountByAdmin(BuildConfig.TEST_CREATE_ID, BuildConfig.TEST_CREATE_NAME, UserRole.ASSOCIATE);
     }
 
     // Method to handle account creation
-    public boolean createAccountByAdmin(String employeeId, String fullName, UserRole role) {
+    public void createAccountByAdmin(String employeeId, String fullName, UserRole role) {
         // Verify that all required fields are filled in
-        if (employeeId == null || employeeId.isEmpty()) return false;
-        if (fullName == null || fullName.isEmpty()) return false;
-        if (role == null) return false;
+        if (employeeId == null || employeeId.isEmpty()) return;
+        if (fullName == null || fullName.isEmpty()) return;
+        if (role == null) return;
 
         // Check to ensure user does not already exist
         try {
             DatabaseResult<UserEntity> userResult = repository.getUserForAuthentication(employeeId).get();
             if (!userResult.isSuccess() || userResult.getData() != null) {
-                return false;
+                return;
             }
             else {
                 // Create new user account
@@ -244,10 +245,9 @@ public class AuthManager {
                 String passwordHash = PasswordUtils.hashPassword(employeeId);
                 UserEntity user = new UserEntity(employeeId, role, fullName, passwordHash, UserStatus.PENDING_HIRE);
                 repository.createUser(user);
-                return true;
             }
         } catch (Exception e) {
-            return false;
+            Log.e("AuthManager", "Error creating test account", e);
         }
     }
 

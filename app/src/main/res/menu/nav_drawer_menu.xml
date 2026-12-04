@@ -11,16 +11,6 @@
             android:title="@string/inventory_display_title"
             android:checked="true" />
 
-        <!--Incoming Shipments screen-->
-        <item
-            android:id="@+id/shipments_option"
-            android:title="@string/incoming_shipments_title" />
-
-        <!--Purchase Orders screen-->
-        <item
-            android:id="@+id/purchase_orders_option"
-            android:title="@string/purchase_orders_title" />
-
         <!--Admin Panel screen-->
         <item
             android:id="@+id/admin_option"

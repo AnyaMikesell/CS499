@@ -63,7 +63,7 @@ public class AuditLogEntity {
     @ColumnInfo(name = "log_id")
     private final long id;
     @ColumnInfo(name = "user_id")
-    private final long userId;
+    private final Long userId;
     @ColumnInfo(name = "affected_user_id")
     private Long affectedUserId;
     @NonNull
@@ -77,7 +77,7 @@ public class AuditLogEntity {
     @NonNull
     private final Instant timestamp;
 
-    public AuditLogEntity(long id, long userId, Long affectedUserId, @NonNull String action, @NonNull String description,
+    public AuditLogEntity(long id, Long userId, Long affectedUserId, @NonNull String action, @NonNull String description,
                    Long itemId, @NonNull Instant timestamp) {
         this.id = id;
         this.userId = userId;
@@ -111,7 +111,7 @@ public class AuditLogEntity {
     }
 
     // Method to get audit log user ID
-    public long getUserId() {
+    public Long getUserId() {
         return this.userId;
     }
 

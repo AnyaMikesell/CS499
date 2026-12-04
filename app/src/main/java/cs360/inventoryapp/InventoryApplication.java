@@ -35,12 +35,6 @@ import cs360.inventoryapp.database.repositories.UserRepository;
 import cs360.inventoryapp.managers.NotificationManager;
 
 public class InventoryApplication extends Application {
-    // Declare shared singleton instance of database
-    private InventoryRoomDatabase database;
-
-    // Declare ExecutorService instance for database operations
-    // This ensures database operations and UI operations run on separate threads
-    private ExecutorService executorService;
 
     // Declare shared repository instances
     private ProductRepository productRepository;
@@ -56,10 +50,13 @@ public class InventoryApplication extends Application {
         super.onCreate();
 
         // Create executor service
-        executorService = Executors.newSingleThreadExecutor();
+        // Declare ExecutorService instance for database operations
+        // This ensures database operations and UI operations run on separate threads
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
 
         // Build the database
-        database = Room.databaseBuilder(
+        // Declare shared singleton instance of database
+        InventoryRoomDatabase database = Room.databaseBuilder(
                 getApplicationContext(),
                 InventoryRoomDatabase.class,
                 "inventory_database"

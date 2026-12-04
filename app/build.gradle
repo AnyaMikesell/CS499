@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.androidx.room)
 }
 
 android {
@@ -34,10 +35,6 @@ android {
         buildConfigField("String", "TEST_CREATE_NAME", properties.getProperty("TEST_CREATE_NAME", "\"\""))
     }
 
-    buildFeatures {
-        buildConfig true
-    }
-
     buildTypes {
         release {
             minifyEnabled false
@@ -48,6 +45,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+
+    sourceSets {
+        androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+    }
+}
+
+room {
+    schemaDirectory "${projectDir}/schemas"
 }
 
 dependencies {
@@ -66,10 +71,12 @@ dependencies {
 
     // Add Room dependencies
     def room_version = "2.6.1"
-    implementation "androidx.room:room-runtime:$room_version"
-    annotationProcessor "androidx.room:room-compiler:$room_version"
+    implementation ("androidx.room:room-runtime:$room_version")
+    annotationProcessor ("androidx.room:room-compiler:$room_version")
 
     // Add Lifecycle dependencies
-    implementation "androidx.lifecycle:lifecycle-viewmodel:2.8.7"
-    implementation "androidx.lifecycle:lifecycle-livedata:2.8.7"
+    implementation ("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
+    implementation ("androidx.lifecycle:lifecycle-livedata:2.8.7")
+    androidTestImplementation("androidx.room:room-testing:$room_version")
+    androidTestImplementation ("androidx.arch.core:core-testing:2.2.0")
 }

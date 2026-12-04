@@ -19,6 +19,8 @@
 
 package cs360.inventoryapp.utils;
 
+import cs360.inventoryapp.common.AuthResult;
+
 public class InputValidator {
     private InputValidator() {}
 
@@ -53,5 +55,29 @@ public class InputValidator {
     public static boolean isValidEmployeeName(String employeeName) {
         // Allow uni-code characters, spaces, periods, commas, hyphens, and apostrophes
         return employeeName != null && employeeName.matches("^[\\p{L}\\s\\-.,']+$");
+    }
+
+    public static AuthResult validatePassword(String password) {
+        // Password must be at least 8 characters long
+        if (password.length() < 8) {
+            return AuthResult.failure("Password must be at least 8 characters long");
+        }
+        // Password must contain at least one uppercase letter
+        if (!password.matches(".*[A-Z].*")) {
+            return AuthResult.failure("Password must contain at least one uppercase letter");
+        }
+        // Password must contain at least one lowercase letter
+        if (!password.matches(".*[a-z].*")) {
+            return AuthResult.failure("Password must contain at least one lowercase letter");
+        }
+        // Password must contain at least one digit
+        if (!password.matches(".*\\d.*")) {
+            return AuthResult.failure("Password must contain at least one digit");
+        }
+        // Password must contain at least one special character
+        if (!password.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*")) {
+            return AuthResult.failure("Password must contain at least one special character");
+        }
+        return AuthResult.success(null);
     }
 }

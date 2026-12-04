@@ -18,7 +18,6 @@
 
 package cs360.inventoryapp.authentication;
 
-import android.app.Application;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
@@ -28,19 +27,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
-import cs360.inventoryapp.BuildConfig;
-import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.activities.CreateAccountActivity;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.activities.InventoryDisplayActivity;
-import cs360.inventoryapp.database.InventoryDatabase;
-import cs360.inventoryapp.database.repositories.UserRepository;
+import cs360.inventoryapp.common.AuthResult;
+import cs360.inventoryapp.utils.InputValidator;
+import cs360.inventoryapp.viewmodels.LoginViewModel;
 
 public class LoginActivity extends AppCompatActivity{
     private EditText mEmployeeIdLoginInput;
     private EditText mPasswordInput;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,11 +54,8 @@ public class LoginActivity extends AppCompatActivity{
         // Add underlines to the link style button option
         mSignUp.setPaintFlags(mSignUp.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
 
-        Application application = (Application) getApplication();
-        InventoryApplication app = (InventoryApplication) application;
-
-        // Create AuthManager instance
-        AuthManager authManager = new AuthManager(app.getUserRepository());
+        // Initialize instance of LoginViewModel class
+        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Set click listeners for buttons
 
@@ -71,40 +66,42 @@ public class LoginActivity extends AppCompatActivity{
 
         // Click listener for login button
         mLoginButton.setOnClickListener(
-                v -> manageLogin(authManager)
+                v -> manageLogin(loginViewModel)
         );
-
-        if (BuildConfig.DEBUG) {
-            InventoryDatabase db = new InventoryDatabase(this);
-            db.resetTestAccount();
-        }
 
     }
 
     // Login method
-    private void manageLogin(AuthManager authManager) {
+    private void manageLogin(LoginViewModel loginViewModel) {
         // Get employee ID and password input from EditText views
         String employeeId = mEmployeeIdLoginInput.getText().toString().trim();
         String password = mPasswordInput.getText().toString();
 
         // All fields required Toast notification
-        if (employeeId.isEmpty() || password.isEmpty()) {
+        if (employeeId.isEmpty() || password.trim().isEmpty()) {
             Toast.makeText(this, "Please enter all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Pass inputs to AuthManager class to handle login authentication
-        boolean success = authManager.login(employeeId, password).isSuccess();
+        // Validate employee ID (password is only checked against stored hash)
+        // Password validation is only performed at the time of its creation
+        if (!InputValidator.isValidEmployeeId(employeeId)) {
+            Toast.makeText(this, "Invalid employee ID", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Pass inputs to LoginViewModel class to handle login authentication
+        AuthResult result = loginViewModel.login(employeeId, password);
 
         // If login succeeds, open InventoryDisplay
-        if (success) {
+        if (result.isSuccess()) {
             startActivity(new Intent(this, InventoryDisplayActivity.class));
             // Prevent navigation back to Log in screen once logged in
             finish();
         }
-        // Else, notify user of invalid input
+        // Else, notify user of invalid input and display specific error message
         else {
-            Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, result.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

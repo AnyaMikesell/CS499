@@ -35,10 +35,6 @@ import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
 
-//TODO: fix account creation logic so that admin creates account with basic password and employee simply changes password
-//TODO: add password complexity requirements
-//TODO: complete undo action functionality
-
 @Dao
 public interface UserDao {
     // Create user by admin
