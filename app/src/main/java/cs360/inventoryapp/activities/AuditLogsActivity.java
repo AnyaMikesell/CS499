@@ -45,7 +45,7 @@ import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.viewmodels.AuditLogViewModel;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 
 
 public class AuditLogsActivity extends AppCompatActivity {
@@ -103,8 +103,8 @@ public class AuditLogsActivity extends AppCompatActivity {
         Application application = (Application) getApplication();
         InventoryApplication app = (InventoryApplication) application;
 
-        // Initialize instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // Initialize instance of AuthViewModel class
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -123,7 +123,7 @@ public class AuditLogsActivity extends AppCompatActivity {
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            loginViewModel.logout();
+            authViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();

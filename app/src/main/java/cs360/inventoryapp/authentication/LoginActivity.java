@@ -34,7 +34,7 @@ import cs360.inventoryapp.R;
 import cs360.inventoryapp.activities.InventoryDisplayActivity;
 import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.utils.InputValidator;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 
 public class LoginActivity extends AppCompatActivity{
     private EditText mEmployeeIdLoginInput;
@@ -54,8 +54,8 @@ public class LoginActivity extends AppCompatActivity{
         // Add underlines to the link style button option
         mSignUp.setPaintFlags(mSignUp.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
 
-        // Initialize instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // Initialize instance of AuthViewModel class
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Set click listeners for buttons
 
@@ -66,13 +66,13 @@ public class LoginActivity extends AppCompatActivity{
 
         // Click listener for login button
         mLoginButton.setOnClickListener(
-                v -> manageLogin(loginViewModel)
+                v -> manageLogin(authViewModel)
         );
 
     }
 
     // Login method
-    private void manageLogin(LoginViewModel loginViewModel) {
+    private void manageLogin(AuthViewModel authViewModel) {
         // Get employee ID and password input from EditText views
         String employeeId = mEmployeeIdLoginInput.getText().toString().trim();
         String password = mPasswordInput.getText().toString();
@@ -90,8 +90,8 @@ public class LoginActivity extends AppCompatActivity{
             return;
         }
 
-        // Pass inputs to LoginViewModel class to handle login authentication
-        AuthResult result = loginViewModel.login(employeeId, password);
+        // Pass inputs to AuthViewModel class to handle login authentication
+        AuthResult result = authViewModel.login(employeeId, password);
 
         // If login succeeds, open InventoryDisplay
         if (result.isSuccess()) {

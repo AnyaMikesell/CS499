@@ -60,7 +60,7 @@ import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.models.ProductDetails;
 import cs360.inventoryapp.managers.NotificationManager;
 import cs360.inventoryapp.permissions.PermissionManager;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.viewmodels.ProductViewModel;
 
 public class ItemDetailsActivity extends AppCompatActivity {
@@ -233,8 +233,8 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // Initialize instance of AuthViewModel class
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
@@ -291,7 +291,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Handle logging out
         if (id == R.id.action_log_out) {
             // Log user out
-            loginViewModel.logout();
+            authViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();

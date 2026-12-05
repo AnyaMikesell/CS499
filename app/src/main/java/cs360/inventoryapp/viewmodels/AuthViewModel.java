@@ -1,7 +1,7 @@
 /*
- * FILE: LoginViewModel.java
+ * FILE: AuthViewModel.java
  *
- * PURPOSE: This file implements the LoginViewModel class, which is responsible for
+ * PURPOSE: This file implements the AuthViewModel class, which is responsible for
  * interacting with the authentication logic.
  *
  * AUTHOR: Anya Mikesell
@@ -28,10 +28,10 @@ import cs360.inventoryapp.authentication.AuthManager;
 import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.enums.UserRole;
 
-public class LoginViewModel extends AndroidViewModel {
+public class AuthViewModel extends AndroidViewModel {
     private final AuthManager authManager;
 
-    public LoginViewModel(@NonNull Application application) {
+    public AuthViewModel(@NonNull Application application) {
         super(application);
         InventoryApplication app = (InventoryApplication) application;
         authManager = app.getAuthManager();

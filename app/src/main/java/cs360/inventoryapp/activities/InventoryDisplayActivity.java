@@ -55,7 +55,7 @@ import java.util.List;
 import cs360.inventoryapp.InventoryAdapter;
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.models.InventoryListItem;
@@ -261,8 +261,8 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Get instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // Get instance of AuthViewModel class
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Handle sort options
         if (item.getGroupId() == R.id.sort_group) {
@@ -317,7 +317,7 @@ public class InventoryDisplayActivity extends AppCompatActivity
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            loginViewModel.logout();
+            authViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();

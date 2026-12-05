@@ -56,7 +56,7 @@ import java.util.List;
 
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.UsersAdapter;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.entities.UserEntity;
@@ -213,8 +213,8 @@ public class AdminActivity extends AppCompatActivity
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // Initialize instance of AuthViewModel class
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Handle manual refresh if selected
         if (id == R.id.action_refresh) {
@@ -229,7 +229,7 @@ public class AdminActivity extends AppCompatActivity
         // Handle logout option if selected
         else if (id == R.id.action_logout) {
             // Log user out
-            loginViewModel.logout();
+            authViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -374,8 +374,8 @@ public class AdminActivity extends AppCompatActivity
                             // Convert string to enum
                             UserRole selectedRoleEnum = UserRole.fromString(selectedRole);
                             // Call method to save user to database
-                            LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
-                            loginViewModel.createAccountByAdmin(employeeId, employeeName, selectedRoleEnum);
+                            AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+                            authViewModel.createAccountByAdmin(employeeId, employeeName, selectedRoleEnum);
                             // Notify admin that user was created
                             Toast.makeText(this, "New User: " + employeeName +
                                     " created", Toast.LENGTH_SHORT).show();

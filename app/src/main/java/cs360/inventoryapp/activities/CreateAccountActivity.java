@@ -35,7 +35,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.common.AuthResult;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.utils.InputValidator;
 
 // TODO: complete NotificationsActivity refactoring
@@ -56,7 +56,7 @@ public class CreateAccountActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_account);
 
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Retrieve toolbar from the activity's layout file
         MaterialToolbar toolbar = findViewById(R.id.createAccountToolbar);
@@ -80,7 +80,7 @@ public class CreateAccountActivity extends AppCompatActivity {
         // Set click listeners for buttons
         // Click listener for create account button
         mCreateAccountButton.setOnClickListener(
-                v -> manageNewAccountCreation(loginViewModel)
+                v -> manageNewAccountCreation(authViewModel)
         );
 
         // Click listener for terms and conditions checkbox
@@ -88,7 +88,7 @@ public class CreateAccountActivity extends AppCompatActivity {
     }
 
     // Create new account method
-    private void manageNewAccountCreation(LoginViewModel loginViewModel) {
+    private void manageNewAccountCreation(AuthViewModel authViewModel) {
         // Get employee ID and password input from EditText views
         String employeeId = mEmployeeIdInput.getText().toString().trim();
         String name = mFullNameInput.getText().toString().trim();
@@ -130,8 +130,8 @@ public class CreateAccountActivity extends AppCompatActivity {
             return;
         }
 
-        // Pass inputs to LoginViewModel class to handle account activation
-        boolean success = loginViewModel.activateUserAccount(employeeId, name, password, confirmPassword);
+        // Pass inputs to AuthViewModel class to handle account activation
+        boolean success = authViewModel.activateUserAccount(employeeId, name, password, confirmPassword);
 
         // If activation succeeds, open InventoryDisplay
         if (success) {

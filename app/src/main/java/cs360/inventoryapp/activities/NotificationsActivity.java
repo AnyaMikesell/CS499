@@ -42,7 +42,7 @@ import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.database.entities.NotificationEntity;
 import cs360.inventoryapp.enums.NotificationFilters;
-import cs360.inventoryapp.viewmodels.LoginViewModel;
+import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.viewmodels.NotificationViewModel;
 
 public class NotificationsActivity extends AppCompatActivity {
@@ -51,7 +51,7 @@ public class NotificationsActivity extends AppCompatActivity {
     private List<NotificationEntity> currentNotifications = Collections.emptyList();
     private Menu optionsMenu;
     private NotificationViewModel notificationViewModel;
-    private LoginViewModel loginViewModel;
+    private AuthViewModel authViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +60,7 @@ public class NotificationsActivity extends AppCompatActivity {
 
         // Initialize notification view model
         notificationViewModel = new ViewModelProvider(this).get(NotificationViewModel.class);
-        loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
         // Initialize views and database
         mListView = findViewById(R.id.notifications_list_view);
@@ -149,7 +149,7 @@ public class NotificationsActivity extends AppCompatActivity {
         // Handle logging out
         if (id == R.id.action_log_out) {
             // Log user out
-            loginViewModel.logout();
+            authViewModel.logout();
             // Navigate back to the login screen
             startActivity(new Intent(this, LoginActivity.class));
             finish();
