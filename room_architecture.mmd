@@ -1,0 +1,75 @@
+﻿flowchart TB
+
+subgraph Activities
+    Admin\nActivity
+    AuditLogs\nActivity
+    CreateAccount\nActivity
+    InventoryDisplay\nActivity
+    ItemDetails\nActivity
+    Login\nActivity
+    Notifications\nActivity
+end
+
+subgraph ViewModels
+    AuditLog\nViewModel
+    Login\nViewModel
+    Notification\nViewModel
+    Product\nViewModel
+    User\nViewModel
+end
+
+subgraph Repositories
+    AuditLog\nRepository
+    Notification\nRepository
+    Product\nRepository
+    User\nRepository
+end
+
+subgraph DAOs
+    AuditLog\nDao
+    Notification\nDao
+    Product\nDao
+    User\nDao
+end
+
+subgraph RoomDatabase
+    Inventory\nRoomDatabase
+end
+
+subgraph Entities
+    AuditLog\nEntity
+    Notification\nEntity
+    ProductBatch\nEntity
+    Product\nEntity
+    User\nEntity
+end
+
+Admin\nActivity --> User\nViewModel
+Admin\nActivity --> Login\nViewModel
+InventoryDisplay\nActivity --> Login\nViewModel
+InventoryDisplay\nActivity --> Product\nViewModel
+Login\nActivity --> Login\nViewModel
+CreateAccount\nActivity --> Login\nViewModel
+Notifications\nActivity --> Notification\nViewModel
+Notifications\nActivity --> Login\nViewModel
+ItemDetails\nActivity --> Login\nViewModel
+ItemDetails\nActivity --> Product\nViewModel
+AuditLogs\nActivity --> Login\nViewModel
+AuditLogs\nActivity --> AuditLog\nViewModel
+Notification\nViewModel --> Notification\nRepository
+User\nViewModel --> User\nRepository
+Product\nViewModel --> Product\nRepository
+AuditLog\nViewModel --> AuditLog\nRepository
+User\nRepository --> User\nDao
+AuditLog\nRepository --> AuditLog\nDao
+Notification\nRepository --> Notification\nDao
+Product\nRepository --> Product\nDao
+AuditLog\nDao --> Inventory\nRoomDatabase
+Product\nDao --> Inventory\nRoomDatabase
+User\nDao --> Inventory\nRoomDatabase
+Notification\nDao --> Inventory\nRoomDatabase
+Inventory\nRoomDatabase --> ProductBatch\nEntity
+Inventory\nRoomDatabase --> Notification\nEntity
+Inventory\nRoomDatabase --> Product\nEntity
+Inventory\nRoomDatabase --> User\nEntity
+Inventory\nRoomDatabase --> AuditLog\nEntity
