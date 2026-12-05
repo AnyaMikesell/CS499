@@ -22,6 +22,8 @@ package cs360.inventoryapp.database.repositories;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import java.util.List;
@@ -30,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 import cs360.inventoryapp.config.InventoryConfig;
 import cs360.inventoryapp.database.dao.AuditLogDao;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
+import cs360.inventoryapp.enums.ActionType;
 
 public class AuditLogRepository {
     private final AuditLogDao auditLogDao;
@@ -41,9 +44,22 @@ public class AuditLogRepository {
     }
 
     // Wrapper method for creating audit log
-    public void createAuditLog(AuditLogEntity log) {
+    public void createAuditLog(long userId, @NonNull ActionType action, @NonNull String description,
+                               @Nullable Long itemId, @Nullable Long affectedUserId) {
         executorService.execute(() -> {
             try {
+                AuditLogEntity log;
+                if (affectedUserId != null) {
+                    log = new AuditLogEntity(userId, action, description, InventoryConfig.getCurrentTime())
+                            .setAffectedUserId(affectedUserId);
+                }
+                else if (itemId != null) {
+                    log = new AuditLogEntity(userId, action, description, InventoryConfig.getCurrentTime())
+                            .setItemId(itemId);
+                }
+                else {
+                    log = new AuditLogEntity(userId, action, description, InventoryConfig.getCurrentTime());
+                }
                 auditLogDao.createAuditLog(log);
             } catch (Exception e) {
                 // Log error if query fails

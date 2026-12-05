@@ -1,3 +1,23 @@
+/*
+ * FILE: MigrationTest.java
+ *
+ * PURPOSE: This file implements the MigrationTest class, which is responsible
+ * for testing the functionality of the database migrations.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/03/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Test the functionality of the Room database migration.
+ * - Verify that the new Room database schema matches the old SQLite database schema.
+ * - Ensure that the Room database migrations are accurate and effective.
+ */
+
 package cs360.inventoryapp;
 
 import android.content.Context;
@@ -31,6 +51,8 @@ public class MigrationTest {
             InventoryRoomDatabase.class
     );
 
+    // Test the migration from version 6 to 7
+    // This is the migration from SQLite OpenHelper to Android Room
     @Test
     public void migrate6to7_fromSqliteOpenHelper() throws IOException {
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -44,12 +66,14 @@ public class MigrationTest {
             seedLegacyTestData(legacyHelper);
         }
 
+        // Test the migration by attempting to run it
         try (SupportSQLiteDatabase roomDb = helper.runMigrationsAndValidate(
                 TEST_DB,
                 7,
                 true,
                 DatabaseMigrations.MIGRATION_6_7
         )) {
+            // Verify that the new database contains the original data
             try (Cursor productCount = roomDb.query("SELECT COUNT(*) FROM products")) {
                 assertTrue(productCount.moveToFirst());
                 assertEquals(10, productCount.getInt(0));
@@ -76,6 +100,7 @@ public class MigrationTest {
         }
     }
 
+    // Test the migration by inserting sample data into the database
     private void seedLegacyTestData(InventoryDatabase db) {
         // Add test items to the database. First two have normal quantities
         long item1Id = db.createItem("Charmin Ultra Strong 12 ct", "abc123",
@@ -93,7 +118,7 @@ public class MigrationTest {
                         "knifes, and forks with a total of 48 pieces.", "Shelf 2, Row 3", 0);
         long item6Id = db.createItem("Choice 12oz Paper Cups 200 ct", "pqr678",
                 "Choice Kraft Poly Paper 12oz Cups - 200 ct.", "Shelf 2, Row 3", 0);
-        // Add four items with normal info and then update to add expiration dates
+
         long item7Id = db.createItem("Candy Assortment 500 ct", "stu910",
                 "Mixed Candy Assortment bag - 500 pieces.", "Shelf 7, Row 1", 50);
         long item8Id = db.createItem("Candy Assortment 100 ct", "vwx123",

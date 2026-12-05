@@ -28,8 +28,10 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
+import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.config.InventoryConfig;
+import cs360.inventoryapp.enums.ActionType;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
@@ -40,11 +42,14 @@ import cs360.inventoryapp.database.models.ProductDetails;
 public class ProductRepository {
     // Get product DAO and executor service from InventoryApplication
     private final ProductDao productDao;
+    private final AuditLogRepository auditLogRepository;
     private final ExecutorService executorService;
     private final LiveData<List<InventoryListItem>> allInventoryListProducts;
-    public ProductRepository(ProductDao productDao, ExecutorService executorService) {
+    public ProductRepository(ProductDao productDao, AuditLogRepository auditLogRepository, ExecutorService executorService) {
         this.productDao = productDao;
         this.executorService = executorService;
+        this.auditLogRepository = auditLogRepository;
+
         // Landing screen is inventory grid list
         allInventoryListProducts = productDao.getInventoryItemList();
     }
@@ -58,6 +63,14 @@ public class ProductRepository {
                 if (quantity > 0) {
                     ProductBatchEntity batch = new ProductBatchEntity(productId, quantity, InventoryConfig.getCurrentTime());
                     productDao.insertBatch(batch);
+                    // Create audit log entry
+                    auditLogRepository.createAuditLog(
+                            SessionManager.getUserId(),
+                            ActionType.PRODUCT_ADDED,
+                            "Product: " + product.getTitle() + " added to inventory.",
+                            productId,
+                            null
+                    );
                 }
             } catch (Exception e) {
                 Log.e("ProductRepository ", "Failed to insert product. ", e);
@@ -117,9 +130,9 @@ public class ProductRepository {
         });
     }
 
-    // Wrapper method to get batch by ID
-    public LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId) {
-        return productDao.getBatchesByProductId(productId);
+    // Wrapper method to get batch by product ID
+    public ProductBatchEntity getBatchByProductId(long productId) {
+        return productDao.getBatchByProductId(productId);
     }
 
     // Wrapper method to get batch by ID
@@ -129,11 +142,30 @@ public class ProductRepository {
 
     // Wrapper method to update product
     // Executor service is used to avoid blocking the UI
-    public void updateProduct(ProductEntity product) {
+    public void updateProduct(long productId, String title, String sku, String description) {
         executorService.execute(() -> {
             try {
+                ProductEntity product = productDao.getProductForUpdate(productId);
+
+                if (product == null) {
+                    return;
+                }
+
+                product.setTitle(title);
+                product.setSku(sku);
+                product.setDescription(description);
+                product.setModified(InventoryConfig.getCurrentTime());
+
                 productDao.updateProduct(product);
-            } catch (Exception e) {
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.PRODUCT_UPDATED,
+                        "Product: " + product.getTitle() + " updated.",
+                        productId,
+                        null
+                );
+                } catch (Exception e) {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to update product.", e);
             }
@@ -142,10 +174,21 @@ public class ProductRepository {
 
     // Wrapper method to update product quantity
     // Executor service is used to avoid blocking the UI
-    public void updateQuantity(long batchId, int newQuantity) {
+    public void updateQuantity(long productId, int newQuantity) {
         executorService.execute(() -> {
             try {
-                productDao.updateQuantity(batchId, newQuantity, InventoryConfig.getCurrentTime());
+                ProductBatchEntity batch = productDao.getBatchByProductId(productId);
+                if (batch != null) {
+                    productDao.updateQuantity(batch.getBatchId(), newQuantity, InventoryConfig.getCurrentTime());
+                    // Create audit log entry
+                    auditLogRepository.createAuditLog(
+                            SessionManager.getUserId(),
+                            ActionType.QUANTITY_UPDATED,
+                            "Batch: " + batch.getBatchId() + " updated.",
+                            productId,
+                            null
+                    );
+                }
             } catch(Exception e) {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to update product quantity.", e);
@@ -159,6 +202,14 @@ public class ProductRepository {
         executorService.execute(() -> {
             try {
                 productDao.updateLocation(itemId, newLocation, InventoryConfig.getCurrentTime());
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                    SessionManager.getUserId(),
+                    ActionType.LOCATION_UPDATED,
+                    "Product: " + itemId + ", New Location: " + newLocation,
+                    itemId,
+                    null
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to update product location.", e);
@@ -172,6 +223,14 @@ public class ProductRepository {
         executorService.execute(() -> {
             try {
                 productDao.softDelete(itemId, InventoryConfig.getCurrentTime());
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.PRODUCT_DELETED,
+                        "Product: " + itemId + " set to inactive.",
+                        itemId,
+                        null
+                );
             } catch(Exception e) {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to remove product.", e);

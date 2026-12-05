@@ -23,6 +23,7 @@ package cs360.inventoryapp.viewmodels;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
@@ -31,6 +32,7 @@ import java.util.List;
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.database.repositories.AuditLogRepository;
+import cs360.inventoryapp.enums.ActionType;
 
 public class AuditLogViewModel extends AndroidViewModel {
     private final AuditLogRepository repository;
@@ -44,8 +46,9 @@ public class AuditLogViewModel extends AndroidViewModel {
     }
 
     // Wrapper method to create a new audit log
-    public void createAuditLog(AuditLogEntity auditLog) {
-        repository.createAuditLog(auditLog);
+    public void createAuditLog(long userId, ActionType action, String description,
+                               @Nullable Long itemId, @Nullable Long affectedUserId) {
+        repository.createAuditLog(userId, action, description, itemId, affectedUserId);
     }
 
     // Wrapper method to get all audit logs

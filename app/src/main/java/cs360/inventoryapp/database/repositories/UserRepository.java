@@ -29,11 +29,13 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
+import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.config.InventoryConfig;
 import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.UserEntity;
 import cs360.inventoryapp.database.models.ManagerDashboardMetrics;
+import cs360.inventoryapp.enums.ActionType;
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
@@ -41,11 +43,13 @@ import cs360.inventoryapp.enums.UserStatus;
 public class UserRepository {
     private final UserDao userDao;
     private final ExecutorService executorService;
+    private final AuditLogRepository auditLogRepository;
     private final LiveData<ManagerDashboardMetrics> managerDashboardMetrics;
 
-    public UserRepository(UserDao userDao, ExecutorService executorService) {
+    public UserRepository(UserDao userDao, AuditLogRepository auditLogRepository, ExecutorService executorService) {
         this.userDao = userDao;
         this.executorService = executorService;
+        this.auditLogRepository = auditLogRepository;
         this.managerDashboardMetrics = userDao.getManagerDashboardMetrics(InventoryConfig.getWeekAgo());
     }
 
@@ -68,6 +72,14 @@ public class UserRepository {
             try {
                 // Try to create new user by inserting into database
                 userDao.createUser(user);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_ADDED,
+                        "User Account for Employee: " + user.getEmployeeId() + " created.",
+                        null,
+                        user.getId()
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to create user.", e);
@@ -80,6 +92,14 @@ public class UserRepository {
         executorService.execute(() -> {
             try {
                 userDao.activateUser(user);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_UPDATED,
+                        "User Account for Employee: " + user.getEmployeeId() + " activated by employee.",
+                        null,
+                        user.getId()
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to activate user.", e);
@@ -92,6 +112,14 @@ public class UserRepository {
         executorService.execute(() -> {
             try {
                 userDao.updateUser(user);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_UPDATED,
+                        "User Account for Employee: " + user.getEmployeeId() + " modified.",
+                        null,
+                        user.getId()
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to update user.", e);
@@ -104,6 +132,14 @@ public class UserRepository {
         executorService.execute(() -> {
             try {
                 userDao.removeUser(userId, UserStatus.DEACTIVATED);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_DELETED,
+                        "User Account: " + userId + " was deactivated.",
+                        null,
+                        userId
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to remove user.", e);
@@ -184,6 +220,14 @@ public class UserRepository {
         executorService.execute(() -> {
             try {
                 userDao.updateUserRole(userId, newRole);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_UPDATED,
+                        "Permissions for user: " + userId + " updated to " + newRole.name() + ".",
+                        null,
+                        userId
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to update user role.", e);
@@ -196,6 +240,14 @@ public class UserRepository {
         executorService.execute(() -> {
             try {
                 userDao.deleteUserByEmployeeId(employeeId);
+                // Create audit log entry
+                auditLogRepository.createAuditLog(
+                        SessionManager.getUserId(),
+                        ActionType.USER_DELETED,
+                        "User Account for Employee: " + employeeId + " deleted.",
+                        null,
+                        null
+                );
             } catch (Exception e) {
                 // Log error if query fails
                 Log.e("UserRepository", "Failed to delete user.", e);

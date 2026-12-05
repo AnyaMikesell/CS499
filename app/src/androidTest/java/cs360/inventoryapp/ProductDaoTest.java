@@ -1,4 +1,21 @@
-
+/*
+ * FILE: ProductDaoTest.java
+ *
+ * PURPOSE: This file implements the ProductDaoTest class, which is responsible
+ * for testing the functionality of the ProductDao class.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/03/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Test the functionality of the ProductDao Room database interface.
+ * - Ensure that the ProductDao queries are working correctly.
+ */
 
 package cs360.inventoryapp;
 
@@ -12,7 +29,6 @@ import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.room.Room;
-import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 

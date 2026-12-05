@@ -1,3 +1,22 @@
+/*
+ * FILE: NotificationsActivity.java
+ *
+ * PURPOSE: This file implements the NotificationsActivity class, which is responsible
+ * for displaying a list of notifications to the user.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Display a list of notifications to the user.
+ * - Allow the user to mark notifications as read.
+ */
+
 package cs360.inventoryapp.activities;
 
 import android.content.Intent;
@@ -16,6 +35,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import cs360.inventoryapp.R;
@@ -28,69 +48,71 @@ import cs360.inventoryapp.viewmodels.NotificationViewModel;
 public class NotificationsActivity extends AppCompatActivity {
     private ListView mListView;
     private MaterialButtonToggleGroup mFilterGroup;
-    private List<NotificationEntity> currentNotifications;
-    private MaterialToolbar mToolbar;
+    private List<NotificationEntity> currentNotifications = Collections.emptyList();
     private Menu optionsMenu;
     private NotificationViewModel notificationViewModel;
+    private LoginViewModel loginViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
-        /*
         // Initialize notification view model
         notificationViewModel = new ViewModelProvider(this).get(NotificationViewModel.class);
+        loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         // Initialize views and database
         mListView = findViewById(R.id.notifications_list_view);
         mFilterGroup = findViewById(R.id.notifications_segmented_button);
 
         // Toolbar setup
-        mToolbar = findViewById(R.id.notifications_toolbar);
+        MaterialToolbar mToolbar = findViewById(R.id.notifications_toolbar);
         setSupportActionBar(mToolbar);
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        // Observe LiveData once, this will auto update UI upon changes
+        notificationViewModel
+                .getNotifications()
+                .observe(this, notifications -> {
+            if (notifications != null) {
+                currentNotifications = notifications;
+            } else {
+                currentNotifications = Collections.emptyList();
+            }
+            loadNotifications(currentNotifications);
+        });
+
         // Force the "All" button to be pressed
+        // Default = ALL
         mFilterGroup.check(R.id.all_button);
+        notificationViewModel.setFilter(NotificationFilters.ALL);
 
         // Segmented button filter listener
+        // Tell view model which filter to utilize
         mFilterGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
-                if (checkedId == R.id.unread_button) loadNotifications(InventoryDatabase.NotificationFilter.fromString("unread"));
-                else if (checkedId == R.id.read_button) loadNotifications(InventoryDatabase.NotificationFilter.fromString("read"));
-                else loadNotifications(notificationViewModel.getNotifications(NotificationFilters.ALL));
+                if (checkedId == R.id.unread_button) notificationViewModel.setFilter(NotificationFilters.UNREAD);
+                else if (checkedId == R.id.read_button) notificationViewModel.setFilter(NotificationFilters.READ);
+                else notificationViewModel.setFilter(NotificationFilters.ALL);
             }
         });
 
 
         // Click a notification to mark as read
         mListView.setOnItemClickListener((parent, view, position, id) -> {
-            InventoryDatabase.Notifications item = currentNotifications.get(position);
-            item.setRead(true);
-            db.updateNotification(item);
+            NotificationEntity item = currentNotifications.get(position);
+            long notificationId = item.getId();
+
+            notificationViewModel.updateNotification(notificationId, true);
             
             // Allow the user to undo the mark
             Snackbar.make(findViewById(R.id.main), "Notification marked as read", Snackbar.LENGTH_LONG)
                     .setAction("UNDO", v -> {
                         // Undo the mark
-                        item.setRead(false);
-                        db.updateNotification(item);
-                        // Refresh the list
-                        loadNotifications(getSelectedFilter());
+                        notificationViewModel.updateNotification(notificationId, false);
                     }).show();
-            // Refresh the list
-            loadNotifications(InventoryDatabase.NotificationFilter.fromString("all"));
         });
-        // Load all notifications
-        loadNotifications(InventoryDatabase.NotificationFilter.fromString("all"));
-    }
-
-    // Refresh notifications when resuming activity
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshNotifications();
     }
 
     // Inflate toolbar menus
@@ -110,9 +132,6 @@ public class NotificationsActivity extends AppCompatActivity {
         // Get the ID for the option selected
         int id = item.getItemId();
 
-        // Initialize instance of LoginViewModel class
-        LoginViewModel loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
-
         // Handle navigation back to previous screen
         if (id == android.R.id.home) {
             finish();
@@ -122,7 +141,8 @@ public class NotificationsActivity extends AppCompatActivity {
         // Handle refreshing screen
         if (id == R.id.action_refresh) {
             // Call refresh method to refresh the notifications and update the screen
-            refreshNotifications();
+            mFilterGroup.check(R.id.all_button);
+            notificationViewModel.setFilter(NotificationFilters.ALL);
             return true;
         }
 
@@ -139,15 +159,13 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     // Load notifications
-    private void loadNotifications(NotificationFilters filter) {
-        // Get all notifications from db based on filter
-        currentNotifications = notificationViewModel.getNotifications(filter);
+    private void loadNotifications(List<NotificationEntity> notifications) {
+        List<CharSequence> displayList = new ArrayList<>();
 
         // Create a list of char strings to display in the ListView
         // CharSequence is used to enable text styling for easy visual distinction between read/unread messages
-        List<CharSequence> displayList = new ArrayList<>();
         for (NotificationEntity n : currentNotifications) {
-            if (!n.isRead()) {
+            if (!n.getIsRead()) {
                 // Unread messages are bolded
                 String boldMessage = "<b>" + n.getMessage() + "</b>";
                 displayList.add(Html.fromHtml(boldMessage, Html.FROM_HTML_MODE_LEGACY));
@@ -168,29 +186,5 @@ public class NotificationsActivity extends AppCompatActivity {
 
         // Populate the ListView
         mListView.setAdapter(adapter);
-    }
-
-    // Get the selected filter from the segmented button
-    private InventoryDatabase.NotificationFilter getSelectedFilter() {
-        // Get the ID of the button currently checked in the group
-        int checkedId = mFilterGroup.getCheckedButtonId();
-
-        // Return the corresponding filter based on the checked button
-        if (checkedId == R.id.unread_button) {
-            return InventoryDatabase.NotificationFilter.UNREAD;
-        } else if (checkedId == R.id.read_button) {
-            return InventoryDatabase.NotificationFilter.READ;
-        } else {
-            // Default to ALL if nothing is selected or the "All" button is checked
-            return InventoryDatabase.NotificationFilter.ALL;
-        }
-    }
-
-    // Refresh notifications
-    private void refreshNotifications(){
-        // Force the "All" button to be pressed and load all notifications
-        mFilterGroup.check(R.id.all_button);
-        loadNotifications(InventoryDatabase.NotificationFilter.fromString("all"));
-    } */
     }
 }

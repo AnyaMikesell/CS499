@@ -22,6 +22,7 @@ package cs360.inventoryapp.database.converters;
 
 import androidx.room.TypeConverter;
 
+import cs360.inventoryapp.enums.ActionType;
 import cs360.inventoryapp.enums.UserStatus;
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.NotificationFilters;
@@ -85,7 +86,7 @@ public class EnumConverters {
     public static NotificationFilters notificationFilterFromString(String value) {
         try {
             return NotificationFilters.valueOf(value.trim().toUpperCase());
-        } catch(IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             // Return a default value if the string is not recognized
             return NotificationFilters.ALL;
         }
@@ -95,5 +96,25 @@ public class EnumConverters {
     @TypeConverter
     public static String notificationFilterToString(NotificationFilters filter) {
         return filter.name();
+    }
+
+    // Convert strings to ActionType enum values
+    @TypeConverter
+    public static ActionType actionTypeFromString(String value) {
+        try {
+            return ActionType.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            // Return a default value if the string is not recognized
+            return ActionType.UNKNOWN;
+        }
+    }
+
+    // Convert ActionType enum values to strings
+    @TypeConverter
+    public static String actionTypeToString(ActionType action) {
+        if (action == null) {
+            return "UNKNOWN";
+        }
+        return action.name();
     }
 }

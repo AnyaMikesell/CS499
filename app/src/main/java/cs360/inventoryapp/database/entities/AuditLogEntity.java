@@ -35,6 +35,8 @@ import androidx.room.PrimaryKey;
 
 import java.time.Instant;
 
+import cs360.inventoryapp.enums.ActionType;
+
 @Entity(tableName = "audit_logs",
         foreignKeys = {@ForeignKey(
                 entity = UserEntity.class,
@@ -68,7 +70,7 @@ public class AuditLogEntity {
     private Long affectedUserId;
     @NonNull
     @ColumnInfo(name = "inventory_action")
-    private final String action;
+    private final ActionType action;
     @NonNull
     @ColumnInfo(name = "action_description")
     private final String description;
@@ -77,7 +79,7 @@ public class AuditLogEntity {
     @NonNull
     private final Instant timestamp;
 
-    public AuditLogEntity(long id, Long userId, Long affectedUserId, @NonNull String action, @NonNull String description,
+    public AuditLogEntity(long id, Long userId, Long affectedUserId, @NonNull ActionType action, @NonNull String description,
                    Long itemId, @NonNull Instant timestamp) {
         this.id = id;
         this.userId = userId;
@@ -90,7 +92,7 @@ public class AuditLogEntity {
 
     // Overloaded constructor for setting defaults
     @Ignore
-    public AuditLogEntity(long userId, @NonNull String action, @NonNull String description, @NonNull Instant timestamp) {
+    public AuditLogEntity(long userId, @NonNull ActionType action, @NonNull String description, @NonNull Instant timestamp) {
         this(0, userId, null, action, description, null, timestamp);
     }
 
@@ -100,7 +102,7 @@ public class AuditLogEntity {
         return this;
     }
 
-    public AuditLogEntity setItemId(long itemId) {
+    public AuditLogEntity setItemId(Long itemId) {
         this.itemId = itemId;
         return this;
     }
@@ -122,7 +124,7 @@ public class AuditLogEntity {
 
     // Method to get audit log action
     @NonNull
-    public String getAction() {
+    public ActionType getAction() {
         return this.action;
     }
 

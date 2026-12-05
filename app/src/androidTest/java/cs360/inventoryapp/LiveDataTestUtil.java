@@ -1,4 +1,21 @@
-
+/*
+ * FILE: LiveDataTestUtil.java
+ *
+ * PURPOSE: This file implements the LiveDataTestUtil class, which is responsible
+ * for testing the functionality of the LiveData.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/03/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Test the functionality of the LiveData.
+ * - Provide utility methods for testing LiveData.
+ */
 
 package cs360.inventoryapp;
 

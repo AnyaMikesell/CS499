@@ -46,6 +46,10 @@ public interface ProductDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertBatch(ProductBatchEntity batch);
 
+    // Get product synchronously
+    @Query("SELECT * FROM products WHERE item_id = :itemId")
+    ProductEntity getProductForUpdate(long itemId);
+
     // Get all products
     @Query("SELECT * FROM products")
     LiveData<List<ProductEntity>> getAllProducts();
@@ -129,7 +133,7 @@ public interface ProductDao {
 
     // Get batch by product ID
     @Query("SELECT * FROM product_batches WHERE product_id = :productId")
-    LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId);
+    ProductBatchEntity getBatchByProductId(long productId);
 
     // Get a single batch by its id
     @Query("SELECT * FROM product_batches WHERE batch_id = :batchId")
@@ -138,6 +142,10 @@ public interface ProductDao {
     // Basic product update
     @Update
     void updateProduct(ProductEntity product);
+
+    // Update batch
+    @Update
+    void updateBatch(ProductBatchEntity batch);
 
     // Update product quantity
     @Query("UPDATE product_batches SET quantity = :newQuantity, modified = :modified WHERE batch_id = :batchId")

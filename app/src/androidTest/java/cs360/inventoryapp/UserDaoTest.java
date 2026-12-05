@@ -1,3 +1,22 @@
+/*
+ * FILE: UserDaoTest.java
+ *
+ * PURPOSE: This file implements the UserDaoTest class, which is responsible
+ * for testing the functionality of the UserDao class.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 12/03/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Test the functionality of the UserDao Room database interface.
+ * - Ensure that the UserDao queries are working correctly.
+ */
+
 package cs360.inventoryapp;
 
 import static org.junit.Assert.assertEquals;
@@ -28,6 +47,7 @@ import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
 import cs360.inventoryapp.database.entities.UserEntity;
 import cs360.inventoryapp.database.models.ManagerDashboardMetrics;
+import cs360.inventoryapp.enums.ActionType;
 import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
@@ -58,135 +78,171 @@ public class UserDaoTest {
 
     @Test
     public void createUserAndRetrieveByEmployeeIdAndUserId() throws Exception {
+        // Create new user entity and insert into database
         UserEntity user = new UserEntity(
-                "EMP001", UserRole.MANAGER, "Jane Doe", "hashed_pw_1", UserStatus.ACTIVE
+                "employee1", UserRole.MANAGER, "Name", "password", UserStatus.ACTIVE
         );
         userDao.createUser(user);
 
-        UserEntity byEmpId = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("EMP001"));
-        assertNotNull(byEmpId);
-        assertEquals("Jane Doe", byEmpId.getName());
-        assertEquals(UserRole.MANAGER, byEmpId.getRole());
-        assertEquals(UserStatus.ACTIVE, byEmpId.getStatus());
-        assertEquals(UserOnlineStatus.OFFLINE, byEmpId.isOnline());
+        // Get user by employeeId and verify success of query
+        UserEntity byEmployeeId = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("employee1"));
+        assertNotNull(byEmployeeId);
+        assertEquals("Name", byEmployeeId.getName());
+        assertEquals(UserRole.MANAGER, byEmployeeId.getRole());
+        assertEquals(UserStatus.ACTIVE, byEmployeeId.getStatus());
+        assertEquals(UserOnlineStatus.OFFLINE, byEmployeeId.isOnline());
 
-        UserEntity byUserId = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByUserId(byEmpId.getId()));
+        // Get user by userId and verify success of query
+        UserEntity byUserId = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByUserId(byEmployeeId.getId()));
         assertNotNull(byUserId);
-        assertEquals("EMP001", byUserId.getEmployeeId());
+        assertEquals("employee1", byUserId.getEmployeeId());
     }
 
     @Test(expected = SQLiteConstraintException.class)
-    public void createDuplicateEmployeeId_throwsConstraintException() {
-        userDao.createUser(new UserEntity("EMP-DUP", UserRole.ASSOCIATE, "User A", "hashA", UserStatus.ACTIVE));
-        // Unique index on employee_id should reject duplicate inserts
-        userDao.createUser(new UserEntity("EMP-DUP", UserRole.MANAGER, "User B", "hashB", UserStatus.ACTIVE));
+    public void createDuplicateEmployeeIdThrowsConstraintException() {
+        // Create two users with the same employeeId
+        userDao.createUser(new UserEntity("DUPLICATE123", UserRole.ASSOCIATE, "User 1", "hash1", UserStatus.ACTIVE));
+        // Unique index on employeeId should reject duplicate inserts
+        userDao.createUser(new UserEntity("DUPLICATE123", UserRole.MANAGER, "User 2", "hash2", UserStatus.ACTIVE));
     }
 
+    // Test the getUserForAuthentication query
     @Test
-    public void authenticationLookups_returnExpectedUserAndPasswordHash() {
-        userDao.createUser(new UserEntity("EMP002", UserRole.ASSOCIATE, "Bob Smith", "secret_hash_xyz", UserStatus.ACTIVE));
+    public void authenticationLookups() {
+        // Create two users with different employee IDs
+        userDao.createUser(new UserEntity("123ABC", UserRole.ASSOCIATE, "Bob Smith", "pass123", UserStatus.ACTIVE));
 
-        UserEntity authUser = userDao.getUserForAuthentication("EMP002");
+        // Get user
+        UserEntity authUser = userDao.getUserForAuthentication("123ABC");
+        // Verify correct user was returned
         assertNotNull(authUser);
         assertEquals("Bob Smith", authUser.getName());
 
+        // Get user by user ID
         UserEntity authById = userDao.getUserForAuthenticationByUserId(authUser.getId());
+        // Verify correct user was returned
         assertNotNull(authById);
-        assertEquals("EMP002", authById.getEmployeeId());
+        assertEquals("123ABC", authById.getEmployeeId());
 
-        String hash = userDao.getPasswordHashByEmployeeId("EMP002");
-        assertEquals("secret_hash_xyz", hash);
+        // Get password hash and verify it matches the expected value
+        String hash = userDao.getPasswordHashByEmployeeId("123ABC");
+        assertEquals("pass123", hash);
     }
 
+    // Test the activateUser query
     @Test
-    public void activateAndUpdateUser_modifiesAccountFields() throws Exception {
-        userDao.createUser(new UserEntity("EMP003", UserRole.ASSOCIATE, "Pending User", "temp_hash", UserStatus.PENDING_HIRE));
-        UserEntity created = userDao.getUserForAuthentication("EMP003");
+    public void activateAndUpdateUser() throws Exception {
+        // Create a new associate account with status PENDING_HIRE
+        userDao.createUser(new UserEntity("789ABC", UserRole.ASSOCIATE, "Pending User", "myPassword", UserStatus.PENDING_HIRE));
+        UserEntity created = userDao.getUserForAuthentication("789ABC");
 
         // Activate account with updated password and status
         created.setPasswordHash("real_user_hash");
         created.setStatus(UserStatus.ACTIVE);
         userDao.activateUser(created);
 
-        UserEntity activated = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("EMP003"));
+        // Verify status and password hash were updated
+        UserEntity activated = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("789ABC"));
         assertEquals(UserStatus.ACTIVE, activated.getStatus());
         assertEquals("real_user_hash", activated.getPasswordHash());
 
-        // Update name via updateUser
+        // Update name via updateUser query
         activated.setName("Activated User");
         userDao.updateUser(activated);
 
-        UserEntity updated = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("EMP003"));
+        // Verify name was updated
+        UserEntity updated = LiveDataTestUtil.getOrAwaitValue(userDao.getUserByEmployeeId("789ABC"));
         assertEquals("Activated User", updated.getName());
     }
 
+    // Test the updateOnlineStatus, updateRole, and removeUser queries
     @Test
     public void updateOnlineStatusRoleAndSoftDelete() {
-        userDao.createUser(new UserEntity("EMP004", UserRole.ASSOCIATE, "Sam", "hash", UserStatus.ACTIVE));
-        long userId = userDao.getUserForAuthentication("EMP004").getId();
+        // Create a new associate account with status ACTIVE
+        userDao.createUser(new UserEntity("employee2", UserRole.ASSOCIATE, "Fired", "password", UserStatus.ACTIVE));
+        long userId = userDao.getUserForAuthentication("employee2").getId();
 
+        // Update online status and role
         userDao.updateUserOnlineStatus(userId, UserOnlineStatus.ONLINE);
         assertEquals(UserOnlineStatus.ONLINE, userDao.getUserForAuthenticationByUserId(userId).isOnline());
 
         userDao.updateUserRole(userId, UserRole.MANAGER);
         assertEquals(UserRole.MANAGER, userDao.getUserForAuthenticationByUserId(userId).getRole());
 
-        userDao.removeUser(userId, UserStatus.PENDING_FIRE);
-        assertEquals(UserStatus.PENDING_FIRE, userDao.getUserForAuthenticationByUserId(userId).getStatus());
+        // Soft delete the user (repository sets status to DE-ACTIVATED)
+        userDao.removeUser(userId, UserStatus.DEACTIVATED);
+        assertEquals(UserStatus.DEACTIVATED, userDao.getUserForAuthenticationByUserId(userId).getStatus());
     }
 
+    // Test the lockout tracking queries
     @Test
-    public void lockoutTracking_updatesAttemptsCountAndLockedUntil() {
-        userDao.createUser(new UserEntity("EMP005", UserRole.ASSOCIATE, "Locked User", "hash", UserStatus.ACTIVE));
-        long userId = userDao.getUserForAuthentication("EMP005").getId();
+    public void lockoutTracking() {
+        // Create a new associate account with status ACTIVE
+        userDao.createUser(new UserEntity("employee5", UserRole.ASSOCIATE, "LockedOut", "password", UserStatus.ACTIVE));
+        // Get userId
+        long userId = userDao.getUserForAuthentication("employee5").getId();
+        // Calculate lockout duration
         Instant lockExpiration = Instant.now().plus(15, ChronoUnit.MINUTES);
 
+        // Set lockout tracking values
         userDao.setLoginAttempts(userId, 3);
         userDao.setLockoutCount(userId, 1);
-        userDao.setLockedUntil(userId, lockExpiration);
+        userDao.setLockedUntil(userId, lockExpiration);  // Set lockout duration
 
+        // Get user
         UserEntity lockedUser = userDao.getUserForAuthenticationByUserId(userId);
+        // Verify values were correctly set
         assertEquals(3, lockedUser.getLoginAttempts());
         assertEquals(1, lockedUser.getLockoutCount());
         assertNotNull(lockedUser.getLockedUntil());
         assertEquals(lockExpiration.toEpochMilli(), lockedUser.getLockedUntil().toEpochMilli());
     }
 
+    // Test the deleteUserByEmployeeId query
     @Test
-    public void deleteUserByEmployeeId_removesUser() throws Exception {
-        userDao.createUser(new UserEntity("EMP006", UserRole.ASSOCIATE, "Temp", "hash", UserStatus.ACTIVE));
+    public void deleteUserByEmployeeId() throws Exception {
+        // Create a new associate account with status ACTIVE
+        userDao.createUser(new UserEntity("employee007", UserRole.ASSOCIATE, "Harry", "Potter", UserStatus.ACTIVE));
+        // There should be one user in the database
         assertEquals(1, LiveDataTestUtil.getOrAwaitValue(userDao.getUserList()).size());
 
-        userDao.deleteUserByEmployeeId("EMP006");
+        // Delete the user by employeeId
+        userDao.deleteUserByEmployeeId("employee007");
+        // There should now be zero users in the database
         assertTrue(LiveDataTestUtil.getOrAwaitValue(userDao.getUserList()).isEmpty());
     }
 
+    // Test the ManagerDashboardMetrics query
     @Test
-    public void getManagerDashboardMetrics_countsStatusesOnlineAndRecentAudits() throws Exception {
+    public void getManagerDashboardMetrics() throws Exception {
         Instant now = Instant.now();
 
-        // 1. Online active user
-        userDao.createUser(new UserEntity("MGR1", UserRole.MANAGER, "Manager", "h1", UserStatus.ACTIVE));
-        long mgrId = userDao.getUserForAuthentication("MGR1").getId();
+        // Create a new manager account with ACTIVE status
+        userDao.createUser(new UserEntity("manager1", UserRole.MANAGER, "Manager", "h1", UserStatus.ACTIVE));
+        long mgrId = userDao.getUserForAuthentication("manager1").getId();
         userDao.updateUserOnlineStatus(mgrId, UserOnlineStatus.ONLINE);
 
-        // 2. Pending hire user (offline)
+        // Create a new associate account with status PENDING_HIRE
         userDao.createUser(new UserEntity("NEW1", UserRole.ASSOCIATE, "New Hire", "h2", UserStatus.PENDING_HIRE));
 
-        // 3. Pending fire user (offline)
-        userDao.createUser(new UserEntity("FIRE1", UserRole.ASSOCIATE, "Leaving", "h3", UserStatus.PENDING_FIRE));
+        // Create a new associate account with status PENDING_FIRE
+        userDao.createUser(new UserEntity("FIRE1", UserRole.ASSOCIATE, "New Fire", "h3", UserStatus.PENDING_FIRE));
 
-        // 4. One recent audit log (within 7 days) + one old audit log (10 days ago)
-        auditLogDao.createAuditLog(new AuditLogEntity(mgrId, "LOGIN", "Recent login", now.minus(1, ChronoUnit.DAYS)));
-        auditLogDao.createAuditLog(new AuditLogEntity(mgrId, "LOGIN", "Old login", now.minus(10, ChronoUnit.DAYS)));
+        // Create one recent audit log and an older audit log to test queries
+        auditLogDao.createAuditLog(new AuditLogEntity(mgrId, ActionType.USER_ADDED, "User Added", now.minus(1, ChronoUnit.DAYS)));
+        auditLogDao.createAuditLog(new AuditLogEntity(mgrId, ActionType.USER_ADDED, "New User Created", now.minus(10, ChronoUnit.DAYS)));
 
         ManagerDashboardMetrics metrics = LiveDataTestUtil.getOrAwaitValue(
                 userDao.getManagerDashboardMetrics(InventoryConfig.getWeekAgo()
         ));
 
+        // There should only be one pending hire
         assertEquals(1, metrics.getPendingHiresCount());
+        // There should only be one pending fire
         assertEquals(1, metrics.getPendingFiresCount());
+        // There should only be one user currently marked as online
         assertEquals(1, metrics.getOnlineUsersCount());
+        // There should only be one recent audit log from the last week
         assertEquals(1, metrics.getRecentAuditsCount());
     }
 }

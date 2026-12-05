@@ -19,7 +19,6 @@
  * - Handle administrative user options.
  */
 
-
 package cs360.inventoryapp.activities;
 
 import android.content.Intent;

@@ -65,8 +65,8 @@ public class InventoryApplication extends Application {
         ).build();
 
         // Create repository instances
-        productRepository = new ProductRepository(database.productDao(), executorService);
-        userRepository = new UserRepository(database.userDao(), executorService);
+        productRepository = new ProductRepository(database.productDao(), auditLogRepository, executorService);
+        userRepository = new UserRepository(database.userDao(), auditLogRepository, executorService);
         auditLogRepository = new AuditLogRepository(database.auditLogDao(), executorService);
         notificationRepository = new NotificationRepository(database.notificationDao(), executorService);
         notificationManager = new NotificationManager(this, notificationRepository, productRepository);

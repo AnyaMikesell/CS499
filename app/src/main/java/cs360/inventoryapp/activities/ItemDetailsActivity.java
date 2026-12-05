@@ -1,9 +1,27 @@
+/*
+ * FILE: ItemDetailsActivity.java
+ *
+ * PURPOSE: This file implements the ItemDetailsActivity class, which is responsible
+ * for displaying inventory item details.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/04/2026
+ *
+ * RESPONSIBILITIES:
+ * - Display inventory item details.
+ * - Handle user CRUD operations for inventory items.
+ */
+
 package cs360.inventoryapp.activities;
 
 import android.Manifest;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -15,7 +33,6 @@ import android.text.Html;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -32,42 +49,32 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
-
-import org.jetbrains.annotations.UnknownNullability;
-
-import java.text.SimpleDateFormat;
-import java.time.format.DateTimeParseException;
-import java.util.Date;
-import java.util.Locale;
 
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.LoginActivity;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.models.ProductDetails;
+import cs360.inventoryapp.managers.NotificationManager;
 import cs360.inventoryapp.permissions.PermissionManager;
 import cs360.inventoryapp.viewmodels.LoginViewModel;
 import cs360.inventoryapp.viewmodels.ProductViewModel;
 
 public class ItemDetailsActivity extends AppCompatActivity {
     private MaterialToolbar mToolbar;
-    private ImageView mItemImageView;
     private EditText mItemTitleEditTextView;
     private EditText mItemDescriptionEditTextView;
     private EditText mItemSkuEditTextView;
     private TextView mItemModDateTextView;
     private TextView mItemLocationTextView;
     private TextView mItemQuantityTextView;
-    private EditText mItemExpirationEditTextView;
-    private Button mMoveItemButton;
-    private ImageView mIncrementButton;
+    private TextView mItemExpirationTextView;
     private Menu optionsMenu;
     private ProductViewModel productViewModel;
-    private LiveData<ProductDetails> inventoryItem;
+    private ProductDetails inventoryItem;
     private boolean isEditing = false;
     private String sku;
     private String modified;
@@ -76,16 +83,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private String expiration;
     private static final int SMS_PERMISSION_CODE = 100;
     private String userPhoneNumber = "";
-    private InventoryApplication app;
+    private NotificationManager notificationManager;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_item_details);
-
-        // Initialize app object
-        app = (InventoryApplication) getApplication();
-
         mToolbar = findViewById(R.id.item_details_toolbar);
 
         // Set up app toolbar
@@ -98,29 +102,37 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Get item ID from intent
         long itemId = getIntent().getLongExtra("item_id", -1);
+
+        // Initialize app object
+        InventoryApplication app = (InventoryApplication) getApplication();
+
         // Initialize product view model
         productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
+        notificationManager = app.getNotificationManager();
 
         // Initialize views
-        mItemImageView = findViewById(R.id.item_details_image);
+        ImageView mItemImageView = findViewById(R.id.item_details_image);
         mItemTitleEditTextView = findViewById(R.id.item_details_title);
         mItemDescriptionEditTextView = findViewById(R.id.item_details_description);
         mItemSkuEditTextView = findViewById(R.id.item_sku_view);
         mItemModDateTextView = findViewById(R.id.item_mod_date_view);
         mItemLocationTextView = findViewById(R.id.item_location);
         mItemQuantityTextView = findViewById(R.id.quantity_view);
-        mItemExpirationEditTextView = findViewById(R.id.expiration_view);
-        mMoveItemButton = findViewById(R.id.move_item_button);
-        mIncrementButton = findViewById(R.id.button_increment);
+        mItemExpirationTextView = findViewById(R.id.expiration_view);
+        Button mMoveItemButton = findViewById(R.id.move_item_button);
+        ImageView mIncrementButton = findViewById(R.id.button_increment);
 
+        // Get item details from database
         productViewModel
                 .getProductDetailsById(itemId)
-                .observe(this, inventoryItem -> {
+                .observe(this, item -> {
 
-                    if (inventoryItem == null) {
+                    if (item == null) {
                         finish();
                         return;
                     }
+
+                    inventoryItem = item;
 
                     // Set the values for the title and description TextViews
                     mItemTitleEditTextView.setText(String.valueOf(inventoryItem.getTitle()));
@@ -143,7 +155,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     expiration = expHeader + "\n" + expValue;
                     // Format the string so that the label/header is bolded
                     SpannableString expSpannable = formatStringInfo(expiration, expHeader);
-                    mItemExpirationEditTextView.setText(expSpannable);
+                    mItemExpirationTextView.setText(expSpannable);
 
                     // Set the values for the other TextViews
                     // First get the item's details and headers
@@ -157,15 +169,17 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     mItemLocationTextView.setText(Html.fromHtml(location, Html.FROM_HTML_MODE_LEGACY));
                     mItemQuantityTextView.setText(Html.fromHtml(quantity, Html.FROM_HTML_MODE_LEGACY));
                 });
-/*
+
         // Set button listeners
         mMoveItemButton.setOnClickListener(v -> {
             // Handle move item button click
             onMoveItemSelection(inventoryItem);
         });
         mIncrementButton.setOnClickListener(v -> {
-            // Handle increment button click
-            onUpdateQuantity(inventoryItem);
+            if (inventoryItem != null) {
+                // Handle increment button click
+                onUpdateQuantity(inventoryItem);
+            }
         });
 
         // Check if the user has previously enabled SMS notifications
@@ -174,13 +188,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
             showSmsPermissionDialog();
         }
 
-    }
-
-    // Refresh item details when resuming activity
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshItemDetails();
     }
 
     // Prepare the options menu - runs before it is loaded
@@ -277,8 +284,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Handle refreshing screen
         if (id == R.id.action_refresh) {
-            // Call refresh method to refresh the item details and update the screen
-            refreshItemDetails();
+            Toast.makeText(this, "Refreshed", Toast.LENGTH_SHORT).show();
             return true;
         }
 
@@ -291,7 +297,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
             finish();
             return true;
         }
-        return super.onOptionsItemSelected(item); */
+        return super.onOptionsItemSelected(item);
     }
 
     // Enable/disable editing of item details
@@ -300,12 +306,11 @@ public class ItemDetailsActivity extends AppCompatActivity {
         mItemTitleEditTextView.setEnabled(enable);
         mItemDescriptionEditTextView.setEnabled(enable);
         mItemSkuEditTextView.setEnabled(enable);
-        mItemExpirationEditTextView.setEnabled(enable);
 
         // EditText array to hold all fields that can be edited
         // Major/common field updates (quantity and location) are handled via explicit buttons for easier access
         EditText[] allFields = {mItemTitleEditTextView, mItemDescriptionEditTextView,
-                mItemSkuEditTextView, mItemExpirationEditTextView};
+                mItemSkuEditTextView};
 
         // For each field, set the additional editable fields using boolean passed in
         for (EditText field : allFields) {
@@ -313,6 +318,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
             field.setFocusableInTouchMode(enable);
             field.setCursorVisible(enable);
 
+            // If the field is not editable, clear focus
             // If the field is not editable, clear focus
             if (!enable) {
                 field.clearFocus();
@@ -324,15 +330,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemTitleEditTextView.setBackgroundResource(android.R.drawable.edit_text);
             mItemDescriptionEditTextView.setBackgroundResource(android.R.drawable.edit_text);
             mItemSkuEditTextView.setBackgroundResource(android.R.drawable.edit_text);
-            mItemExpirationEditTextView.setBackgroundResource(android.R.drawable.edit_text);
 
-            /*
+
             // Strip headers so user sees raw data to edit
             // This prevents the bold labels from being part of the edited string
-            mItemSkuEditTextView.setText(inventoryItem.getSKU());
-            mItemExpirationEditTextView.setText(convertDateToString(inventoryItem.getExpiration()));
-            mItemTitleEditTextView.setText(inventoryItem.getItemTitle());
-            mItemDescriptionEditTextView.setText(inventoryItem.getDescription()); */
+            mItemSkuEditTextView.setText(inventoryItem.getSku());
+            mItemTitleEditTextView.setText(inventoryItem.getTitle());
+            mItemDescriptionEditTextView.setText(inventoryItem.getDescription());
 
             // Focus the first field and show keyboard
             mItemTitleEditTextView.requestFocus();
@@ -343,7 +347,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemTitleEditTextView.setBackground(null);
             mItemDescriptionEditTextView.setBackground(null);
             mItemSkuEditTextView.setBackgroundResource(R.drawable.text_view_border);
-            mItemExpirationEditTextView.setBackgroundResource(R.drawable.text_view_border);
 
             // Give focus to the toolbar so it doesn't jump to the UP arrow
             mToolbar.requestFocus();
@@ -360,44 +363,20 @@ public class ItemDetailsActivity extends AppCompatActivity {
     }
 
     // Save new item details
-    /*private boolean saveItemChanges() {
-        try {
-            long itemId = inventoryItem.getItemId();
-            if (itemId == -1 || inventoryItem == null) return false;
-            // Get new values for the item's fields
-            String title = mItemTitleEditTextView.getText().toString();
-            String desc = mItemDescriptionEditTextView.getText().toString();
-            String sku = mItemSkuEditTextView.getText().toString();
-            String expiration = mItemExpirationEditTextView.getText().toString();
+    private boolean saveItemChanges() {
+        long itemId = inventoryItem.getId();
+        if (itemId == -1 || inventoryItem == null) return false;
+        // Get new values for the item's fields
+        String title = mItemTitleEditTextView.getText().toString();
+        String desc = mItemDescriptionEditTextView.getText().toString();
+        String sku = mItemSkuEditTextView.getText().toString();
 
-            // Update inventory item with the new values
-            boolean success = db.updateInventoryItem(itemId, null, title, desc, sku, expiration);
-
-            if (success) {
-                inventoryItem = db.getItemById(itemId);
-                return true;
-            }
-            // Alert users if error occurs while updating
-            else {
-                Toast.makeText(this, "Update failed (Check SKU uniqueness)", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
-        // Handle exceptions that may be thrown
-        catch (DateTimeParseException e) {
-            // Handle invalid date format
-            mItemExpirationEditTextView.setError("Use format YYYY-MM-DD or YYYY/MM/DD");
-            Toast.makeText(this, "Invalid date format", Toast.LENGTH_SHORT).show();
-            return false;
-        } catch (Exception e) {
-            // Handle other exceptions
-            Log.e("SaveError", "Unexpected error", e);
-            return false;
-        }
+        productViewModel.updateProduct(itemId, title, sku, desc);
+        return true;
     }
 
     // Method to handle updates to an item's location
-    public void onMoveItemSelection(@UnknownNullability LiveData<ProductDetails> item) {
+    public void onMoveItemSelection(ProductDetails item) {
         // Get new item location with EditText dialog
         final EditText input = new EditText(this);
         // Fill input with current location
@@ -417,18 +396,16 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
                     // Save new location to database if entered
                     if (!newLocation.isEmpty()) {
-                        boolean success = db.updateItemLocation(item, newLocation);
+
+                        productViewModel.updateLocation(item.getId(), newLocation);
+
                         // Update the text view to reflect the new location
-                        if (success) {
-                            mItemLocationTextView.setText(newLocation);
-                        }
+                        mItemLocationTextView.setText(newLocation);
                     }
                 })
                 // Allow user to cancel via Negative button
                 .setNegativeButton("Cancel", null)
                 .show();
-        // Refresh screen to reflect changes
-        refreshItemDetails();
     }
 
     // Method to handle updates to an item's quantity
@@ -475,20 +452,16 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
         // Save button listener
         saveButton.setOnClickListener(v -> {
-            productViewModel.getBatchByProductId(item.getId()
-                    .observe(this, batch -> {
-                        if (batch != null) {
-                            productViewModel.updateQuantity(batch.getBatchId(), currentQty[0]);
-                        }
-                    }));
+            // Save new quantity to database
+            productViewModel.updateQuantity(item.getId(), currentQty[0]);
 
-                // Send SMS alert
-                db.checkAndSendSmsAlert(item.getItemTitle(), currentQty[0]);
+            // Send SMS alert
+            notificationManager.checkAndSendSmsAlert(item.getTitle(), currentQty[0]);
 
-                // Close dialog and notify user
-                dialog.dismiss();
-                Toast.makeText(this, "Quantity updated", Toast.LENGTH_SHORT).show();
-            });
+            // Close dialog and notify user
+            dialog.dismiss();
+            Toast.makeText(this, "Quantity updated", Toast.LENGTH_SHORT).show();
+        });
         // Close button listener (closes dialog)
         closeButton.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -542,7 +515,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         // Request permission to send SMS quantity notifications
         ActivityCompat.requestPermissions(this,
                 new String[]{Manifest.permission.SEND_SMS}, SMS_PERMISSION_CODE);
-    } */
+    }
 
     // Handle permission results
     @Override
@@ -575,24 +548,11 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
     // Handle item deletion
     private void deleteItem() {
-        /*try {
-            // Attempt to soft delete inventory item
-            boolean removed = db.removeItem(inventoryItem.getItemId());
-            // If successful, notify user and return to previous screen
-            if (removed) {
-                Toast.makeText(this, "Item removed", Toast.LENGTH_SHORT).show();
-                finish();
-            }
-            // Else, throw exception
-            else {
-                throw new Exception("Failed to remove item");
-            }
-        }
-        // Handle exceptions that may be thrown
-        catch (Exception e) {
-            Log.e("RemovalError", "Failed to remove item", e);
-            Toast.makeText(this, "Error removing item", Toast.LENGTH_SHORT).show();
-        } */
+        // Remove inventory item
+        productViewModel.remove(inventoryItem.getId());
+
+        Toast.makeText(this, "Item removed", Toast.LENGTH_SHORT).show();
+        finish();
     }
 
     // Helper method to build and show the dialog that confirms user wants to remove inventory item
@@ -603,31 +563,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 // Set message for dialog
                 .setMessage("Are you sure you want to delete this item?")
                 // Enable 'yes' option to confirm item deletion
-                .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // Call method to remove item
-                        deleteItem();
-                    }
+                .setPositiveButton("Yes", (dialog, which) -> {
+                    // Call method to remove item
+                    deleteItem();
                 })
                 // Enable 'cancel' option (closes dialog)
                 .setNegativeButton("No", null)
                 .show();
-    }
-
-    // Convert millisecond style timestamps to proper dates
-    public String convertDateToString(Long timestamp) {
-        try {
-            // Create a Date object from the milliseconds timestamp passed in
-            Date date = new Date(timestamp);
-
-            // Define the format for the date ("yyyy/MM/dd")
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy/MM/dd", Locale.getDefault());
-
-            // Convert the timestamp date to a String and return
-            return formatter.format(date);
-        } catch (RuntimeException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     // Format a string with a header label to enable formatted EditText content

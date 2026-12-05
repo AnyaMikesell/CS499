@@ -1,3 +1,23 @@
+/*
+ * FILE: AuditLogsActivity.java
+ *
+ * PURPOSE: This file implements the AuditLogsActivity class, which is responsible
+ * for managing the audit logs screen.
+ *
+ * AUTHOR: Anya Mikesell
+ * ORGANIZATION: Southern New Hampshire University
+ * COURSE: CS499 - Computer Science Capstone
+ * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
+ *
+ * INITIAL VERSION: 04/02/2026
+ * LAST REVISED: 12/03/2026
+ *
+ * RESPONSIBILITIES:
+ * - Manage the audit logs screen.
+ * - Display audit logs.
+ * - Handle audit log user interactions.
+ */
+
 package cs360.inventoryapp.activities;
 
 import android.app.Application;

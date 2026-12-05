@@ -165,7 +165,18 @@ public class DatabaseMigrations {
                     "SELECT `log_id`, " +
                     "`user_id`, " +
                     "`affected_user_id`, " +
-                    "IFNULL(`inventory_action`, ''), " +
+                    "CASE `inventory_action` " +
+                            "WHEN 'CREATE_ITEM' THEN 'PRODUCT_ADDED' " +
+                            "WHEN 'UPDATE_ITEM' THEN 'PRODUCT_UPDATED' " +
+                            "WHEN 'DELETE_ITEM' THEN 'PRODUCT_DELETED' " +
+                            "WHEN 'CREATE_USER' THEN 'USER_ADDED' " +
+                            "WHEN 'ACTIVATE_USER' THEN 'USER_UPDATED' " +
+                            "WHEN 'DELETE_USER' THEN 'USER_DELETED' " +
+                            "WHEN 'UPDATE_QUANTITY' THEN 'QUANTITY_UPDATED' " +
+                            "WHEN 'UPDATE_LOCATION' THEN 'LOCATION_UPDATED' " +
+                            "WHEN 'ACTION_REVERSED' THEN 'UNKNOWN' " +
+                            "ELSE 'UNKNOWN' " +
+                    "END, " +
                     "IFNULL(`action_description`, ''), " +
                     "`item_id`, " +
                     "IFNULL(`timestamp`, 0) " +

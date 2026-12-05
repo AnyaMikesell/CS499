@@ -91,20 +91,16 @@ public class ProductViewModel extends AndroidViewModel {
         return repository.getLowStockProducts();
     }
 
-    public LiveData<List<ProductBatchEntity>> getBatchesByProductId(long productId) {
-        return repository.getBatchesByProductId(productId);
-    }
-
     public LiveData<ProductBatchEntity> getBatchById(long batchId) {
         return repository.getBatchById(batchId);
     }
 
-    public void updateProduct(ProductEntity product) {
-        repository.updateProduct(product);
+    public void updateProduct(long productId, String title, String sku, String description) {
+        repository.updateProduct(productId, title, sku, description);
     }
 
-    public void updateQuantity(long batchId, int newQuantity) {
-        repository.updateQuantity(batchId, newQuantity);
+    public void updateQuantity(long productId, int newQuantity) {
+        repository.updateQuantity(productId, newQuantity);
     }
 
     public void updateLocation(long itemId, String newLocation) {
