@@ -128,7 +128,7 @@ public class MigrationTest {
         long item10Id = db.createItem("Trail Mix Dark Chocolate 24oz", "bcd789",
                 "Mixed nuts and dark chocolate trail mix - 24oz.", "Shelf 7, Row 2", 34);
 
-        // Check that all items were added
+        // Check that all items were added (default itemID is -1)
         assertNotEquals(-1L, item1Id);
         assertNotEquals(-1L, item2Id);
         assertNotEquals(-1L, item3Id);

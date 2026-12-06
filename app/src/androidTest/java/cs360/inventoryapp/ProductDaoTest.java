@@ -73,6 +73,7 @@ public class ProductDaoTest {
         db.close();
     }
 
+    // Verify functionality of product insert and retrieval
     @Test
     public void insertAndGetProductById() throws Exception {
         Instant now = Instant.now();
@@ -81,11 +82,15 @@ public class ProductDaoTest {
                 0, null, "Paper Towels", "12-pack", "SKU-001", "Shelf A, Row B", true, now
         );
 
+        // Insert product and verify it is given an auto-incremented ID
         long id = productDao.insertProduct(product);
         assertTrue(id > 0);
 
+        // Verify product exists and can be retrieved by ID
         ProductEntity loaded = LiveDataTestUtil.getOrAwaitValue(productDao.getProductById(id));
         assertNotNull(loaded);
+
+        // Verify product fields match expected values
         assertEquals("Paper Towels", loaded.getTitle());
         assertEquals("12-pack", loaded.getDescription());
         assertEquals("SKU-001", loaded.getSku());
@@ -93,6 +98,7 @@ public class ProductDaoTest {
         assertTrue(loaded.isActive());
     }
 
+    // Verify functionality of product insert; should fail if SKU already exists
     @Test(expected = SQLiteConstraintException.class)
     public void insertDuplicateSkuThrowsConstraintException() {
         Instant now = Instant.now();
@@ -101,6 +107,7 @@ public class ProductDaoTest {
         productDao.insertProduct(new ProductEntity(0, null, "Item 2", "Description", "THE-SKU", "A2", true, now));
     }
 
+    // Verify functionality of batch insert; should fail if productId does not exist
     @Test(expected = SQLiteConstraintException.class)
     public void insertBatchForNOnExistentProductThrowsForeignKeyConstraintException() {
         // Foreign key constraint should fail if productId does not exist
@@ -108,52 +115,61 @@ public class ProductDaoTest {
         productDao.insertBatch(batch);
     }
 
+    // Verify functionality of batch insert; should insert a batch for an existing product
     @Test
     public void insertBatchForExistingProduct() throws InterruptedException, TimeoutException {
         Instant now = Instant.now();
         Instant soonerExp = now.plus(5, ChronoUnit.DAYS);
         Instant laterExp = now.plus(30, ChronoUnit.DAYS);
 
+        // Insert two products into the db
         long activeId = productDao.insertProduct(new ProductEntity(0, null, "Item 1", "Description", "SKU-001", "A1", true, now));
         long inactiveId = productDao.insertProduct(new ProductEntity(0, null, "Item 2", "Description", "SKU-002", "A2", false, now));
 
-        // Insert two batches for active product
+        // Insert two batches for the active product
         productDao.insertBatch(new ProductBatchEntity(0, activeId, 10, soonerExp, now));
         productDao.insertBatch(new ProductBatchEntity(0, activeId, 15, laterExp, now));
-        // Insert one batch for inactive product
+        // Insert one batch for the inactive product
         productDao.insertBatch(new ProductBatchEntity(0, inactiveId, 50, null, now));
 
         List<InventoryListItem> items = LiveDataTestUtil.getOrAwaitValue(productDao.getInventoryItemList());
 
-        assertEquals(1, items.size());
-        InventoryListItem item = items.get(0);
-        assertEquals(activeId, item.getItemId());
-        assertEquals("A1", item.getLocation());
-        assertEquals(25, item.getQuantity());
-        assertNotNull(item.getExpiration());
-        assertEquals(soonerExp.toEpochMilli(), item.getExpiration().toEpochMilli());
+        // Verify correct items are returned
+        assertEquals(1, items.size());               // Only the active product should be returned
+        InventoryListItem item = items.get(0);                // Get first/only item in list
+        assertEquals(activeId, item.getItemId());             // Verify item ID matches expected value for active product
+        assertEquals("A1", item.getLocation());      // Verify location matches expected value for active product
+        assertEquals(25, item.getQuantity());        // Verify quantity matches expected value for active product batches
+        assertNotNull(item.getExpiration());                  // Verify expiration date is not null for active product batches
+        assertEquals(soonerExp.toEpochMilli(), item.getExpiration().toEpochMilli());    // Verify expiration date returned is the nearest one
     }
 
+    // Verify functionality of product details query
     @Test
     public void getProductDetailsById() throws Exception {
+        // Verifies that database is able to store past dates without issues
+        // Even if a product is way past expiration date, its expiration date MUST still show in the database
         Instant productModified = Instant.ofEpochMilli(1_000_000L);
         Instant batchModified = Instant.ofEpochMilli(2_000_000L);
         Instant exp1 = Instant.ofEpochMilli(5_000_000L);
         Instant exp2 = Instant.ofEpochMilli(3_000_000L);
 
+        // Insert a product with two batches to the db
         long id = productDao.insertProduct(new ProductEntity(0, null, "Item 1", "Description", "SKU-BOO", "A1", true, productModified));
 
         productDao.insertBatch(new ProductBatchEntity(0, id, 10, exp1, productModified));
         productDao.insertBatch(new ProductBatchEntity(0, id, 15, exp2, batchModified));
 
+        // Retrieve product details and verify they match expected values
         ProductDetails details = LiveDataTestUtil.getOrAwaitValue(productDao.getProductDetailsById(id));
 
-        assertNotNull(details);
-        assertEquals(25, details.getTotalQuantity());
-        assertEquals(exp2.toEpochMilli(), details.getNearestExpiration().toEpochMilli());
-        assertEquals(batchModified.toEpochMilli(), details.getLastModified().toEpochMilli());
+        assertNotNull(details);                                                                 // Prevent null pointer exception
+        assertEquals(25, details.getTotalQuantity());                                  // 10+15
+        assertEquals(exp2.toEpochMilli(), details.getNearestExpiration().toEpochMilli());       // First batch expired after second
+        assertEquals(batchModified.toEpochMilli(), details.getLastModified().toEpochMilli());   // Retrieved date should match batchModified date since batchModified > productModified
     }
 
+    // Verify functionality of inventory display metrics query
     @Test
     public void getInventoryDisplayMetrics() throws Exception {
         Instant now = Instant.now();
@@ -174,12 +190,14 @@ public class ProductDaoTest {
 
         InventoryDisplayMetrics metrics = LiveDataTestUtil.getOrAwaitValue(productDao.getInventoryDisplayMetrics(5, now));
 
-        assertEquals(2, metrics.getTotalProductsCount());
-        assertEquals(13, metrics.getTotalQuantity());
-        assertEquals(1, metrics.getLowStockCount());
-        assertEquals(3, metrics.getExpiredProductsCount());
+        // Verify inventory display metrics match expected values
+        assertEquals(2, metrics.getTotalProductsCount());     // Only the active products should be counted
+        assertEquals(13, metrics.getTotalQuantity());         // 10+3 from active products only
+        assertEquals(1, metrics.getLowStockCount());          // Only item 2 is low stock since Item 3 is inactive
+        assertEquals(3, metrics.getExpiredProductsCount());   // Only item 2 is expired since item 3 is inactive
     }
 
+    // Verify functionality of soft delete and location update
     @Test
     public void updateLocationAndSoftDelete() throws Exception {
         Instant initial = Instant.ofEpochMilli(1_000L);
@@ -187,12 +205,13 @@ public class ProductDaoTest {
 
         long id = productDao.insertProduct(new ProductEntity(0, null, "Item 1", "Description", "SKU-BOO", "A1", true, initial));
 
+        // Verify initial state
         productDao.updateLocation(id, "A2", modified);
         ProductEntity afterMove = LiveDataTestUtil.getOrAwaitValue(productDao.getProductById(id));
         assertEquals("A2", afterMove.getLocation());
         assertEquals(modified, afterMove.getModified());
 
-
+        // Soft delete should set isActive to false
         productDao.softDelete(id, modified);
         ProductEntity deleted = LiveDataTestUtil.getOrAwaitValue(productDao.getProductById(id));
         assertFalse(deleted.isActive());

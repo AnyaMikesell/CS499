@@ -67,7 +67,7 @@ public class NotificationDaoTest {
 
         // Insert a valid parent product so foreign key constraints on item_id succeed
         testProductId = productDao.insertProduct(
-                new ProductEntity(0, null, "Test Item", "Desc", "SKU-NOTIF", "Aisle 1", true, Instant.now())
+                new ProductEntity(0, null, "Test Item", "Desc", "SKU", "Aisle 1", true, Instant.now())
         );
     }
 
@@ -76,11 +76,13 @@ public class NotificationDaoTest {
         db.close();
     }
 
+    // Verify functionality of notification insert and retrieval
     @Test
     public void createAndGetAllNotifications() throws Exception {
         Instant older = Instant.now().minus(2, ChronoUnit.HOURS);
         Instant newer = Instant.now();
 
+        // Create notifications with different timestamps
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Older Alert", "Low stock", false, older)
         );
@@ -88,6 +90,7 @@ public class NotificationDaoTest {
                 new NotificationEntity(0, testProductId, "Newer Alert", "Expired item", false, newer)
         );
 
+        // Verify both notifications exist
         List<NotificationEntity> all = LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications());
         assertEquals(2, all.size());
         // Newest timestamp should be returned first (ORDER BY timestamp DESC)
@@ -102,6 +105,7 @@ public class NotificationDaoTest {
         );
     }
 
+    // Verify functionality of notification query; should return unread and read notifications
     @Test
     public void getReadAndUnreadNotifications() throws Exception {
         Instant now = Instant.now();
@@ -112,9 +116,11 @@ public class NotificationDaoTest {
                 new NotificationEntity(0, testProductId, "Read 1", "Msg 2", true, now)
         );
 
+        // Verify notifications exist
         List<NotificationEntity> unread = LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications());
         List<NotificationEntity> read = LiveDataTestUtil.getOrAwaitValue(notificationDao.getReadNotifications());
 
+        // Verify correct notifications are returned and that they are correctly marked as read/unread
         assertEquals(1, unread.size());
         assertEquals("Unread 1", unread.get(0).getTitle());
 
@@ -122,12 +128,14 @@ public class NotificationDaoTest {
         assertEquals("Read 1", read.get(0).getTitle());
     }
 
+    // Verify functionality of notification update; should mark notification as read
     @Test
     public void updateNotification() throws Exception {
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Alert", "Check stock", false, Instant.now())
         );
 
+        // Verify notification exists
         List<NotificationEntity> initial = LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications());
         assertEquals(1, initial.size());
         long notifId = initial.get(0).getId();
@@ -135,10 +143,12 @@ public class NotificationDaoTest {
         // Mark as read
         notificationDao.updateNotification(notifId, true);
 
+        // Verify notification is marked as read
         assertEquals(0, LiveDataTestUtil.getOrAwaitValue(notificationDao.getUnreadNotifications()).size());
         assertEquals(1, LiveDataTestUtil.getOrAwaitValue(notificationDao.getReadNotifications()).size());
     }
 
+    // Verify functionality of notification query; should return notifications that were generated within the last week
     @Test
     public void getNotificationsFromLastWeek() {
         Instant now = Instant.now();
@@ -146,6 +156,7 @@ public class NotificationDaoTest {
         Instant tenDaysAgo = now.minus(10, ChronoUnit.DAYS);
         Instant sevenDaysAgo = now.minus(7, ChronoUnit.DAYS);
 
+        // Create notifications with different timestamps
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Recent", "Within 7 days", false, twoDaysAgo)
         );
@@ -153,25 +164,30 @@ public class NotificationDaoTest {
                 new NotificationEntity(0, testProductId, "Old", "Over 7 days ago", false, tenDaysAgo)
         );
 
+        // Verify only one notification is returned
         List<NotificationEntity> recentList = notificationDao.getNotificationsFromLastWeek(sevenDaysAgo);
         assertEquals(1, recentList.size());
         assertEquals("Recent", recentList.get(0).getTitle());
     }
 
+    // Verify functionality of notification insert and delete
     @Test
     public void deleteNotification() throws Exception {
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "To Delete", "Msg", false, Instant.now())
         );
 
+        // Verify notification exists
         List<NotificationEntity> all = LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications());
         assertEquals(1, all.size());
 
         notificationDao.deleteNotification(all.get(0));
 
+        // Verify notification no longer exists
         assertTrue(LiveDataTestUtil.getOrAwaitValue(notificationDao.getAllNotifications()).isEmpty());
     }
 
+    // Cascade delete test; should delete notifications when parent product is deleted
     @Test
     public void deleteParentProduct() throws Exception {
         notificationDao.createNotification(

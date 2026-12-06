@@ -27,11 +27,14 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeoutException;
 
 public class LiveDataTestUtil {
+    // Utility method for testing LiveData
     @SuppressWarnings("unchecked")
     public static <T> T getOrAwaitValue(final LiveData<T> liveData)
             throws InterruptedException, TimeoutException {
         final Object[] data = new Object[1];
         final CountDownLatch latch = new CountDownLatch(1);
+
+        // Observe the returned LiveData
         Observer<T> observer = new Observer<T>() {
             @Override
             public void onChanged(@Nullable T o) {

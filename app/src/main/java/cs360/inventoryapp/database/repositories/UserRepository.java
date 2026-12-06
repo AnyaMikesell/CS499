@@ -55,7 +55,6 @@ public class UserRepository {
 
     // Wrapper method to get all users
     // Room queries using LiveData prevent race conditions
-    // and execute asynchronously.
     public LiveData<List<UserEntity>> getAllUsers() {
         return userDao.getUserList();
     }
