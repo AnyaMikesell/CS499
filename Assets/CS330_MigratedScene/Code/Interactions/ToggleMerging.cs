@@ -33,8 +33,9 @@ namespace CS330_MigratedScene.Code.Interactions
         private Image m_buttonImage;
         private bool m_mergeEnabled = false;
 
-        private readonly Color m_colorOn = Color.green;
-        private readonly Color m_colorOff = Color.red;
+        // On color is muted green, off color is muted red.
+        private readonly Color m_colorOn = new Color(0f, 0.28f, 1.64e-08f, 0.9f);
+        private readonly Color m_colorOff = new Color(0.47f, 0f, 0f, 0.9f);
 
         /// <summary>
         /// Initializes the merge toggle button.
@@ -48,8 +49,8 @@ namespace CS330_MigratedScene.Code.Interactions
                 rectTransform.anchorMin = new Vector2(0f, 1f);
                 rectTransform.anchorMax = new Vector2(0f, 1f);
                 rectTransform.pivot = new Vector2(0f, 1f);
-                rectTransform.anchoredPosition = new Vector2(20f, -20f);
-                rectTransform.sizeDelta = new Vector2(200f, 50f);
+                rectTransform.anchoredPosition = new Vector2(2f, -2f);
+                rectTransform.sizeDelta = new Vector2(198f, 40f);
             }
 
             // Get child component and image so that button label and color can be updated
