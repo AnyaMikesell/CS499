@@ -200,7 +200,8 @@ namespace CS330_MigratedScene.Code.Simulations
                 float currentVolume = Mathf.Lerp(sphere.ColdVolume, sphere.HotVolume, sphere.Temperature);
                 sphere.Volume = currentVolume;
 
-                // Use fixed timesteps to prevent jumpiness and invalid movement caused by sphere velocities and FixedUpdate-only movement
+                // Use fixed timesteps to prevent jumpiness and invalid movement caused
+                // by sphere velocities and FixedUpdate-only movement
                 for (int j = 0; j < timeSteps; j++)
                 {
                     float buoyancy = (m_liquidDensity * currentVolume * m_gravity);
@@ -219,7 +220,8 @@ namespace CS330_MigratedScene.Code.Simulations
                     sphere.Position.y += deltaY;
                 }
 
-                // Add sine wave for X-axis and Z-axis oscillation. Shift angle by adding sphere's vertical position
+                // Add sine wave for X-axis and Z-axis oscillation.
+                // Shift angle by adding sphere's vertical position
                 // Angle changes by 1.5 radians/second
                 float waveAngle = (Time.time * 1.5f) + (sphere.Position.y * 1f) + i;
                 float waveSpeed = 0.02f;
@@ -228,7 +230,10 @@ namespace CS330_MigratedScene.Code.Simulations
                 sphere.Position.z = sphere.InitialZ + Mathf.Cos(waveAngle) * waveSpeed;
 
                 // Verify that the sphere doesn't move past cylinder bounds
-                sphere.Position = ClampInsideLavaLamp(sphere.Position, sphere.Radius, m_lavaLampData);
+                sphere.Position = ClampInsideLavaLamp(
+                    sphere.Position, 
+                    sphere.Radius, 
+                    m_lavaLampData);
 
                 // Write modified values back to correct WaxSphere instance
                 m_waxSpheres[i] = sphere;
@@ -249,7 +254,6 @@ namespace CS330_MigratedScene.Code.Simulations
                     AdjustSpherePosition(i);
                 }
 
-                // Loop over every other sphere
                 for (int j = i + 1; j < m_waxSpheres.Count; j++)
                 {
                     // Check for sphere-sphere collisions
@@ -268,8 +272,7 @@ namespace CS330_MigratedScene.Code.Simulations
                         m_waxSpheres[j].Position, 
                         m_waxSpheres[j].Radius);
                     
-                    // Allow some level of overlap for realistic simulation
-                    // Allows spheres to overlap up to quarter the radius of the smaller sphere
+                    // Allows spheres to overlap up to 1/4 the smaller sphere's radius; improves realism
                     float minRadius = Mathf.Min(m_waxSpheres[i].Radius, m_waxSpheres[j].Radius);
                     float allowedOverlap = 0.25f * minRadius;
 

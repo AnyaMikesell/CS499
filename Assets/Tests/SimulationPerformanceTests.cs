@@ -171,7 +171,8 @@ public class SimulationPerformanceTests
         // Prepare the test report in CSV format
         StringBuilder m_testReport = new StringBuilder();
         // Define column names
-        m_testReport.AppendLine("Number of Spheres,Merging Enabled,Tests Run,Total Pairwise Checks Possible,Average Time Per Step (ms),Theoretical Scaling Factor,Measured Scaling Factor");
+        m_testReport.AppendLine("Number of Spheres,Merging Enabled,Total Pairwise Checks Possible,Average Time Per Step (ms)," +
+            "Theoretical Asymptotic Growth Ratio,Theoretical Exact Operation Growth Ratio,Measured Growth Ratio");
 
         // Group the test results by sphere count and merging status for better organization in the report
         // Sorts in ascending order according to sphere count
@@ -185,20 +186,19 @@ public class SimulationPerformanceTests
         for (int i = 0; i < sortedResults.Count; i++)
         {
             TestResult currentResult = sortedResults[i];
-            double theoreticalScalingFactor = 1.0;
+            double asymptoticTheoreticalScalingFactor = 1.0;
+            double exactOperationTheoreticalScalingFactor = 1.0;
             double measuredScalingFactor = 1.0;
 
             // Compare against previous result with the same merging status to calculate scaling factors
             if (i > 0 && sortedResults[i - 1].MergingEnabled == currentResult.MergingEnabled)
             {
                 TestResult previousResult = sortedResults[i - 1];
-                // Calculate the theoretical scaling factor based on the ratio of sphere counts
+                // Calculate the asymptotic theoretical scaling factor based on the ratio of sphere counts
                 double ratio = (double)currentResult.SphereCount / previousResult.SphereCount;
-                theoreticalScalingFactor = ratio * ratio;
+                asymptoticTheoreticalScalingFactor = ratio * ratio;
 
-                // To test simulation using pairwise checks instead, comment out double ratio and theoreticalScaling above
-                // and uncomment line below
-                //theoreticalScalingFactor = (double)currentResult.PairwiseChecks / previousResult.PairwiseChecks;
+                exactOperationTheoreticalScalingFactor = (double)currentResult.PairwiseChecks / previousResult.PairwiseChecks;
 
                 measuredScalingFactor = currentResult.AverageStepTimeMs / previousResult.AverageStepTimeMs;
             }
@@ -206,10 +206,10 @@ public class SimulationPerformanceTests
             // Append the test result to the report
             m_testReport.AppendLine($"{currentResult.SphereCount}," +
                 $"{currentResult.MergingEnabled}," +
-                $"{currentResult.Tests}," +
                 $"{currentResult.PairwiseChecks}," +
                 $"{currentResult.AverageStepTimeMs:F5}," +
-                $"{theoreticalScalingFactor:F3}," +
+                $"{asymptoticTheoreticalScalingFactor:F3}," +
+                $"{exactOperationTheoreticalScalingFactor:F3}," +
                 $"{measuredScalingFactor:F3}");
         }
 
