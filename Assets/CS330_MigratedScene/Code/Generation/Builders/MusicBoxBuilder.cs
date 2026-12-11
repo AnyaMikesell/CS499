@@ -35,7 +35,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             // Reusable scaling and positioning variables
             float boxHeight = 2f;
             float boxWidth = 3.0f;
-            float boxPositionY = boxHeight / 2;
+            float boxPositionY = boxHeight / 2f;
 
             // Get materials for box
             Material paintedWoodMaterial = assetManager.GetMaterial("M_PaintedWood");

@@ -2,18 +2,19 @@
  * FILE: SceneBuilder.cs
  * ---------------------------
  * This file contains the implementation of the SceneBuilder class, which is responsible
- * for building the scene and its objects. This class manages the scene objects.
+ * for building the scene and its objects. This class manages the scene objects and lighting.
  * 
  * AUTHOR: Anya Mikesell
  * ORGANIZATION: Southern New Hampshire University
  * COURSE: CS 499 - Computer Science Capstone
  *
  * INITIAL VERSION: November 11, 2026
- * LAST REVISED: November 18, 2026
+ * LAST REVISED: December 10, 2026
  * 
  * RESPONSIBILITIES:
  * - Construct scene objects by calling individual object builders.
  * - Place scene objects in appropriate positions.
+ * - Configure scene lighting.
  */
 
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace CS330_MigratedScene.Code.Core
     using CS330_MigratedScene.Code.Generation.Builders;
     using CS330_MigratedScene.Code.Graphics;
     using CS330_MigratedScene.Code.Core.Helpers;
+    using CS330_MigratedScene.Code.Core.Configurations;
 
     public class SceneBuilder
     {
@@ -43,6 +45,13 @@ namespace CS330_MigratedScene.Code.Core
         private static readonly float m_tableWidth = 20.0f;
         private static readonly float m_tableHeight = 0.5f;
         private static readonly float m_tableLength = 15.0f;
+
+        // Define wall's initial position and scale. Positioned slightly below and at back of table
+        // Scaled to be 1/5 wider than table
+        private static float m_wallSizeOffset = m_tableWidth / 5f;
+        private static float m_wallScaleX = m_tableWidth + m_wallSizeOffset;
+        private static float m_wallScaleY = m_wallScaleX;
+        private static float m_wallScaleZ = 1f;  // Quads don't have depth
 
         private static readonly float m_origin = 0.0f;
         private static readonly float m_border = 2f;
@@ -86,9 +95,12 @@ namespace CS330_MigratedScene.Code.Core
             // Create empty object to group wall and items on wall
             GameObject wallGroup = CreateContainer("WallGroup", Vector3.one, rootObject.transform);
 
-            BuildTableGroup(tableGroup.transform, assetManager);
+            // Create empty lighting object to group scene lights
+            GameObject lightGroup = CreateContainer("LightGroup", Vector3.one, rootObject.transform);
 
+            BuildTableGroup(tableGroup.transform, assetManager);
             BuildWallGroup(wallGroup.transform, assetManager);
+            BuildLightGroup(lightGroup.transform);
         }
 
         /// <summary>
@@ -133,9 +145,9 @@ namespace CS330_MigratedScene.Code.Core
             GameObject lavaLamp = m_lavaLampBuilder.BuildLavaLamp(assetManager);
 
             // Positioned at the back left corner of the table
-            float lavaLampPositionX = GetLeftTableEdgePosition(lavaLamp.transform.localScale.x / 2);
+            float lavaLampPositionX = GetLeftTableEdgePosition(lavaLamp.transform.localScale.x / 2f);
             float lavaLampPositionY = GetTableTopHeight();
-            float lavaLampPositionZ = GetBackTableEdgePosition(lavaLamp.transform.localScale.z / 2);
+            float lavaLampPositionZ = GetBackTableEdgePosition(lavaLamp.transform.localScale.z / 2f);
 
             Vector3 lavaLampPosition = new Vector3(lavaLampPositionX, lavaLampPositionY, lavaLampPositionZ);
 
@@ -147,8 +159,9 @@ namespace CS330_MigratedScene.Code.Core
             GameObject swordStand = m_swordStandBuilder.BuildSwordStand(assetManager);
 
             // Positioned at front left corner of the table
-            float swordStandLeftTableEdgeInset = (swordStand.transform.localScale.x / 2) + m_rotatedObjectInset;
-            float swordStandFrontTableEdgeInset = (swordStand.transform.localScale.z / 2) + swordStand.transform.localScale.z + m_rotatedObjectInset;
+            float swordStandLeftTableEdgeInset = (swordStand.transform.localScale.x / 2f) + m_rotatedObjectInset;
+            float swordStandFrontTableEdgeInset = (swordStand.transform.localScale.z / 2f) + 
+                swordStand.transform.localScale.z + m_rotatedObjectInset;
 
             // Positioned to be visually on top of table
             float swordStandPositionX = GetLeftTableEdgePosition(swordStandLeftTableEdgeInset);
@@ -217,7 +230,8 @@ namespace CS330_MigratedScene.Code.Core
             GameObject tree = m_treeBuilder.BuildTree(assetManager);
 
             // Sits on top of music box and is a child of the music box
-            float treePositionY = GetTableTopHeight() + musicBox.transform.localPosition.y + (musicBox.transform.localScale.y / 2) + tree.transform.localScale.y;
+            float treePositionY = GetTableTopHeight() + musicBox.transform.localPosition.y + 
+                (musicBox.transform.localScale.y / 2f) + tree.transform.localScale.y;
 
             Vector3 treePosition = new Vector3(m_origin, treePositionY, m_origin);
 
@@ -229,9 +243,9 @@ namespace CS330_MigratedScene.Code.Core
             GameObject goldenSnitch = m_goldenSnitchBuilder.BuildGoldenSnitch(assetManager);
 
             // Positioned at the front right corner of the table
-            float goldenSnitchPositionX = GetRightTableEdgePosition(goldenSnitch.transform.localScale.x / 2);
+            float goldenSnitchPositionX = GetRightTableEdgePosition(goldenSnitch.transform.localScale.x / 2f);
             float goldenSnitchPositionY = GetTableTopHeight();
-            float goldenSnitchPositionZ = GetFrontTableEdgePosition(goldenSnitch.transform.localScale.z / 2);
+            float goldenSnitchPositionZ = GetFrontTableEdgePosition(goldenSnitch.transform.localScale.z / 2f);
 
             Vector3 goldenSnitchPosition = new Vector3(goldenSnitchPositionX, goldenSnitchPositionY, goldenSnitchPositionZ);
 
@@ -251,19 +265,12 @@ namespace CS330_MigratedScene.Code.Core
             GameObject wall = m_wallBuilder.BuildWall(assetManager);
             wall.name = "Wall";
 
-            // Define wall's initial position and scale. Positioned slightly below and at back of table
-            // Scaled to be 1/5 wider than table
-            float wallSizeOffset = m_tableWidth / 5;
-            float wallScaleX = m_tableWidth + wallSizeOffset;
-            float wallScaleY = wallScaleX;
-            float wallScaleZ = 1f;  // Quads don't have depth
-
             float wallPositionX = m_origin;
-            float wallPositionY = (wallScaleY / 2) - m_border;
+            float wallPositionY = GetWallVerticalCenter();
             float wallPositionZ = GetRawTableBackEdge();
 
             Vector3 wallPosition = new Vector3(wallPositionX, wallPositionY, wallPositionZ);
-            Vector3 wallScale = new Vector3(wallScaleX, wallScaleY, wallScaleZ);
+            Vector3 wallScale = new Vector3(m_wallScaleX, m_wallScaleY, m_wallScaleZ);
 
             TransformHelper.SetTransforms(wall, wallPosition, wallScale, Quaternion.identity, wallGroup);
 
@@ -274,7 +281,7 @@ namespace CS330_MigratedScene.Code.Core
             painting.name = "Painting";
 
             // Cenetered on the X-axis, but positioned 1/4 above the center point of the wall
-            float paintingPositionY = wall.transform.localPosition.y + (wall.transform.localScale.y / 4);
+            float paintingPositionY = wall.transform.localPosition.y + (wall.transform.localScale.y / 4f);
             float paintingPositionZ = wall.transform.localPosition.z;
 
             Vector3 paintingPosition = new Vector3(m_origin, paintingPositionY, paintingPositionZ);
@@ -287,13 +294,94 @@ namespace CS330_MigratedScene.Code.Core
             GameObject lightSwitch = m_lightSwitchBuilder.BuildLightSwitch(assetManager);
 
             // Positioned on lower right side of wall to the left of the music box and tree
-            float lightSwitchPositionX = wall.transform.localPosition.x + (wall.transform.localScale.x / 4);
-            float lightSwitchPositionY = m_origin + (wall.transform.localPosition.y / 2);
+            float lightSwitchPositionX = wall.transform.localPosition.x + (wall.transform.localScale.x / 4f);
+            float lightSwitchPositionY = m_origin + (wall.transform.localPosition.y / 2f);
             float lightSwitchPositionZ = wall.transform.localPosition.z;
 
             Vector3 lightSwitchPosition = new Vector3(lightSwitchPositionX, lightSwitchPositionY, lightSwitchPositionZ);
 
             TransformHelper.SetTransforms(lightSwitch, lightSwitchPosition, Vector3.one, Quaternion.identity, wallGroup);
+
+        }
+
+        /// <summary>
+        /// Configures main lighting for the scene. 
+        /// </summary>
+        private void BuildLightGroup(Transform lightGroup)
+        {
+            // Allows additional lights to actually show up (URP requirement)
+            lightGroup.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+
+            /*
+             * Create Directional light -- casts an even base light onto all objects in the scene
+             */
+
+            // Needs very low intensity or it washes out the scene
+            float directionalLightIntensity = LightingConfiguration.LowDirectionalIntensity;
+
+            Light directionalLight = LightingManager.CreateDirectionalLight(
+                "DirectionalLight", 
+                Color.lightYellow, 
+                directionalLightIntensity, 
+                LightShadows.None);
+
+            /* 
+             * Create Point light 1 -- Right side of scene 
+             */
+
+            float rightPointLightIntensity = LightingConfiguration.MidPointIntensity;
+            float rightPointLightRange = LightingConfiguration.MidPointRange;
+
+            Light rightPointLight = LightingManager.CreatePointLight(
+                "RightPointLight", 
+                Color.gray3, 
+                rightPointLightIntensity, 
+                rightPointLightRange, 
+                LightShadows.None);
+
+            float wallCenterY = GetWallVerticalCenter();
+
+            // Calculate light position; front-right side of table, 
+            // Positioned to sit 1 unit past the inner right border X-axis position,
+            // 1/4 below the original wall scale's Y-center, 
+            // and 1/6 of the table depth/length towards the Z-center of the table
+            Vector3 rightPointLightPosition = new Vector3(
+                GetRightTableEdgePosition(-1f),
+                GetWallVerticalPosition(-wallCenterY / 2.5f),
+                GetFrontTableEdgePosition(m_tableLength / 6f));
+            
+            rightPointLight.transform.localPosition = rightPointLightPosition;
+
+            // Attach to empty object so it shows up
+            rightPointLight.transform.SetParent(lightGroup, true);
+
+            /*
+             * Create Point light 2 -- Left side of scene
+             */
+
+            float pointLightTwoIntensity = LightingConfiguration.LowPointIntensity;
+            float pointLightTwoRange = LightingConfiguration.MidPointRange;
+
+            Light pointLight2 = LightingManager.CreatePointLight(
+                "LeftPointLight", 
+                Color.gray4, 
+                pointLightTwoIntensity, 
+                pointLightTwoRange, 
+                LightShadows.None);
+
+            // Positioned at front-left side of table
+            // Positioned to sit one unit past outer left table edge,
+            // 1/5 of the wall scale below the center of the wall,
+            // and 1/4 of the table length towards Z-center of table
+            Vector3 leftPointLightPosition = new Vector3(
+                GetLeftTableEdgePosition(-(m_border + 1f)),
+                GetWallVerticalPosition(-wallCenterY / 5f),
+                GetFrontTableEdgePosition(m_tableLength / 4f));
+
+            pointLight2.transform.localPosition = leftPointLightPosition;
+
+            // Attach to empty object so it shows up
+            pointLight2.transform.SetParent(lightGroup, true);
 
         }
 
@@ -312,36 +400,36 @@ namespace CS330_MigratedScene.Code.Core
         /// <returns>Float value representing the raw localPosition of the table's back edge.</returns>
         private float GetRawTableBackEdge()
         {
-            return (m_origin + (m_tableLength / 2));
+            return (m_origin + (m_tableLength / 2f));
         }
 
         /// <summary>
         /// Calculates a viable position at the left edge of the table, leaving a pre-set border and optional 
         /// inset between the object and the table edge.
         /// </summary>
-        /// <param name="edgeInset"></param>
+        /// <param name="edgeInset">Optional value by which to increase/decrease distance from table edge.</param>
         /// <returns>Float value representing the minimum object edge position at the left side of the table.</returns>
         private float GetLeftTableEdgePosition(float edgeInset = 0f)
         {
-            return (m_origin - (m_tableWidth / 2) + m_border + edgeInset);
+            return (m_origin - (m_tableWidth / 2f) + m_border + edgeInset);
         }
 
         /// <summary>
         /// Calculates a viable position at the right edge of the table, leaving a pre-set border and optional 
         /// inset between the object and the table edge.
         /// </summary>
-        /// <param name="edgeInset"></param>
+        /// <param name="edgeInset">Optional value by which to increase/decrease distance from table edge.</param>
         /// <returns>Float value representing the maximum object edge position at the right side of the table.</returns>
         private float GetRightTableEdgePosition(float edgeInset = 0f)
         {
-            return (m_origin + (m_tableWidth / 2) - m_border - edgeInset);
+            return (m_origin + (m_tableWidth / 2f) - m_border - edgeInset);
         }
 
         /// <summary>
         /// Calculates a viable position at the back edge of the table, leaving a pre-set border and optional 
         /// inset between the object and the table edge.
         /// </summary>
-        /// <param name="edgeInset"></param>
+        /// <param name="edgeInset">Optional value by which to increase/decrease distance from table edge.</param>
         /// <returns>Float value representing the minimum object edge position at the back of the table.</returns>
         private float GetBackTableEdgePosition(float edgeInset = 0f)
         {
@@ -352,11 +440,30 @@ namespace CS330_MigratedScene.Code.Core
         /// Calculates a viable position at the front edge of the table, leaving a pre-set border and optional 
         /// inset between the object and the table edge.
         /// </summary>
-        /// <param name="edgeInset"></param>
+        /// <param name="edgeInset">Optional value by which to increase/decrease distance from table edge.</param>
         /// <returns>Float value representing the maximum object edge position at the front of the table.</returns>
         private float GetFrontTableEdgePosition(float edgeInset = 0f)
         {
-            return (m_origin - (m_tableLength / 2) + m_border + edgeInset);
+            return (m_origin - (m_tableLength / 2f) + m_border + edgeInset);
+        }
+
+        /// <summary>
+        /// Calculates the center of the wall's Y axis.
+        /// </summary>
+        /// <returns>Float value representing the wall's vertical center Y-axis position.</returns>
+        private float GetWallVerticalCenter()
+        {
+            return ((m_wallScaleY / 2f) - m_border);
+        }
+
+        /// <summary>
+        /// Calculates a viable Y-axis position relative to the wall scale.
+        /// </summary>
+        /// <param name="edgeInset">Optional value by which to increase/decrease vertical position.</param>
+        /// <returns>Float value representing the vertical Y-axis position relative to the wall.</returns>
+        private float GetWallVerticalPosition(float edgeInset = 0f)
+        {
+            return (GetWallVerticalCenter() + edgeInset);
         }
     }
 }

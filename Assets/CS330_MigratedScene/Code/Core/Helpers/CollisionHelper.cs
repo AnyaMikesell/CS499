@@ -142,11 +142,11 @@ namespace CS330_MigratedScene.Code.Core.Helpers
         }
 
         /// <summary>
-        /// 
+        /// Calculates the normalized collision overlap between two positions in 3D space.
         /// </summary>
-        /// <param name="positionOne"></param>
-        /// <param name="positionTwo"></param>
-        /// <returns></returns>
+        /// <param name="positionOne">The first object's position.</param>
+        /// <param name="positionTwo">The second object's position.</param>
+        /// <returns>A Vector3 representing the normalized collision overlap between the two positions.</returns>
         public static Vector3 CalculateCollisionNormal(Vector3 positionOne, Vector3 positionTwo)
         {
             return (positionTwo - positionOne).normalized;

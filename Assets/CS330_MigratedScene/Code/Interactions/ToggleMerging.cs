@@ -86,6 +86,7 @@ namespace CS330_MigratedScene.Code.Interactions
                 m_simulation = FindAnyObjectByType<WaxSphereSimulation>();
             }
 
+            // As long as simulation is initialized, listen for user input and toggle merging functionality
             if (m_simulation != null)
             {
                 m_simulation.ToggleMerging();
@@ -112,7 +113,6 @@ namespace CS330_MigratedScene.Code.Interactions
                 {
                     m_buttonLabel.text = "Merging: ON";
                 }
-
                 else
                 {
                     m_buttonLabel.text = "Merging: OFF";
@@ -126,10 +126,8 @@ namespace CS330_MigratedScene.Code.Interactions
             {
                 if (m_mergeEnabled)
                 {
-
                     m_buttonImage.color = m_colorOn;
                 }
-
                 else
                 {
                     m_buttonImage.color = m_colorOff;

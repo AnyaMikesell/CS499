@@ -44,7 +44,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
 
             float treeHeight = 5.0f;
             float treeRadius = 3.0f;
-            float treePositionY = treeHeight / 2;
+            float treePositionY = treeHeight / 2f;
 
             // Build tree object
             GameObject tree = MeshBuilder.BuildCustomMesh(coneMesh, treeMaterial);

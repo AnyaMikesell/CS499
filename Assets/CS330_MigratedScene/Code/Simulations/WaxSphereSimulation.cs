@@ -9,7 +9,7 @@
  * COURSE: CS 499 - Computer Science Capstone
  *
  * INITIAL VERSION: November 20, 2026
- * LAST REVISED: November 25, 2026
+ * LAST REVISED: December 09, 2026
  * 
  * RESPONSIBILITIES:
  * - Manage wax sphere movement.
@@ -87,6 +87,13 @@ namespace CS330_MigratedScene.Code.Simulations
             InitializeTemperatures();
         }
 
+        // Necessary property for testing performance of simulation
+        // Gives access to the list of wax spheres and the lava lamp data for testing purposes
+        public LavaLampData GetLampData()
+        {
+            return m_lavaLampData;
+        }
+
         /// <summary>
         /// Updates simulation state at fixed time intervals.
         /// </summary>
@@ -100,11 +107,19 @@ namespace CS330_MigratedScene.Code.Simulations
                 return;
             }
 
+            StepSimulation();
+        }
+
+        /// <summary>
+        /// Advances the simulation by updating temperatures, sphere positions, handling collisions, and synchronizing
+        /// positional transforms.
+        /// </summary>
+        public void StepSimulation()
+        {
             UpdateTemperatures();
             UpdateSpherePositions();
             HandleCollisions();
             SyncPositionalTransforms();
-
             m_timeSinceLastMerge += Time.fixedDeltaTime;
         }
 

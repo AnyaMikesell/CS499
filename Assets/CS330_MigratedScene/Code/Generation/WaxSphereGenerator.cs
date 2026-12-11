@@ -9,7 +9,7 @@
  * COURSE: CS 499 - Computer Science Capstone
  *
  * INITIAL VERSION: November 20, 2026
- * LAST REVISED: November 23, 2026
+ * LAST REVISED: December 09, 2026
  * 
  * RESPONSIBILITIES:
  * - Randomly generates a set number of lava lamp wax spheres to create.
@@ -41,13 +41,18 @@ namespace CS330_MigratedScene.Code.Generation
         /// <param name="lavaLamp">The LavaLampData object enabling access to all relevant data for the lava lamp.</param>
         /// <param name="parent">The parent transform to which the spheres will be attached/grouped.</param>
         /// <param name="material">The desired material that will be applied to each sphere.</param>
-        public void GenerateWaxSpheres(LavaLampData lavaLamp, Transform parent, Material material)
+        /// <param name="numWaxSpheres">Optional integer value representing the number of wax spheres to generate.</param>
+        /// <remarks>numWaxSpheres parameter is needed to enable automated performance testing.</remarks>
+        public void GenerateWaxSpheres(LavaLampData lavaLamp, Transform parent, Material material, int numWaxSpheres = -1)
         {
             // Verify list is empty before proceeding
             lavaLamp.WaxSpheresList.Clear();
 
-            // Retrieve random number of spheres to generate
-            int numWaxSpheres = UnityEngine.Random.Range(m_minSpheres, m_maxSpheres);
+            if (numWaxSpheres <= 0)
+            {
+                // Retrieve random number of spheres to generate
+                numWaxSpheres = UnityEngine.Random.Range(m_minSpheres, m_maxSpheres);
+            }
 
             for (int i = 0; i < numWaxSpheres; i++)
             {
@@ -156,7 +161,7 @@ namespace CS330_MigratedScene.Code.Generation
             // Handle too many loop attempts to avoid too many overlapping spheres
             if (loops == 50)
             {
-                Debug.LogWarning("Limit reached for sphere positioning attempts. Manually altering position.");
+                //Debug.LogWarning("Limit reached for sphere positioning attempts. Manually altering position.");
 
                 // Offset for adjusting position if sphere is towards bottom/larger part of cylinder
                 float smallOffset = radiusAtHeight / 5;

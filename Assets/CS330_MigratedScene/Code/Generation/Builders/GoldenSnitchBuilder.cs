@@ -28,7 +28,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
         /// <summary>
         /// Constructs the Golden Snitch decoration object using a combination of primitive shapes and custom meshes.
         /// </summary>
-        /// <param name="assetManager"></param>
+        /// <param name="assetManager">AssetManager class instance; needed to access materials and custom shape meshes.</param>
         /// <returns>GoldenSnitch as a GameObject</returns>
         public GameObject BuildGoldenSnitch(AssetManager assetManager)
         {
@@ -55,22 +55,22 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float polePositionY = basePositionY + baseHeight + poleHeight;
 
             float sphereRadius = 1.2f;
-            float spherePositionY = polePositionY + poleHeight + (sphereRadius / 2);
+            float spherePositionY = polePositionY + poleHeight + (sphereRadius / 2f);
 
             float wingWidth = 1.2f;
             float wingHeight = 1.5f;
             float wingLength = 0.05f;
 
-            float leftWingPositionX = -(sphereRadius / 2) - (wingWidth / 3);
-            float rightWingPositionX = (sphereRadius / 2) + (wingWidth / 3);
-            float wingPositionY = spherePositionY + (wingHeight / 3);
+            float leftWingPositionX = -(sphereRadius / 2f) - (wingWidth / 3f);
+            float rightWingPositionX = (sphereRadius / 2f) + (wingWidth / 3f);
+            float wingPositionY = spherePositionY + (wingHeight / 3f);
 
             float wingRotationZ = 45f;         // Tilt upward
             float wingRotationX = 180f;        // Flip so that the prism is pointing inward towards GoldenSnitch
             float leftWingRotationY = 180f;    // Flip across Y axis for other side of GoldenSnitch
 
             float roundDomeTopRadius = 4f;
-            float roundDomeTopPositionY = domeCylinderPositionY + (cylinderHeight / 2) + (roundDomeTopRadius / 2);
+            float roundDomeTopPositionY = domeCylinderPositionY + (cylinderHeight / 2f) + (roundDomeTopRadius / 2f);
 
             float roundDomeTopRotationZ = -90f;
             float onePointOneScale = 1.1f;

@@ -86,7 +86,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
 
             Vector3 swordHandleGuardScale = new Vector3(guardWidth, guardHeight, guardLength);
 
-            float guardZ = (swordHandleScale.x / 2) + (swordHandleGuardScale.z / 4);
+            float guardZ = (swordHandleScale.x / 2f) + (swordHandleGuardScale.z / 4f);
 
             Vector3 swordHandleGuardPosition = new Vector3(origin, origin, guardZ);
 
@@ -103,7 +103,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
 
             Vector3 guardArmScale = new Vector3(armWidth, armRadius, armRadius);
 
-            float leftArmX = -(guardArmScale.x / 2) - (swordHandleScale.z / 4);
+            float leftArmX = -(guardArmScale.x / 2f) - (swordHandleScale.z / 4f);
             float guardArmZ = guardZ - (swordHandleGuardScale.y);
 
             Vector3 leftGuardArmPosition = new Vector3(leftArmX, origin, guardArmZ);
@@ -132,7 +132,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             Vector3 swordBladeScale = new Vector3(bladeLength, bladeHeight, bladeWidth);
 
             // Determine Z position for blade - should come out of end of handle in positive Z direction
-            float bladeZ = swordHandleGuardPosition.z + (swordHandleGuardScale.y) + (swordBladeScale.y / 2);
+            float bladeZ = swordHandleGuardPosition.z + (swordHandleGuardScale.y) + (swordBladeScale.y / 2f);
             
             // Position sword blade to come out of handle
             Vector3 swordBladePosition = new Vector3(origin, origin, bladeZ);

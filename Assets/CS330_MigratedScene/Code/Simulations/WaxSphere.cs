@@ -58,13 +58,13 @@ namespace CS330_MigratedScene.Code.Simulations
             InitialX = position.x;
             InitialZ = position.z;
 
-            ColdVolume = (4f / 3f) * Mathf.PI * ((scale.x / 2) * (scale.y / 2) * (scale.z / 2));
+            ColdVolume = (4f / 3f) * Mathf.PI * ((scale.x / 2f) * (scale.y / 2f) * (scale.z / 2f));
             Volume = ColdVolume;
             Mass = ColdWaxDensity * ColdVolume;
             HotVolume = Mass / HotWaxDensity;
             
             // Stokes' Law drag force coefficient
-            DragCoefficient = 6f * Mathf.PI * LiquidViscosity * (scale.x / 2);
+            DragCoefficient = 6f * Mathf.PI * LiquidViscosity * (scale.x / 2f);
 
             Temperature = 0f;
         }
@@ -75,7 +75,7 @@ namespace CS330_MigratedScene.Code.Simulations
         /// <returns>Float representing bottom edge position of sphere.</returns>
         public readonly float GetBottomY()
         {
-            return this.Position.y - (this.Scale.y / 2);
+            return this.Position.y - (this.Scale.y / 2f);
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace CS330_MigratedScene.Code.Simulations
         /// <returns>Float representing top edge position of sphere.</returns>
         public readonly float GetTopY()
         {
-            return this.Position.y + (this.Scale.y / 2);
+            return this.Position.y + (this.Scale.y / 2f);
         }
 
         /// <summary>
@@ -93,7 +93,7 @@ namespace CS330_MigratedScene.Code.Simulations
         /// <returns>Float representing the updated drag coefficient.</returns>
         public readonly float GetDragCoefficient()
         {
-            return (6f * Mathf.PI * LiquidViscosity * (this.Scale.x / 2));
+            return (6f * Mathf.PI * LiquidViscosity * (this.Scale.x / 2f));
         }
     }
 }

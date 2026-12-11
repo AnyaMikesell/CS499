@@ -41,14 +41,14 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float armLength = 2.0f;               // Z-length for side arm cubes
             float origin = 0.0f;
 
-            float horizontalBackCubePositionY = cubeThickness / 2;
+            float horizontalBackCubePositionY = cubeThickness / 2f;
 
-            float backPostY = (backPostHeight / 2);                                        // Moved up to accomodate post height so bottom is at origin
-            float backPostX = -(standWidth / 2) - horizontalBackCubePositionY;             // Initial position is on the left since left side is built first
-            float frontPostY = (frontPostHeight / 2);                                      // Moved up by half its height so bottom is at origin
-            float armY = (backPostY * 2) - horizontalBackCubePositionY;   // Need to sit on top of back left posts
+            float backPostY = (backPostHeight / 2f);                                        // Moved up to accomodate post height so bottom is at origin
+            float backPostX = -(standWidth / 2f) - horizontalBackCubePositionY;             // Initial position is on the left since left side is built first
+            float frontPostY = (frontPostHeight / 2f);                                      // Moved up by half its height so bottom is at origin
+            float armY = (backPostY * 2f) - horizontalBackCubePositionY;   // Need to sit on top of back left posts
 
-            float horizontalFrontCubePositionY = (frontPostY * 2) - horizontalBackCubePositionY;
+            float horizontalFrontCubePositionY = (frontPostY * 2f) - horizontalBackCubePositionY;
 
             // Create root swordStand object
             GameObject swordStand = new GameObject("SwordStand");
@@ -102,7 +102,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
 
             // Z position is arm length minus the thickness of the cube
             // End of arm sits flush on top of back left post and comes forward
-            float armZ = backLeftPostPosition.z - (armLength / 2) - (backPostScale.z / 2);
+            float armZ = backLeftPostPosition.z - (armLength / 2f) - (backPostScale.z / 2f);
 
             Vector3 leftArmPosition = new Vector3(leftArmX, armY, armZ);
 
@@ -129,7 +129,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float frontLeftPostX = backLeftPostPosition.x;
 
             // Sits flush against front face of left arm
-            float frontPostZ = leftArmPosition.z - (armScale.z / 2) - (cubeThickness / 2);
+            float frontPostZ = leftArmPosition.z - (armScale.z / 2f) - (cubeThickness / 2f);
 
             Vector3 frontLeftPostPosition = new Vector3(frontLeftPostX, frontPostY, frontPostZ);
 

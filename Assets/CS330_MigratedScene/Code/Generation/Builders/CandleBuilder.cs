@@ -43,7 +43,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             Material matteWoodMaterial = assetManager.GetMaterial("M_MatteWood");
 
             float candleRadius = 4f;
-            float candleHeight = candleRadius / 2;
+            float candleHeight = candleRadius / 2f;
             // Cylinder pivot is at the top, not at the center
             float candlePositionY = candleHeight;
 
@@ -54,7 +54,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float strapHeight = 1.25f;     // Y value
             float strapLength = 0.1f;      // Z value
             // Strap needs to sit into candle lid a little so it looks attached when tilted
-            float strapPositionY = lidPositionY + (lidHeight / 2) + (strapHeight / 3);
+            float strapPositionY = lidPositionY + (lidHeight / 2f) + (strapHeight / 3f);
             // Strap needs to be tilted backwards towards the wall
             float strapTilt = 45f;
             Quaternion strapRotation = Quaternion.Euler(strapTilt, 0.0f, 0.0f);
@@ -101,7 +101,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             TransformHelper.SetTransforms(leatherStrap, leatherStrapPosition, leatherStrapScale, strapRotation, candle.transform);
 
             // Calculate the Z-axis offset occurring from tilting the strap so it can be re-centered on the candle lid
-            float offsetZ = (strapHeight / 3) * Mathf.Sin(Mathf.Deg2Rad * strapTilt);
+            float offsetZ = (strapHeight / 3f) * Mathf.Sin(Mathf.Deg2Rad * strapTilt);
 
             Vector3 newLeatherStrapPosition = new Vector3(origin, strapPositionY, offsetZ);
 

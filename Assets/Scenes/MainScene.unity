@@ -267,7 +267,7 @@ GameObject:
   - component: {fileID: 730681996}
   - component: {fileID: 730681995}
   m_Layer: 0
-  m_Name: EmptyObj
+  m_Name: BootstrapperObject
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

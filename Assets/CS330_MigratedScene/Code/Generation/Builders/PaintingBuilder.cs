@@ -42,7 +42,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float frameHeight = 6.0f;
             float frameThickness = 0.2f;
 
-            float framePositionZ = origin - (frameThickness / 2);
+            float framePositionZ = origin - (frameThickness / 2f);
 
             // Border space between painting and frame edge
             float border = 0.4f;
@@ -77,7 +77,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
 
             Vector3 paintingScale = new Vector3(paintingWidth, paintingHeight, 1.0f);
 
-            float paintingPositionZ = framePositionZ - (frameThickness / 2) - offset;
+            float paintingPositionZ = framePositionZ - (frameThickness / 2f) - offset;
 
             Vector3 paintingPosition = new Vector3(origin, origin, paintingPositionZ);
 

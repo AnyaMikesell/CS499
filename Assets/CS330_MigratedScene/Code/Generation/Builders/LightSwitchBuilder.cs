@@ -42,20 +42,20 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float plateWidth = 2.6f;
             float plateThickness = 0.1f;
 
-            float platePositionZ = zero - (plateThickness / 2);
+            float platePositionZ = zero - (plateThickness / 2f);
 
-            float togglePlateHeight = plateHeight / 4;
-            float togglePlateWidth = plateWidth / 6;
-            float togglePlateThickness = plateThickness / 2;
+            float togglePlateHeight = plateHeight / 4f;
+            float togglePlateWidth = plateWidth / 6f;
+            float togglePlateThickness = plateThickness / 2f;
 
             float togglePlatePositionY = zero;
-            float togglePlatePositionZ = platePositionZ - (plateThickness / 2);
+            float togglePlatePositionZ = platePositionZ - (plateThickness / 2f);
 
-            float toggleLength = togglePlateHeight / 2;
-            float toggleWidth = toggleLength / 2;
+            float toggleLength = togglePlateHeight / 2f;
+            float toggleWidth = toggleLength / 2f;
 
             float togglePositionY = togglePlatePositionY;
-            float togglePositionZ = togglePlatePositionZ - (togglePlatePositionZ / 2) - (toggleLength / 2);
+            float togglePositionZ = togglePlatePositionZ - (togglePlatePositionZ / 2f) - (toggleLength / 2f);
 
             float toggleRotationDegrees = -25.0f;
 

@@ -27,6 +27,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
     using CS330_MigratedScene.Code.Generation;
     using CS330_MigratedScene.Code.Simulations;
     using CS330_MigratedScene.Code.Core;
+    using CS330_MigratedScene.Code.Core.Configurations;
 
     public class LavaLampBuilder
     {
@@ -51,7 +52,7 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             // Reusable variables to position and scale components
             float bottomBaseHeight = 2.5f;
             float baseRadius = 3.5f;
-            float bottomBasePositionY = (bottomBaseHeight / 2);
+            float bottomBasePositionY = (bottomBaseHeight / 2f);
             float origin = 0.0f;
 
             // TaperedCylinder mesh is not perfectly scaled, this offset helps ensure everything fits correctly due to this
@@ -61,16 +62,16 @@ namespace CS330_MigratedScene.Code.Generation.Builders
             float topBasePositionY = bottomBasePositionY + bottomBaseHeight - offset;
 
             float glassCylinderHeight = 6.5f;
-            float glassCylinderPositionY = topBasePositionY + (bottomBaseHeight / 2) + (glassCylinderHeight / 2);
+            float glassCylinderPositionY = topBasePositionY + (bottomBaseHeight / 2f) + (glassCylinderHeight / 2f);
 
             float topCapHeight = 1.75f;
             float topCapRadius = 2.0f;
             // Sits slightly over top of glass cylinder, so its position is lowered slightly
-            float topCapPositionY = glassCylinderPositionY + (glassCylinderHeight / 2) + (topCapHeight / 4);
+            float topCapPositionY = glassCylinderPositionY + (glassCylinderHeight / 2f) + (topCapHeight / 4f);
 
-            Color lampLightColor = Color.deepPink;    // Light color
-            float lampLightIntensity = 18f;           // Intensity of light (strength and brightness)
-            float lampLightRange = 20f;               // Range of light; how far light spreads
+            Color lampLightColor = Color.deepPink;                               // Light color
+            float lampLightIntensity = LightingConfiguration.LampPointIntensity; // Intensity of light (strength and brightness)
+            float lampLightRange = LightingConfiguration.MidPointRange;          // Range of light; how far light spreads
 
             float onePointOneScale = 1.1f;
 
