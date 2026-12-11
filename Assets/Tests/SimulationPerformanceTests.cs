@@ -113,8 +113,8 @@ public class SimulationPerformanceTests
             // Initialize the simulation with the lamp data
             simulation.Initialize(lampData);
 
-            // Configure merging behavior
-            if (!mergingEnabled)
+            // Configure merging behavior (default behavior sets merging to false)
+            if (mergingEnabled)
             {
                 simulation.ToggleMerging();
             }
