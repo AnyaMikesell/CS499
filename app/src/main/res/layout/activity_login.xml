@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".authentication.LoginActivity">
+
+    <!--Placeholder image ImageView-->
+    <ImageView
+        android:id="@+id/placeholderImage"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:src="@android:drawable/ic_menu_gallery"
+        android:contentDescription="@string/image_logo"
+        app:tint="?attr/colorPrimary"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        android:layout_marginTop="16dp"
+        app:layout_constraintHorizontal_bias="0.5" />
+
+    <!--App title TextView-->
+    <TextView
+        android:id="@+id/appTitle"
+        android:text="@string/app_title"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_margin="5dp"
+        android:gravity="center"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/placeholderImage"
+        app:layout_constraintHorizontal_bias="0.5" />
+
+    <!--Screen title TextView-->
+    <TextView
+        android:id="@+id/loginTitle"
+        android:text="@string/login_title"
+        android:textColor="@color/black"
+        style="@style/ToolbarTitleAppearance"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_margin="8dp"
+        android:gravity="center"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/appTitle" />
+
+    <!--EmployeeID input EditText view-->
+    <EditText
+        android:id="@+id/employeeIdLoginInput"
+        android:inputType="textEmailAddress"
+        android:hint="@string/employee_id_hint"
+        android:layout_marginTop="25dp"
+        style="@style/EditTextInput"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/loginTitle"
+        app:layout_constraintHorizontal_bias="0.5"
+        android:importantForAutofill="no" />
+
+    <!--Password input EditText view-->
+    <EditText
+        android:id="@+id/passwordInput"
+        style="@style/EditTextInput"
+        android:layout_marginTop="50dp"
+        android:hint="@string/password_hint"
+        android:inputType="textPassword"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/employeeIdLoginInput"
+        android:importantForAutofill="no" />
+
+
+    <!--Button to log into the app-->
+    <Button
+        android:id="@+id/loginButton"
+        style="@style/MediumButton"
+        android:layout_marginTop="60dp"
+        android:text="@string/login_button"
+        android:enabled="true"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/passwordInput" />
+
+    <!--Link style button to create new account-->
+    <TextView
+        android:id="@+id/createAccount"
+        style="@style/SmallButton"
+        android:layout_marginTop="30dp"
+        android:gravity="center"
+        android:text="@string/create_new_account_option"
+        android:clickable="false"
+        android:focusable="false"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/loginButton" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

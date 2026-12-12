@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!--Temporary menu items to display icons for the item details screen-->
+    <!--trash-->
+    <item android:id="@+id/action_delete"
+        android:icon="@drawable/ic_delete_24"
+        app:iconTint="@color/white"
+        android:title="@string/delete_item_option_title"
+        android:orderInCategory="10"
+        app:showAsAction="always" />
+
+    <!--edit-->
+    <item android:id="@+id/action_edit"
+        android:icon="@drawable/ic_edit_24"
+        app:iconTint="@color/white"
+        android:title="@string/edit_item_option_title"
+        android:orderInCategory="20"
+        app:showAsAction="always" />
+
+    <!--refresh-->
+    <item android:id="@+id/action_refresh"
+        android:title="@string/refresh_option_title"
+        android:orderInCategory="120"
+        app:showAsAction="never" />
+
+    <!--log out-->
+    <item android:id="@+id/action_log_out"
+        android:title="@string/log_out_option_title"
+        android:orderInCategory="130"
+        app:showAsAction="never" />
+</menu>

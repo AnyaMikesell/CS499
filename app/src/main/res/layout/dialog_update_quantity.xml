@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?><!--Dialog container-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/updateQuantityContainer"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginHorizontal="50dp"
+    android:background="@drawable/dialog_border"
+    android:elevation="8dp"
+    android:orientation="vertical"
+    android:paddingBottom="2dp">
+
+    <!--Icon button to close the dialog-->
+    <ImageButton
+        android:id="@+id/closeWindowButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end"
+        android:layout_margin="1dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/sms_close_button_description"
+        android:focusable="false"
+        android:src="@drawable/ic_close_24" />
+
+    <!--TextView for dialog title-->
+    <TextView
+        android:id="@+id/updateQuantityTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="2dp"
+        android:gravity="center_horizontal"
+        android:paddingHorizontal="2dp"
+        android:paddingBottom="2dp"
+        android:text="@string/update_item_quantity_title"
+        android:textColor="@color/black"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <!--Container for quantity update handler-->
+    <LinearLayout
+        android:id="@+id/incrementDecrementHandler"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="30dp"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <!--Button to decrement item quantity-->
+        <ImageView
+            android:id="@+id/decrementButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:clickable="true"
+            android:contentDescription="@string/decrease_button_description"
+            android:focusable="true"
+            android:src="@drawable/ic_expand_circle_down_24" />
+
+        <!--TextView to display item's current quantity-->
+        <TextView
+            android:id="@+id/itemQuantity"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:padding="4dp"
+            android:textAlignment="center"
+            android:textColor="@color/black"
+            android:textSize="26sp" />
+
+        <!--Button to increment item quantity-->
+        <ImageView
+            android:id="@+id/incrementButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:clickable="true"
+            android:contentDescription="@string/increase_button_description"
+            android:focusable="true"
+            app:srcCompat="@drawable/ic_expand_circle_up_24" />
+    </LinearLayout>
+
+    <!--Save button to save item's updated quantity-->
+    <Button
+        android:id="@+id/saveQuantityButton"
+        style="@style/MediumButton"
+        android:layout_width="match_parent"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="30dp"
+        android:layout_marginTop="30dp"
+        android:layout_marginBottom="8dp"
+        android:minWidth="48dp"
+        android:text="@string/save_item_quantity_button"
+        android:textAllCaps="false"
+        android:textSize="18sp" />
+</LinearLayout>

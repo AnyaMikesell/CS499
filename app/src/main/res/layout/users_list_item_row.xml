@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!--Parent container to hold vertically aligned item title and info-->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_weight="1">
+
+        <!--TextView to hold user's name-->
+        <TextView
+            android:id="@+id/user_name"
+            style="@style/ListItemTitleStyle"
+            android:text="@string/users_list_username_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!--TextView to hold user's info-->
+        <TextView
+            android:id="@+id/user_info"
+            style="@style/ListItemInfoStyle"
+            android:text="@string/users_list_info_placeholder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/item_options_button"
+        android:layout_width="109dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center_vertical"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:baselineAligned="false"
+        android:contentDescription="@string/user_management_options"
+        android:focusable="false"
+        android:insetLeft="0dp"
+        android:insetRight="0dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:src="@drawable/ic_more_vert_24" />
+</LinearLayout>

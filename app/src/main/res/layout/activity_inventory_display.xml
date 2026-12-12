@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/inventory_drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:fitsSystemWindows="true">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/inventory_display_coordinator_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
+        tools:context=".activities.InventoryDisplayActivity"
+        android:focusable="true"
+        android:focusableInTouchMode="true">
+
+        <!--Top app bar layout (this screen has a two part app bar)-->
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/inventory_display_split_app_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorPrimary">
+
+            <!--Top portion of app bar: contains navigation menu, notifications, and overflow-->
+            <!--Pinned. Does NOT disappear or become hidden, remains visible while scrolling.-->
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/inventory_display_toolbar"
+                app:title="@string/inventory_display_title"
+                app:titleTextColor="@color/white"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:navigationIconTint="@color/white"
+                tools:menu="@menu/inventory_toolbar_menu"
+                app:popupTheme="@style/ThemeOverlay.MaterialComponents.Dark"
+                app:layout_scrollFlags="scroll|enterAlways|snap" />
+
+            <!--Lower portion of app bar: contains search bar-->
+            <!--Drawable file was created to add rounded outline to search bar-->
+            <!--Becomes hidden when scrolling down and reappears when scrolling up.-->
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/search_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="8dp"
+                android:background="@drawable/search_bar_rounded_outline"
+                android:elevation="4dp"
+                app:iconifiedByDefault="false"
+                app:queryHint="@string/search_bar_hint"
+                app:queryBackground="@null"
+                app:layout_scrollFlags="scroll|enterAlways|snap"/>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <!--Scrollable content that triggers app bar scroll-->
+        <LinearLayout
+            android:id="@+id/inventory_scrollable_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <!--Four card overview-->
+            <!--Should scroll with the grid-based inventory display-->
+            <GridLayout
+                android:id="@+id/four_card_overview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:background="@android:color/transparent"
+                android:columnCount="4"
+                android:rowCount="1">
+
+                <!--Card 1-->
+                <cs360.inventoryapp.SquareCardView
+                    android:id="@+id/total_products_card_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="0dp"
+                    app:cardBackgroundColor="@color/light_blue"
+                    app:strokeColor="@color/light_grey"
+                    app:strokeWidth="0.9dp"
+                    app:cardElevation="0dp">
+
+                    <!--Container for first card-->
+                    <LinearLayout
+                        android:id="@+id/total_products_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+
+                        <!--Overview card metric titles-->
+                        <TextView
+                            android:id="@+id/total_products_title"
+                            style="@style/SquareCardTitleStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/card1_title"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="15dp"/>
+
+                        <!--Card info with placeholder string-->
+                        <TextView
+                            android:id="@+id/total_products_info"
+                            style="@style/SquareCardMetricTextStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="25dp"
+                            android:layout_gravity="center_horizontal"
+                            android:textAlignment="center" />
+                    </LinearLayout>
+                </cs360.inventoryapp.SquareCardView>
+
+                <!--Card 2-->
+                <cs360.inventoryapp.SquareCardView
+                    android:id="@+id/total_quantity_card_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="0dp"
+                    app:cardBackgroundColor="@color/light_blue"
+                    app:strokeColor="@color/light_grey"
+                    app:strokeWidth="0.9dp"
+                    app:cardElevation="0dp">
+
+                    <!--Container for second card-->
+                    <LinearLayout
+                        android:id="@+id/total_quantity_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+
+                        <!--Overview card metric titles-->
+                        <TextView
+                            android:id="@+id/total_quantity_title"
+                            style="@style/SquareCardTitleStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/card2_title"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="15dp"/>
+
+                        <!--Card info with placeholder string-->
+                        <TextView
+                            android:id="@+id/total_quantity_info"
+                            style="@style/SquareCardMetricTextStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="25dp"
+                            android:layout_gravity="center_horizontal"
+                            android:textAlignment="center" />
+                    </LinearLayout>
+                </cs360.inventoryapp.SquareCardView>
+
+                <!--Card 3-->
+                <cs360.inventoryapp.SquareCardView
+                    android:id="@+id/low_stock_card_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="0dp"
+                    app:cardBackgroundColor="@color/light_blue"
+                    app:strokeColor="@color/light_grey"
+                    app:strokeWidth="0.9dp"
+                    app:cardElevation="0dp">
+
+                    <!--Container for third card-->
+                    <LinearLayout
+                        android:id="@+id/low_stock_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+                        <!--Overview card metric titles-->
+                        <TextView
+                            android:id="@+id/low_stock_title"
+                            style="@style/SquareCardTitleStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/card3_title"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="15dp"/>
+
+                        <!--Card info with placeholder string-->
+                        <TextView
+                            android:id="@+id/low_stock_info"
+                            style="@style/SquareCardMetricTextStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="25dp"
+                            android:layout_gravity="center_horizontal"
+                            android:textAlignment="center" />
+                    </LinearLayout>
+                </cs360.inventoryapp.SquareCardView>
+
+                <!--Card 4-->
+                <cs360.inventoryapp.SquareCardView
+                    android:id="@+id/expired_products_card_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="0dp"
+                    app:cardBackgroundColor="@color/light_blue"
+                    app:strokeColor="@color/light_grey"
+                    app:strokeWidth="0.9dp"
+                    app:cardElevation="0dp">
+
+                    <!--Container for last card-->
+                    <LinearLayout
+                        android:id="@+id/expired_products_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+                        <!--Overview card metric titles-->
+                        <TextView
+                            android:id="@+id/expired_products_title"
+                            style="@style/SquareCardTitleStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/card4_title"
+                            android:textColor="@color/black"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="15dp"/>
+
+                        <!--Card info with placeholder string-->
+                        <TextView
+                            android:id="@+id/expired_products_info"
+                            style="@style/SquareCardMetricTextStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="25dp"
+                            android:layout_gravity="center_horizontal"
+                            android:textColor="@color/black"
+                            android:textAlignment="center" />
+                    </LinearLayout>
+                </cs360.inventoryapp.SquareCardView>
+            </GridLayout>
+
+            <!--RecyclerView to hold grid items (automatic scrolling with higher performance)-->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/inventory_recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                tools:spanCount="2"
+                tools:listitem="@layout/grid_item" />
+        </LinearLayout>
+
+        <!--Floating action button for adding new items to inventory-->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/add_item_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="50dp"
+            android:src="@drawable/add_fab"
+            app:maxImageSize="60dp"
+            android:contentDescription="@string/fab_description"
+            android:scaleType="centerInside"
+            android:focusable="false"
+            android:focusableInTouchMode="false"/>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/navigation_view"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:fitsSystemWindows="true"
+        app:menu="@menu/nav_drawer_menu"
+        app:headerLayout="@layout/header_navigation_drawer"/>
+
+    <!--Loading overlay to ensure db has time to load-->
+    <FrameLayout
+        android:id="@+id/loading_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+    </FrameLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

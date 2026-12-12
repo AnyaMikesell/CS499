@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?><!--Dialog container-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@drawable/dialog_border"
+    android:elevation="8dp"
+    android:layout_gravity="center"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="50dp"
+    android:layout_width="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="2dp">
+
+    <!--Icon button to close the dialog-->
+    <ImageButton
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/sms_close_button_description"
+        android:focusable="false"
+        android:id="@+id/close_sms_window_button"
+        android:layout_gravity="end"
+        android:layout_height="48dp"
+        android:layout_margin="1dp"
+        android:layout_width="48dp"
+        android:src="@drawable/ic_close_24" />
+
+    <!--TextView for dialog title/question-->
+    <TextView
+        android:gravity="center_horizontal"
+        android:id="@+id/sms_title"
+        android:layout_gravity="center"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="2dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="0dp"
+        android:layout_width="wrap_content"
+        android:paddingBottom="2dp"
+        android:paddingHorizontal="2dp"
+        android:text="@string/sms_permissions_title"
+        android:textColor="@color/black"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <!--TextView for SMS permissions disclaimer-->
+    <TextView
+        style="@style/TextCaptions"
+        android:id="@+id/sms_description"
+        android:layout_gravity="center"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:layout_marginHorizontal="15dp"
+        android:layout_width="match_parent"
+        android:text="@string/sms_permission_dialog"
+        android:textAlignment="center" />
+
+    <!--EditText input field to retrieve user phone number-->
+    <!--Must be a 10-digit phone number with area code-->
+    <!--Not a required field-->
+    <!--Employee ID input field-->
+    <EditText
+        style="@style/EditTextInput"
+        android:hint="@string/sms_phone_input_hint"
+        android:id="@+id/sms_phone_number_input"
+        android:importantForAutofill="no"
+        android:inputType="phone"
+        android:layout_gravity="center"
+        android:layout_width="match_parent"
+        android:textSize="18sp" />
+
+    <!--Button to enable SMS permissions-->
+    <!--By selecting this, the user grants SMS permissions-->
+    <Button
+        style="@style/MediumButton"
+        android:id="@+id/enable_sms_button"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_width="250dp"
+        android:minWidth="56dp"
+        android:text="@string/enable_sms_button_text"
+        android:textAllCaps="false"
+        android:textSize="18sp" />
+
+    <!--Link style opt-out button-->
+    <!--By selecting this, the user denies SMS permissions-->
+    <TextView
+        style="@style/SmallButton"
+        android:gravity="center"
+        android:id="@+id/opt_out_button"
+        android:layout_gravity="center"
+        android:layout_marginTop="6dp"
+        android:text="@string/sms_opt_out_text" />
+</LinearLayout>

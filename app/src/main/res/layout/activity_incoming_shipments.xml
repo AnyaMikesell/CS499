@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/shipments_drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:context=".activities.IncomingShipmentsActivity">
+
+        <!--Screen toolbar (uses global toolbar style defined in themes)-->
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/shipments_toolbar"
+            app:title="@string/incoming_shipments_title"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:titleTextColor="@color/white"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            tools:navigationIcon="@drawable/ic_menu"
+            tools:menu="@menu/base_toolbar_menu" />
+
+        <!--Segmented button filter control-->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/shipments_segmented_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="0dp"
+            android:padding="0dp"
+            app:layout_constraintTop_toBottomOf="@+id/shipments_toolbar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@+id/pendingButton">
+
+            <!--View only the shipments that have been completed-->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/arrived_button"
+                style="@style/SegmentedButton"
+                android:text="@string/shipment_delivered"
+                android:textColor="@color/black"
+                android:textAllCaps="false"
+                app:strokeColor="@color/light_grey"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp"
+                app:backgroundTint="@color/button_checked_state"/>
+
+            <!--View only the shipments that are still pending-->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pending_button"
+                style="@style/SegmentedButton"
+                android:text="@string/shipment_pending"
+                android:textColor="@color/black"
+                android:textAllCaps="false"
+                app:strokeColor="@color/light_grey"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp"
+                app:backgroundTint="@color/button_checked_state"/>
+
+            <!--View only the shipments that have been cancelled/voided-->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/void_button"
+                style="@style/SegmentedButton"
+                android:text="@string/shipment_cancelled"
+                android:textColor="@color/black"
+                android:textAllCaps="false"
+                app:strokeColor="@color/light_grey"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp"
+                app:backgroundTint="@color/button_checked_state"/>
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!--List view of incoming shipments-->
+        <ListView
+            android:id="@+id/shipments_list_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toBottomOf="@+id/shipments_segmented_button"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:divider="@android:color/darker_gray"
+            android:dividerHeight="0.5dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/shipments_navigation_view"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:fitsSystemWindows="true"
+        app:menu="@menu/nav_drawer_menu"
+        app:headerLayout="@layout/header_navigation_drawer"/>
+</androidx.drawerlayout.widget.DrawerLayout>

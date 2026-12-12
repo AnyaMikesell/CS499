@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!--Notifications-->
+    <item android:id="@+id/action_notification"
+        android:icon="@drawable/notification_bell"
+        android:title="@string/notifications_title"
+        android:orderInCategory="10"
+        app:showAsAction="always" />
+
+    <!--Overflow actions. orderInCategory sets display order-->
+    <group>
+        <item
+            android:id="@+id/sort_by"
+            android:title="@string/sort_option_title"
+            android:orderInCategory="100"
+            app:showAsAction="never">
+            <menu>
+                <group android:checkableBehavior="single"
+                    android:id="@+id/sort_group">
+                    <!--Default selected option = alphabetic-->
+                    <item
+                        android:id="@+id/alphabetic"
+                        android:title="@string/sort_alphabetic"
+                        android:orderInCategory="101"
+                        android:checked="true"/>
+                    <item
+                        android:id="@+id/desc_alphabetic"
+                        android:title="@string/sort_desc_alphabetic"
+                        android:orderInCategory="102"/>
+                    <item
+                        android:id="@+id/quantity_low_high"
+                        android:title="@string/sort_quantity_ascending"
+                        android:orderInCategory="103"/>
+                    <item
+                        android:id="@+id/quantity_high_low"
+                        android:title="@string/sort_quantity_descending"
+                        android:orderInCategory="104"/>
+                    <item
+                        android:id="@+id/nearing_expiration"
+                        android:title="@string/sort_nearing_expiration"
+                        android:orderInCategory="105"/>
+                </group>
+            </menu>
+        </item>
+        <item
+            android:id="@+id/filter_by"
+            android:title="@string/filter_option_title"
+            android:orderInCategory="110"
+            app:showAsAction="never">
+            <menu>
+                <group android:id="@+id/filter_group">
+                    <item
+                        android:id="@+id/low_stock"
+                        android:title="@string/filter_low_stock"
+                        android:orderInCategory="111" />
+                    <item
+                        android:id="@+id/expired"
+                        android:title="@string/filter_expired"
+                        android:orderInCategory="112" />
+                </group>
+            </menu>
+        </item>
+
+
+        <!--refresh-->
+        <item android:id="@+id/action_refresh"
+            android:title="@string/refresh_option_title"
+            android:orderInCategory="120"
+            app:showAsAction="never" />
+
+        <!--log out-->
+        <item android:id="@+id/action_logout"
+            android:title="@string/log_out_option_title"
+            android:orderInCategory="130"
+            app:showAsAction="never" />
+    </group>
+</menu>
