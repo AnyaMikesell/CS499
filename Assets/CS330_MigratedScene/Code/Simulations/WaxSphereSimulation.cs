@@ -9,7 +9,7 @@
  * COURSE: CS 499 - Computer Science Capstone
  *
  * INITIAL VERSION: November 20, 2026
- * LAST REVISED: December 09, 2026
+ * LAST REVISED: December 11, 2026
  * 
  * RESPONSIBILITIES:
  * - Manage wax sphere movement.
@@ -25,7 +25,7 @@ namespace CS330_MigratedScene.Code.Simulations
 {
     using CS330_MigratedScene.Code.Core;
     using CS330_MigratedScene.Code.Core.Helpers;
-    using System;
+    using UnityEngine.SceneManagement;
 
     public class WaxSphereSimulation : MonoBehaviour
     {
@@ -335,7 +335,8 @@ namespace CS330_MigratedScene.Code.Simulations
             // Calculate merged sphere data
             float combinedVolume = sphereOne.Volume + sphereTwo.Volume;
             float combinedMass = sphereOne.Mass + sphereTwo.Mass;
-            float combinedRadius = MathF.Cbrt((3f * combinedVolume)/ (4f * Mathf.PI));
+            //float combinedRadius = MathF.Cbrt((3f * combinedVolume)/ (4f * Mathf.PI));
+            float combinedRadius = Mathf.Pow((3f * combinedVolume) / (4f * Mathf.PI), 1f / 3f);
             float averageTemperature = Mathf.Clamp01((sphereOne.Temperature + sphereTwo.Temperature) / 2f);
 
             Vector3 mergedPostion = ((sphereOne.Position * sphereOne.Mass) + (sphereTwo.Position * sphereTwo.Mass)) / combinedMass;

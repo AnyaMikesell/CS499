@@ -10,7 +10,7 @@
  * COURSE: CS 499 - Computer Science Capstone
  *
  * INITIAL VERSION: November 25, 2026
- * LAST REVISED: November 25, 2026
+ * LAST REVISED: December 11, 2026
  * 
  * RESPONSIBILITIES:
  * - Update Toggle Merge button state.
@@ -30,12 +30,12 @@ namespace CS330_MigratedScene.Code.Interactions
         private WaxSphereSimulation m_simulation;
 
         private TMP_Text m_buttonLabel;
-        private Image m_buttonImage;
+        private Image m_buttonImage; 
         private bool m_mergeEnabled = false;
 
-        // On color is muted green, off color is muted red.
-        private readonly Color m_colorOn = new Color(0f, 0.28f, 1.64e-08f, 0.9f);
-        private readonly Color m_colorOff = new Color(0.47f, 0f, 0f, 0.9f);
+        // On color is purple, similar to wax, off color is light grey
+        private readonly Color m_colorOn = Color.rebeccaPurple;
+        private readonly Color m_colorOff = Color.gray3;
 
         /// <summary>
         /// Initializes the merge toggle button.
@@ -50,7 +50,7 @@ namespace CS330_MigratedScene.Code.Interactions
                 rectTransform.anchorMax = new Vector2(0f, 1f);
                 rectTransform.pivot = new Vector2(0f, 1f);
                 rectTransform.anchoredPosition = new Vector2(2f, -2f);
-                rectTransform.sizeDelta = new Vector2(198f, 40f);
+                rectTransform.sizeDelta = new Vector2(220f, 40f);
             }
 
             // Get child component and image so that button label and color can be updated
@@ -112,11 +112,11 @@ namespace CS330_MigratedScene.Code.Interactions
             {
                 if (m_mergeEnabled)
                 {
-                    m_buttonLabel.text = "Merging: ON";
+                    m_buttonLabel.text = "Turn Merging OFF";
                 }
                 else
                 {
-                    m_buttonLabel.text = "Merging: OFF";
+                    m_buttonLabel.text = "Turn Merging ON";
                 }
             }
 
