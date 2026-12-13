@@ -23,10 +23,10 @@ package cs360.inventoryapp.database.converters;
 import androidx.room.TypeConverter;
 
 import cs360.inventoryapp.enums.ActionType;
-import cs360.inventoryapp.enums.UserStatus;
-import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.NotificationFilters;
+import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserRole;
+import cs360.inventoryapp.enums.UserStatus;
 
 public class EnumConverters {
     // Convert strings to UserRole enum values

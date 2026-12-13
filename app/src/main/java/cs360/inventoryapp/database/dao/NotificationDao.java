@@ -30,7 +30,6 @@ import java.time.Instant;
 import java.util.List;
 
 import cs360.inventoryapp.database.entities.NotificationEntity;
-import cs360.inventoryapp.enums.NotificationFilters;
 
 @Dao
 public interface NotificationDao {

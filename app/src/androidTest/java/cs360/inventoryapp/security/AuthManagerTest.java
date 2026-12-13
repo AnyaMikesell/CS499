@@ -24,8 +24,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import android.content.Context;
-
 import androidx.room.Room;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -71,7 +69,6 @@ public class AuthManagerTest {
         // Insert valid user into DB to prevent audit log foreign key constraint error
         UserEntity user = new UserEntity("user123", UserRole.MANAGER, "Valid User", "pass_hash123", UserStatus.ACTIVE);
         userDao.createUser(user);
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SessionManager.startSession(userDao.getUserIdByEmployeeId("user123"), user.getRole());
 
         executorService = createSynchronousExecutorService();

@@ -29,10 +29,10 @@ import androidx.room.Update;
 import java.time.Instant;
 import java.util.List;
 
+import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
 import cs360.inventoryapp.database.models.InventoryDisplayMetrics;
 import cs360.inventoryapp.database.models.InventoryListItem;
-import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.models.ProductDetails;
 
 @Dao

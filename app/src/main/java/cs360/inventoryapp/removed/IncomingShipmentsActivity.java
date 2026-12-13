@@ -1,36 +1,5 @@
 package cs360.inventoryapp.removed;
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
-import android.widget.Toast;
-
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.navigation.NavigationView;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import cs360.inventoryapp.R;
-import cs360.inventoryapp.activities.AdminActivity;
-import cs360.inventoryapp.activities.InventoryDisplayActivity;
-import cs360.inventoryapp.authentication.AuthManager;
-import cs360.inventoryapp.authentication.LoginActivity;
-import cs360.inventoryapp.authentication.SessionManager;
-import cs360.inventoryapp.database.InventoryDatabase;
-import cs360.inventoryapp.permissions.PermissionManager;
-import cs360.inventoryapp.enums.UserRole;
-
 /*public class IncomingShipmentsActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
     private DrawerLayout drawerLayout;

@@ -32,13 +32,13 @@ import java.util.concurrent.Future;
 import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.config.InventoryConfig;
-import cs360.inventoryapp.enums.ActionType;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
 import cs360.inventoryapp.database.models.InventoryDisplayMetrics;
 import cs360.inventoryapp.database.models.InventoryListItem;
 import cs360.inventoryapp.database.models.ProductDetails;
+import cs360.inventoryapp.enums.ActionType;
 
 public class ProductRepository {
     // Get product DAO and executor service from InventoryApplication

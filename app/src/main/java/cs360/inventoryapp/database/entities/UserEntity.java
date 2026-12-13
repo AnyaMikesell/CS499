@@ -30,8 +30,8 @@ import androidx.room.PrimaryKey;
 import java.time.Instant;
 
 import cs360.inventoryapp.enums.UserOnlineStatus;
-import cs360.inventoryapp.enums.UserStatus;
 import cs360.inventoryapp.enums.UserRole;
+import cs360.inventoryapp.enums.UserStatus;
 
 @Entity(tableName = "users",
         indices = {
