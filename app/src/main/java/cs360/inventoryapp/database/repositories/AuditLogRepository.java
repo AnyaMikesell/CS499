@@ -44,12 +44,15 @@ public class AuditLogRepository {
     }
 
     // Wrapper method for creating audit log
-    public void createAuditLog(long userId, @NonNull ActionType action, @NonNull String description,
+    public void createAuditLog(Long userId, @NonNull ActionType action, @NonNull String description,
                                @Nullable Long itemId, @Nullable Long affectedUserId) {
         executorService.execute(() -> {
             try {
                 AuditLogEntity log;
-                if (affectedUserId != null) {
+                if (userId <= 0) {
+                    log = new AuditLogEntity(null, action, description, InventoryConfig.getCurrentTime());
+                }
+                else if (affectedUserId != null) {
                     log = new AuditLogEntity(userId, action, description, InventoryConfig.getCurrentTime())
                             .setAffectedUserId(affectedUserId);
                 }

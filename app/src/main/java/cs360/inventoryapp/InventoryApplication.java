@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import cs360.inventoryapp.authentication.AuthManager;
+import cs360.inventoryapp.authentication.SessionManager;
 import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.migrations.DatabaseMigrations;
 import cs360.inventoryapp.database.repositories.AuditLogRepository;
@@ -49,6 +50,8 @@ public class InventoryApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        SessionManager.init(this);
 
         // Create executor service
         // Declare ExecutorService instance for database operations

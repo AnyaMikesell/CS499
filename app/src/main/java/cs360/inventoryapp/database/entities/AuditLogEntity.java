@@ -92,7 +92,7 @@ public class AuditLogEntity {
 
     // Overloaded constructor for setting defaults
     @Ignore
-    public AuditLogEntity(long userId, @NonNull ActionType action, @NonNull String description, @NonNull Instant timestamp) {
+    public AuditLogEntity(Long userId, @NonNull ActionType action, @NonNull String description, @NonNull Instant timestamp) {
         this(0, userId, null, action, description, null, timestamp);
     }
 
