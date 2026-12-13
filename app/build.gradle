@@ -24,15 +24,6 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Load local properties to enable local testing
-        Properties properties = new Properties()
-        if (rootProject.file("local.properties").exists()) {
-            properties.load(rootProject.file("local.properties").newDataInputStream())
-        }
-        buildConfigField("String", "TEST_ID", properties.getProperty("TEST_ID", "\"\""))
-        buildConfigField("String", "TEST_PASSWORD", properties.getProperty("TEST_PASSWORD", "\"\""))
-        buildConfigField("String", "TEST_CREATE_ID", properties.getProperty("TEST_CREATE_ID", "\"\""))
-        buildConfigField("String", "TEST_CREATE_NAME", properties.getProperty("TEST_CREATE_NAME", "\"\""))
     }
 
     buildTypes {
