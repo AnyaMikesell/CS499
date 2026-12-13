@@ -4,7 +4,7 @@ subgraph Activities
     Admin\nActivity
     AuditLogs\nActivity
     CreateAccount\nActivity
-    CreateInitialAdminAccount\nActivity
+    CreateInitial\nAdminAccount\nActivity
     InventoryDisplay\nActivity
     ItemDetails\nActivity
     Login\nActivity
@@ -13,7 +13,7 @@ end
 
 subgraph ViewModels
     AuditLog\nViewModel
-    Login\nViewModel
+    Auth\nViewModel
     Notification\nViewModel
     Product\nViewModel
     User\nViewModel
@@ -46,16 +46,17 @@ subgraph Entities
 end
 
 Admin\nActivity --> User\nViewModel
-Admin\nActivity --> Login\nViewModel
-InventoryDisplay\nActivity --> Login\nViewModel
+Admin\nActivity --> Auth\nViewModel
+InventoryDisplay\nActivity --> Auth\nViewModel
 InventoryDisplay\nActivity --> Product\nViewModel
-Login\nActivity --> Login\nViewModel
-CreateAccount\nActivity --> Login\nViewModel
+Login\nActivity --> Auth\nViewModel
+CreateAccount\nActivity --> Auth\nViewModel
+CreateInitial\nAdminAccount\nActivity --> Auth\nViewModel
 Notifications\nActivity --> Notification\nViewModel
-Notifications\nActivity --> Login\nViewModel
-ItemDetails\nActivity --> Login\nViewModel
+Notifications\nActivity --> Auth\nViewModel
+ItemDetails\nActivity --> Auth\nViewModel
 ItemDetails\nActivity --> Product\nViewModel
-AuditLogs\nActivity --> Login\nViewModel
+AuditLogs\nActivity --> Auth\nViewModel
 AuditLogs\nActivity --> AuditLog\nViewModel
 Notification\nViewModel --> Notification\nRepository
 User\nViewModel --> User\nRepository
