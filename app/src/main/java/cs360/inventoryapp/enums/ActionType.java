@@ -26,5 +26,6 @@ public enum ActionType {
     USER_DELETED,
     QUANTITY_UPDATED,
     LOCATION_UPDATED,
+    EXPIRATION_UPDATED,
     UNKNOWN;
 }

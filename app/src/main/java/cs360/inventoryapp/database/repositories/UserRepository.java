@@ -24,7 +24,6 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -44,13 +43,11 @@ public class UserRepository {
     private final UserDao userDao;
     private final ExecutorService executorService;
     private final AuditLogRepository auditLogRepository;
-    private final LiveData<ManagerDashboardMetrics> managerDashboardMetrics;
 
     public UserRepository(UserDao userDao, AuditLogRepository auditLogRepository, ExecutorService executorService) {
         this.userDao = userDao;
         this.executorService = executorService;
         this.auditLogRepository = auditLogRepository;
-        this.managerDashboardMetrics = userDao.getManagerDashboardMetrics(InventoryConfig.getWeekAgo());
     }
 
     // Wrapper method to get all users
@@ -61,7 +58,7 @@ public class UserRepository {
 
     // Wrapper method to get manager dashboard metrics
     public LiveData<ManagerDashboardMetrics> getManagerDashboardMetrics() {
-        return managerDashboardMetrics;
+        return userDao.getManagerDashboardMetrics(InventoryConfig.getWeekAgo());
     }
 
     // Wrapper method for creating user
@@ -254,18 +251,6 @@ public class UserRepository {
         });
     }
 
-    // Wrapper method for setting user account lockout time
-    public void setLockedUntil(long userId, Instant time) {
-        executorService.execute(() -> {
-            try {
-                userDao.setLockedUntil(userId, time);
-            } catch (Exception e) {
-                // Log error if query fails
-                Log.e("UserRepository", "Failed to set user account lockout duration.", e);
-            }
-        });
-    }
-
     // Wrapper method for setting user login attempts
     public void setLoginAttempts(long userId, int loginAttempts) {
         executorService.execute(() -> {
@@ -278,14 +263,15 @@ public class UserRepository {
         });
     }
 
-    // Wrapper method for setting user lockout count
-    public void setLockoutCount(long userId, int lockoutCount) {
-        executorService.execute(() -> {
+    // Wrapper method to get number of users in users table
+    public Future<Integer> getUserCount() {
+        return executorService.submit(() -> {
             try {
-                userDao.setLockoutCount(userId, lockoutCount);
+                return userDao.getUserCount();
             } catch (Exception e) {
                 // Log error if query fails
-                Log.e("UserRepository", "Failed to set user lockout count.", e);
+                Log.e("UserRepository", "Failed to get user count.", e);
+                throw new RuntimeException("Failed to get user count.", e);
             }
         });
     }

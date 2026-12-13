@@ -38,11 +38,6 @@ import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.viewmodels.AuthViewModel;
 import cs360.inventoryapp.utils.InputValidator;
 
-// TODO: complete NotificationsActivity refactoring
-// TODO: complete ItemDetailsActivity refactoring
-// TODO: verify CreateAccountActivity refactoring is correct
-// TODO: TEST
-
 public class CreateAccountActivity extends AppCompatActivity {
     private EditText mEmployeeIdInput;
     private EditText mFullNameInput;

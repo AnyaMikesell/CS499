@@ -28,13 +28,13 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
 import java.util.List;
+import java.util.concurrent.Future;
 
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.authentication.PasswordUtils;
 import cs360.inventoryapp.database.entities.UserEntity;
 import cs360.inventoryapp.database.models.ManagerDashboardMetrics;
 import cs360.inventoryapp.database.repositories.UserRepository;
-import cs360.inventoryapp.enums.UserOnlineStatus;
 import cs360.inventoryapp.enums.UserRole;
 import cs360.inventoryapp.enums.UserStatus;
 
@@ -64,11 +64,6 @@ public class UserViewModel extends AndroidViewModel {
         repository.createUser(user);
     }
 
-    // Wrapper methods for updating user account
-    public void activateUser(UserEntity user) {
-        repository.activateUser(user);
-    }
-
     // Wrapper method for removing user account
     public void removeUser(long userId) {
         repository.removeUser(userId);
@@ -95,7 +90,7 @@ public class UserViewModel extends AndroidViewModel {
         repository.updateUserRole(userId, newRole);
     }
 
-    public void updateUserOnlineStatus(long userId, UserOnlineStatus status) {
-        repository.updateUserOnlineStatus(userId, status);
+    public Future<Integer> getUserCount() {
+        return repository.getUserCount();
     }
 }

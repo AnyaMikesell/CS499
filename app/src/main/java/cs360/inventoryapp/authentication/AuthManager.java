@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 4/02/2026
- * LAST REVISED: 12/03/2026
+ * LAST REVISED: 12/12/2026
  *
  * RESPONSIBILITIES:
  * - Manage authentication actions.
@@ -28,7 +28,6 @@ import android.util.Log;
 import java.time.Duration;
 import java.time.Instant;
 
-import cs360.inventoryapp.BuildConfig;
 import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.common.DatabaseResult;
 import cs360.inventoryapp.database.entities.UserEntity;
@@ -43,22 +42,10 @@ public class AuthManager {
 
     public AuthManager(UserRepository repository) {
         this.repository = repository;
-        createTestAccount();
     }
 
     // Method to handle user logins
     public AuthResult login(String employeeId, String password) {
-        // Allow test account only in debug builds
-        // UPDATED: Replaced hardcoded test credentials with environment variables
-        if (BuildConfig.DEBUG) {
-            String testId = BuildConfig.TEST_ID;
-            String testPassword = BuildConfig.TEST_PASSWORD;
-            if (employeeId.equals(testId) && password.equals(testPassword)) {
-                SessionManager.startSession(-1, UserRole.ADMIN);
-                return AuthResult.success(null);
-            }
-        }
-
         // Attempt to retrieve user and verify password
         try {
             // Ensure user account exists by querying db and verifying success
@@ -76,6 +63,11 @@ public class AuthManager {
             // Check if account is null
             if (user == null) {
                 return AuthResult.failure("User account not found.");
+            }
+
+            // Verify that account is not permanently locked
+            if (user.getStatus() == UserStatus.ACCOUNT_PERMANENTLY_LOCKED) {
+                return AuthResult.failure("Account is permanently locked.");
             }
 
             // Ensure user account is active
@@ -207,25 +199,6 @@ public class AuthManager {
         repository.updateUser(user);
     }
 
-    // Debug test account creation
-    // Updated: Replaced hardcoded test credentials with environment variables
-    public void createTestAccount() {
-        if (BuildConfig.DEBUG) {
-            // Check if the test user is already there before trying to create it
-            try {
-                DatabaseResult<UserEntity> userResult = repository.getUserForAuthentication(BuildConfig.TEST_CREATE_ID).get();
-                // If query was successful, then test account already exists in db, return
-                if (userResult.isSuccess() && userResult.getData() != null) {
-                    return;
-                }
-            } catch (Exception e) {
-                return;
-            }
-        }
-        // Add fake user to test account creation
-        createAccountByAdmin(BuildConfig.TEST_CREATE_ID, BuildConfig.TEST_CREATE_NAME, UserRole.ASSOCIATE);
-    }
-
     // Method to handle account creation
     public void createAccountByAdmin(String employeeId, String fullName, UserRole role) {
         // Verify that all required fields are filled in
@@ -235,7 +208,10 @@ public class AuthManager {
 
         // Check to ensure user does not already exist
         try {
-            DatabaseResult<UserEntity> userResult = repository.getUserForAuthentication(employeeId).get();
+            DatabaseResult<UserEntity> userResult = repository
+                    .getUserForAuthentication(employeeId)
+                    .get();
+            // Database query should succeed without exception, but user should be null
             if (!userResult.isSuccess() || userResult.getData() != null) {
                 return;
             }
@@ -247,7 +223,7 @@ public class AuthManager {
                 repository.createUser(user);
             }
         } catch (Exception e) {
-            Log.e("AuthManager", "Error creating test account", e);
+            Log.e("AuthManager", "Error creating user account", e);
         }
     }
 
@@ -261,7 +237,9 @@ public class AuthManager {
 
         // Get user from the InventoryDatabase
         try {
-            DatabaseResult<UserEntity> userResult = repository.getUserForAuthentication(employeeId).get();
+            DatabaseResult<UserEntity> userResult = repository
+                    .getUserForAuthentication(employeeId)
+                    .get();
 
             // Check if query was successful
             if (!userResult.isSuccess()) {
@@ -283,7 +261,7 @@ public class AuthManager {
             // accounts can activate an account)
             if (user.getStatus() != UserStatus.PENDING_HIRE) return false;
 
-            // Verify password inputs match
+            // Verify password inputs match (checked in activity as well, this is defensive)
             if (!password.equals(verifyPassword)) return false;
 
             // Hash password before storing
@@ -305,43 +283,47 @@ public class AuthManager {
         }
     }
 
-    // Method to handle logging out
-    public void logout() {
-        // Allow test account only in debug builds
-        // Remove test account from db upon logging out to
-        // enables repeated testing of createAccount functionality.
-        // UPDATED: Replaced hardcoded test credentials with environment variables
-        if (BuildConfig.DEBUG && SessionManager.isLoggedIn()) {
-            String testCreateAccount = BuildConfig.TEST_CREATE_ID;
-            String testUserName = BuildConfig.TEST_CREATE_NAME;
-            long userId = SessionManager.getUserId();
+    // Method to handle initial account creation for new inventory
+    public boolean createInitialAccount(String employeeId, String name, String password, String verifyPassword) {
+        // Verify that all required fields are filled in
+        if (employeeId == null || employeeId.isEmpty())  return false;
+        if (name == null || name.isEmpty()) return false;
+        if (password == null || password.isEmpty()) return false;
+        if (verifyPassword == null || verifyPassword.isEmpty()) return false;
 
-            try {
-                // Get current user
-                DatabaseResult<UserEntity> userResult = repository.getUserForAuthenticationByUserId(userId).get();
-                if (!userResult.isSuccess()) { return; }
+        // Verify that no users exist before proceeding
+        try {
+            int userCount = repository.getUserCount().get();
 
-                UserEntity user = userResult.getData();
-
-                // Ensure the correct test account is being removed from the db
-                if (user != null &&
-                        user.getEmployeeId().equals(testCreateAccount) &&
-                        user.getName().equals(testUserName) &&
-                        user.getRole().equals(UserRole.ASSOCIATE)) {
-                    // Delete test account
-                    repository.deleteUserByEmployeeId(testCreateAccount);
-                    // Clear session and log out user
-                    SessionManager.clearSession();
-                    return;
-                }
-            } catch (NullPointerException e) {
-                return;
-            } catch (Exception e) {
-                // Handle any other exceptions during logout process
-                return;
+            if (userCount > 0)
+            {
+                return false;
             }
+        } catch (Exception e) {
+            Log.e("AuthManager", "Error getting user count", e);
         }
 
+        // Verify password inputs match
+        if (!password.equals(verifyPassword)) return false;
+
+        // Hash password before storing
+        String hash = PasswordUtils.hashPassword(password);
+
+        // Create user entity
+        UserEntity user = new UserEntity(employeeId, UserRole.ADMIN, name, hash, UserStatus.ACTIVE);
+
+        // Update user's status to ACTIVE
+        user.setIsOnline(UserOnlineStatus.ONLINE);
+        repository.createUser(user);
+
+        // Start session with automatic login
+        SessionManager.startSession(user.getId(), user.getRole());
+
+        return true;
+    }
+
+    // Method to handle logging out
+    public void logout() {
         // Verify that user is logged in before initiating log out process
         if (SessionManager.isLoggedIn()) {
             // Get user from the InventoryDatabase

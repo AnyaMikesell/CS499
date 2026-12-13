@@ -53,6 +53,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.FormatStyle;
+import java.util.Locale;
+
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
 import cs360.inventoryapp.authentication.LoginActivity;
@@ -71,7 +79,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private TextView mItemModDateTextView;
     private TextView mItemLocationTextView;
     private TextView mItemQuantityTextView;
-    private TextView mItemExpirationTextView;
+    private EditText mItemExpirationEditTextView;
     private Menu optionsMenu;
     private ProductViewModel productViewModel;
     private ProductDetails inventoryItem;
@@ -118,7 +126,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         mItemModDateTextView = findViewById(R.id.item_mod_date_view);
         mItemLocationTextView = findViewById(R.id.item_location);
         mItemQuantityTextView = findViewById(R.id.quantity_view);
-        mItemExpirationTextView = findViewById(R.id.expiration_view);
+        mItemExpirationEditTextView = findViewById(R.id.expiration_view);
         Button mMoveItemButton = findViewById(R.id.move_item_button);
         ImageView mIncrementButton = findViewById(R.id.button_increment);
 
@@ -148,19 +156,21 @@ public class ItemDetailsActivity extends AppCompatActivity {
                     String expHeader = getString(R.string.item_expiration_header);
                     String expValue;
                     if (inventoryItem.getNearestExpiration() != null) {
-                        expValue = inventoryItem.getNearestExpiration().toString();
+                        String expiration = inventoryItem.getNearestExpiration().toString();
+                        expValue = getFormattedDate(Instant.parse(expiration));
                     } else {
-                        expValue = "None";
+                        expValue = "";
                     }
                     expiration = expHeader + "\n" + expValue;
                     // Format the string so that the label/header is bolded
                     SpannableString expSpannable = formatStringInfo(expiration, expHeader);
-                    mItemExpirationTextView.setText(expSpannable);
+                    mItemExpirationEditTextView.setText(expSpannable);
 
                     // Set the values for the other TextViews
                     // First get the item's details and headers
-                    String modDate = inventoryItem.getLastModified().toString();
-                    modified = getString(R.string.item_last_modified_header, modDate);
+                    String rawModified = inventoryItem.getLastModified().toString();
+                    String formattedModified = getFormattedDate(Instant.parse(rawModified));
+                    modified = getString(R.string.item_last_modified_header, formattedModified);
                     location = getString(R.string.item_location_header, inventoryItem.getLocation());
                     quantity = getString(R.string.item_quantity_header, inventoryItem.getTotalQuantity());
 
@@ -306,11 +316,12 @@ public class ItemDetailsActivity extends AppCompatActivity {
         mItemTitleEditTextView.setEnabled(enable);
         mItemDescriptionEditTextView.setEnabled(enable);
         mItemSkuEditTextView.setEnabled(enable);
+        mItemExpirationEditTextView.setEnabled(enable);
 
         // EditText array to hold all fields that can be edited
         // Major/common field updates (quantity and location) are handled via explicit buttons for easier access
         EditText[] allFields = {mItemTitleEditTextView, mItemDescriptionEditTextView,
-                mItemSkuEditTextView};
+                mItemSkuEditTextView, mItemExpirationEditTextView};
 
         // For each field, set the additional editable fields using boolean passed in
         for (EditText field : allFields) {
@@ -330,7 +341,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemTitleEditTextView.setBackgroundResource(android.R.drawable.edit_text);
             mItemDescriptionEditTextView.setBackgroundResource(android.R.drawable.edit_text);
             mItemSkuEditTextView.setBackgroundResource(android.R.drawable.edit_text);
-
+            mItemExpirationEditTextView.setBackgroundResource(android.R.drawable.edit_text);
 
             // Strip headers so user sees raw data to edit
             // This prevents the bold labels from being part of the edited string
@@ -338,6 +349,12 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemTitleEditTextView.setText(inventoryItem.getTitle());
             mItemDescriptionEditTextView.setText(inventoryItem.getDescription());
 
+            if (inventoryItem.getNearestExpiration() != null) {
+                mItemExpirationEditTextView.setText(getFormattedDate(inventoryItem.getNearestExpiration()));
+            }
+            else {
+                mItemExpirationEditTextView.setText("");
+            }
             // Focus the first field and show keyboard
             mItemTitleEditTextView.requestFocus();
         }
@@ -347,12 +364,12 @@ public class ItemDetailsActivity extends AppCompatActivity {
             mItemTitleEditTextView.setBackground(null);
             mItemDescriptionEditTextView.setBackground(null);
             mItemSkuEditTextView.setBackgroundResource(R.drawable.text_view_border);
+            mItemExpirationEditTextView.setBackgroundResource(R.drawable.text_view_border);
 
             // Give focus to the toolbar so it doesn't jump to the UP arrow
             mToolbar.requestFocus();
 
             // Disable editing and reset header/label formatting to include bolding
-            //refreshItemDetails();
 
             // Hide the keyboard in case user doesn't close it
             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -364,14 +381,33 @@ public class ItemDetailsActivity extends AppCompatActivity {
 
     // Save new item details
     private boolean saveItemChanges() {
+        if (inventoryItem.getId() == -1 || inventoryItem == null) return false;
         long itemId = inventoryItem.getId();
-        if (itemId == -1 || inventoryItem == null) return false;
+
         // Get new values for the item's fields
         String title = mItemTitleEditTextView.getText().toString();
         String desc = mItemDescriptionEditTextView.getText().toString();
         String sku = mItemSkuEditTextView.getText().toString();
+        String exp = mItemExpirationEditTextView.getText().toString();
 
-        productViewModel.updateProduct(itemId, title, sku, desc);
+        if (title.isEmpty()) {
+            mItemTitleEditTextView.setError("Title cannot be empty");
+            return false;
+        }
+
+        Instant expiration = null;
+        if (!exp.isEmpty() && !exp.equalsIgnoreCase("None")) {
+            try {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy", Locale.getDefault());
+                LocalDate date = LocalDate.parse(exp, formatter);
+                expiration = date.atStartOfDay(ZoneId.systemDefault()).toInstant();
+            } catch (DateTimeParseException e) {
+                mItemExpirationEditTextView.setError("Invalid date format");
+                return false;
+            }
+        }
+
+        productViewModel.updateProduct(itemId, title, sku, desc, expiration);
         return true;
     }
 
@@ -585,5 +621,13 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
         return spannable;
+    }
+
+    // Convert Instant to formatted date string in user's time zone
+    private String getFormattedDate(Instant dateString) {
+        DateTimeFormatter localizedFormatter = DateTimeFormatter
+                .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                .withZone(ZoneId.systemDefault());
+        return localizedFormatter.format(dateString);
     }
 }

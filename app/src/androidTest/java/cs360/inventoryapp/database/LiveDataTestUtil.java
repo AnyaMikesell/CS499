@@ -17,7 +17,7 @@
  * - Provide utility methods for testing LiveData.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;

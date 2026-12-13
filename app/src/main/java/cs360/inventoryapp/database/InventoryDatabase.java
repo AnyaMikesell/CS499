@@ -1231,7 +1231,7 @@ public class InventoryDatabase extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
 
         // Verify employeeId is unique
-        String selection = UsersTable.COL_EMPLOYEE_ID + "= ? AND";
+        String selection = UsersTable.COL_EMPLOYEE_ID + "= ?";
         String[] selectionArgs = {String.valueOf(employeeId)};
 
         boolean alreadyExists = DatabaseUtils.queryNumEntries(db, UsersTable.TABLE, selection, selectionArgs) > 0;

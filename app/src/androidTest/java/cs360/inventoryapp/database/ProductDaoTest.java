@@ -17,7 +17,7 @@
  * - Ensure that the ProductDao queries are working correctly.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -43,7 +43,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
 
-import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.entities.ProductBatchEntity;
 import cs360.inventoryapp.database.entities.ProductEntity;
@@ -75,7 +74,7 @@ public class ProductDaoTest {
 
     // Verify functionality of product insert and retrieval
     @Test
-    public void insertAndGetProductById() throws Exception {
+    public void testInsertAndGetProductById() throws Exception {
         Instant now = Instant.now();
 
         ProductEntity product = new ProductEntity(
@@ -100,7 +99,7 @@ public class ProductDaoTest {
 
     // Verify functionality of product insert; should fail if SKU already exists
     @Test(expected = SQLiteConstraintException.class)
-    public void insertDuplicateSkuThrowsConstraintException() {
+    public void testInsertDuplicateSkuThrowsConstraintException() {
         Instant now = Instant.now();
         productDao.insertProduct(new ProductEntity(0, null, "Item 1", "Description", "THE-SKU", "A1", true, now));
         // This should abort due to duplicate SKU
@@ -109,7 +108,7 @@ public class ProductDaoTest {
 
     // Verify functionality of batch insert; should fail if productId does not exist
     @Test(expected = SQLiteConstraintException.class)
-    public void insertBatchForNOnExistentProductThrowsForeignKeyConstraintException() {
+    public void testInsertBatchForNonExistentProductThrowsForeignKeyConstraintException() {
         // Foreign key constraint should fail if productId does not exist
         ProductBatchEntity batch = new ProductBatchEntity(0, 1, 10, null, Instant.now());
         productDao.insertBatch(batch);
@@ -117,7 +116,7 @@ public class ProductDaoTest {
 
     // Verify functionality of batch insert; should insert a batch for an existing product
     @Test
-    public void insertBatchForExistingProduct() throws InterruptedException, TimeoutException {
+    public void testInsertBatchForExistingProduct() throws InterruptedException, TimeoutException {
         Instant now = Instant.now();
         Instant soonerExp = now.plus(5, ChronoUnit.DAYS);
         Instant laterExp = now.plus(30, ChronoUnit.DAYS);
@@ -146,7 +145,7 @@ public class ProductDaoTest {
 
     // Verify functionality of product details query
     @Test
-    public void getProductDetailsById() throws Exception {
+    public void testGetProductDetailsById() throws Exception {
         // Verifies that database is able to store past dates without issues
         // Even if a product is way past expiration date, its expiration date MUST still show in the database
         Instant productModified = Instant.ofEpochMilli(1_000_000L);
@@ -171,7 +170,7 @@ public class ProductDaoTest {
 
     // Verify functionality of inventory display metrics query
     @Test
-    public void getInventoryDisplayMetrics() throws Exception {
+    public void testGetInventoryDisplayMetrics() throws Exception {
         Instant now = Instant.now();
         Instant expiration = now.minus(2, ChronoUnit.DAYS);
         Instant validDate = now.plus(1, ChronoUnit.DAYS);
@@ -199,7 +198,7 @@ public class ProductDaoTest {
 
     // Verify functionality of soft delete and location update
     @Test
-    public void updateLocationAndSoftDelete() throws Exception {
+    public void testUpdateLocationAndSoftDelete() throws Exception {
         Instant initial = Instant.ofEpochMilli(1_000L);
         Instant modified = Instant.ofEpochMilli(5_000L);
 

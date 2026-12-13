@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 12/03/2026
- * LAST REVISED: 12/04/2026
+ * LAST REVISED: 12/12/2026
  *
  * RESPONSIBILITIES:
  * - Test the functionality of the Room database migration.
@@ -18,7 +18,7 @@
  * - Ensure that the Room database migrations are accurate and effective.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 import android.content.Context;
 import android.database.Cursor;
@@ -36,9 +36,9 @@ import static org.junit.Assert.*;
 
 import java.io.IOException;
 
-import cs360.inventoryapp.database.InventoryDatabase;
-import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.migrations.DatabaseMigrations;
+import cs360.inventoryapp.enums.UserRole;
+import cs360.inventoryapp.enums.UserStatus;
 
 @RunWith(AndroidJUnit4.class)
 public class MigrationTest {
@@ -84,6 +84,7 @@ public class MigrationTest {
                 assertEquals(10, batchCount.getInt(0));
             }
 
+            // Verify item data persisted migration
             try (Cursor itemCursor = roomDb.query(
                     "SELECT products.title, batches.quantity, batches.expiration " +
                             "FROM products " +
@@ -97,12 +98,62 @@ public class MigrationTest {
                 assertFalse(itemCursor.isNull(2));
                 assertTrue(itemCursor.getLong(2) > 0L);
             }
+
+            // Verify all five users persisted migration
+            try (Cursor userCursor = roomDb.query("SELECT COUNT(*) FROM users")) {
+                assertTrue(userCursor.moveToFirst());
+                assertEquals(5, userCursor.getInt(0));
+            }
+
+            // Verify user data persisted migration
+            try (Cursor userCursor = roomDb.query(
+                    "SELECT users.employee_id, users.full_name, users.role, users.status " +
+                            "FROM users " +
+                            "WHERE users.employee_id = ?",
+                    new Object[]{"flash556"}
+            )) {
+                assertTrue(userCursor.moveToFirst());
+                assertEquals("flash556", userCursor.getString(0));
+                assertEquals("Barry Allen", userCursor.getString(1));
+                assertEquals("MANAGER", userCursor.getString(2));
+            }
+
+            // Verify specific user data persisted migration
+            try (Cursor userCursor = roomDb.query(
+                    "SELECT COUNT(*) FROM users WHERE users.role = ?",
+                    new Object[]{UserRole.SPECIALIST.name()}
+            )) {
+                assertTrue(userCursor.moveToFirst());
+                assertEquals(2, userCursor.getInt(0));
+            }
+
+            try (Cursor userCursor = roomDb.query(
+                    "SELECT COUNT(*) FROM users WHERE users.status = ?",
+                    new Object[]{UserStatus.ACTIVE.name()}
+            )) {
+                assertTrue(userCursor.moveToFirst());
+                assertEquals(5, userCursor.getInt(0));
+            }
+
+            // Verify audit logs persisted migration
+            try (Cursor auditLogCursor = roomDb.query("SELECT COUNT(*) FROM audit_logs")) {
+                assertTrue(auditLogCursor.moveToFirst());
+                assertEquals(26, auditLogCursor.getInt(0));
+            }
+
+            // Verify notifications persisted migration
+            try (Cursor notificationCursor = roomDb.query("SELECT COUNT(*) FROM notifications")) {
+                assertTrue(notificationCursor.moveToFirst());
+                assertTrue(notificationCursor.getInt(0) >= 2);
+            }
+
         }
     }
 
     // Test the migration by inserting sample data into the database
     private void seedLegacyTestData(InventoryDatabase db) {
         // Add test items to the database. First two have normal quantities
+        // Item creations automatically create audit logs; auditLogCount = 10
         long item1Id = db.createItem("Charmin Ultra Strong 12 ct", "abc123",
                 "Charmin Ultra Strong toilet paper - 12 jumbo rolls.", "Shelf 5, Row 2", 12);
         long item2Id = db.createItem("Charmin Ultra Strong 18 ct", "def456",
@@ -140,9 +191,48 @@ public class MigrationTest {
         assertNotEquals(-1L, item9Id);
         assertNotEquals(-1L, item10Id);
 
+        // Item updates automatically create audit logs
+        // auditLogCount += 4; 14
         assertTrue(db.updateInventoryItem(item7Id, null, null, null, null, "2026-02-22"));
         assertTrue(db.updateInventoryItem(item8Id, null, null, null, null, "2025-03-01"));
         assertTrue(db.updateInventoryItem(item9Id, null, null, null, null, "2026-04-29"));
         assertTrue(db.updateInventoryItem(item10Id, null, null, null, null, "2026-05-23"));
+
+
+        // Seed users
+        // This should also create audit logs; auditLogCount += 5; 19
+        long userId1 = db.createUserByAdmin("flash556", "Barry Allen", UserRole.MANAGER);
+        long userId2 = db.createUserByAdmin("mrsflash556", "Iris West-Allen", UserRole.ADMIN);
+        long userId3 = db.createUserByAdmin("vibe1", "Cisco Ramon", UserRole.SPECIALIST);
+        long userId4 = db.createUserByAdmin("frost1", "Caitlin Snow", UserRole.SPECIALIST);
+        long userId5 = db.createUserByAdmin("west", "Joe West", UserRole.ASSOCIATE);
+
+        // Check that all users were added (default userID is -1)
+        assertNotEquals(-1L, userId1);
+        assertNotEquals(-1L, userId2);
+        assertNotEquals(-1L, userId3);
+        assertNotEquals(-1L, userId4);
+        assertNotEquals(-1L, userId5);
+
+        // Activate users
+        // This should also create audit logs; auditLogCount += 5; 24
+        assertTrue(db.activateUserAccountByUser("flash556", "123_THE_FLASH"));
+        assertTrue(db.activateUserAccountByUser("mrsflash556", "123_REPORTER"));
+        assertTrue(db.activateUserAccountByUser("vibe1", "123_VIBE"));
+        assertTrue(db.activateUserAccountByUser("frost1", "123_KILLER_FROST"));
+        assertTrue(db.activateUserAccountByUser("west", "123_DETECTIVE"));
+
+
+        // Manually seed audit logs (there should already be some due to item updates above)
+        // auditLogCount += 2; 26
+        db.logAction(userId1, item1Id, null, InventoryDatabase.ActionType.UPDATE_ITEM, "Updated item: Charmin Ultra Strong 12 ct, item ID: " + item1Id + ", fields updated: description");
+        db.logAction(userId3, item2Id, null, InventoryDatabase.ActionType.UPDATE_ITEM, "Updated item: Charmin Ultra Strong 18 ct, item ID: " + item2Id + ", fields updated: description");
+
+        // Seed notifications
+        db.createNotification(item3Id, "Low Stock Alert", "Item Kroger Paper Plates 300 ct is low on stock.");
+        db.createNotification(item4Id, "Low Stock Alert", "Item Kroger Napkins 250 ct is low on stock.");
+
+        assertFalse(db.getAllNotifications(InventoryDatabase.NotificationFilter.ALL).isEmpty());
+        assertTrue(db.getAllNotifications(InventoryDatabase.NotificationFilter.ALL).size() >= 2);
     }
 }

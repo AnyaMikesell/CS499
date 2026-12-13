@@ -44,6 +44,10 @@
             android:name=".activities.CreateAccountActivity"
             android:exported="false"
             android:parentActivityName=".authentication.LoginActivity" />
+        <activity
+            android:name=".activities.CreateInitialAdminAccountActivity"
+            android:exported="false"
+            android:parentActivityName=".authentication.LoginActivity" />
         <activity android:name=".authentication.LoginActivity"
             android:exported="true" >
             <intent-filter>

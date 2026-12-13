@@ -81,10 +81,18 @@
     <!--Link style opt-out button-->
     <!--By selecting this, the user denies SMS permissions-->
     <TextView
-        style="@style/SmallButton"
-        android:gravity="center"
         android:id="@+id/opt_out_button"
+        style="@style/SmallButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="false"
+        android:gravity="center"
+        android:minWidth="88dp"
+        android:minHeight="48dp"
+        android:paddingHorizontal="16dp"
         android:text="@string/sms_opt_out_text" />
 </LinearLayout>

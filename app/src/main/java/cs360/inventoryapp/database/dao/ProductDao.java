@@ -151,6 +151,10 @@ public interface ProductDao {
     @Query("UPDATE product_batches SET quantity = :newQuantity, modified = :modified WHERE batch_id = :batchId")
     void updateQuantity(long batchId, int newQuantity, Instant modified);
 
+    // Update product expiration date
+    @Query("UPDATE product_batches SET expiration = :newExpiration, modified = :modified WHERE batch_id = :batchId")
+    void updateExpiration(long batchId, Instant newExpiration, Instant modified);
+
     // Update product location
     @Query("UPDATE products SET location = :newLocation, modified = :modified WHERE item_id = :itemId")
     void updateLocation(long itemId, String newLocation, Instant modified);

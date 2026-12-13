@@ -265,19 +265,23 @@
                 android:background="?attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
 
-        <!--TextView for item's soonest expiration date-->
-        <TextView
+        <!--EditText for item's soonest expiration date-->
+        <EditText
             android:id="@+id/expiration_view"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:autofillHints=""
             android:paddingVertical="8dp"
             android:paddingHorizontal="8dp"
-            android:layout_marginStart="6dp"
+            android:gravity="top|start"
             android:textAlignment="textStart"
             android:textSize="20sp"
             android:textColor="@color/black"
             android:lineSpacingExtra="12dp"
-            android:background="@drawable/text_view_border" />
+            android:background="@drawable/text_view_border"
+            android:inputType="textMultiLine"
+            android:hint="@string/date_hint" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

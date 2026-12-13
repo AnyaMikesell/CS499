@@ -21,6 +21,7 @@ package cs360.inventoryapp.authentication;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -31,10 +32,12 @@ import androidx.lifecycle.ViewModelProvider;
 
 import cs360.inventoryapp.activities.CreateAccountActivity;
 import cs360.inventoryapp.R;
+import cs360.inventoryapp.activities.CreateInitialAdminAccountActivity;
 import cs360.inventoryapp.activities.InventoryDisplayActivity;
 import cs360.inventoryapp.common.AuthResult;
 import cs360.inventoryapp.utils.InputValidator;
 import cs360.inventoryapp.viewmodels.AuthViewModel;
+import cs360.inventoryapp.viewmodels.UserViewModel;
 
 public class LoginActivity extends AppCompatActivity{
     private EditText mEmployeeIdLoginInput;
@@ -42,6 +45,26 @@ public class LoginActivity extends AppCompatActivity{
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Get user view model
+        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
+
+
+
+        // Before rendering activity, determine which activity to start
+        // If there are no users in the database, start CreateInitialAdminAccountActivity
+        try {
+            int userCount = userViewModel.getUserCount().get();
+            if (userCount == 0) {
+                startActivity(new Intent(this, CreateInitialAdminAccountActivity.class));
+                finish();
+                return;
+            }
+        } catch (Exception e) {
+            Log.e("LoginActivity", "Error getting user count", e);
+            finish();
+            return;
+        }
+
         // Instantiate layout for login screen
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);

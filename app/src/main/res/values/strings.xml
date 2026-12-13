@@ -18,12 +18,22 @@
     <string name="confirm_password_hint">Confirm Password</string>
     <string name="terms_conditions">I accept the Terms and Conditions</string>
     <string name="create_account_button">Create Account</string>
+    <string name="activate_account_button">Activate Account</string>
     <string name="create_account_instructions">Enter your information below.\n
-        * Fields are required.</string>
-    <string name="employee_id_caption">*Employee ID number</string>
-    <string name="full_name_caption">*First and last name</string>
-    <string name="password_caption">*Choose a password</string>
-    <string name="confirm_password_caption">*Confirm your password</string>
+        All fields are required.</string>
+    <string name="employee_id_caption">Employee ID number</string>
+    <string name="employee_id_input_hint">Letters and numbers only</string>"
+    <string name="full_name_caption">First and last name</string>
+    <string name="password_caption">Choose a secure password</string>
+    <string name="password_requirements">Password minimum length: 8 characters.
+        Must contain at least one of each:\n
+        uppercase letter, lowercase letter, digit, and special character.</string>
+    <string name="confirm_password_caption">Confirm your password</string>
+
+    <!--Create initial admin account string-->
+    <string name="initial_admin_account_title">Create Initial Admin Account</string>
+    <string name="initial_admin_account_instructions">No existing accounts.\n Create an admin account to continue.\n
+        All fields are required.</string>
 
     <!--Inventory Display screen strings-->
     <string name="inventory_display_title">Inventory</string>
@@ -149,4 +159,5 @@
     <string name="close_drawer">Close navigation drawer</string>
     <string name="header_title">Options</string>
     <string name="header_text">Additional Screens</string>
+    <string name="date_hint">MM/DD/YYYY</string>
 </resources>

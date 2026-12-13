@@ -95,8 +95,8 @@ public class ProductViewModel extends AndroidViewModel {
         return repository.getBatchById(batchId);
     }
 
-    public void updateProduct(long productId, String title, String sku, String description) {
-        repository.updateProduct(productId, title, sku, description);
+    public void updateProduct(long productId, String title, String sku, String description, Instant expiration) {
+        repository.updateProduct(productId, title, sku, description, expiration);
     }
 
     public void updateQuantity(long productId, int newQuantity) {

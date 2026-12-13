@@ -24,6 +24,7 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -142,11 +143,16 @@ public class ProductRepository {
 
     // Wrapper method to update product
     // Executor service is used to avoid blocking the UI
-    public void updateProduct(long productId, String title, String sku, String description) {
+    public void updateProduct(long productId, String title, String sku,
+                              String description, Instant expiration) {
         executorService.execute(() -> {
             try {
                 ProductEntity product = productDao.getProductForUpdate(productId);
 
+                ProductBatchEntity batch = productDao.getBatchByProductId(productId);
+                if (batch != null) {
+                    productDao.updateExpiration(batch.getBatchId(), expiration, InventoryConfig.getCurrentTime());
+                }
                 if (product == null) {
                     return;
                 }
@@ -192,6 +198,29 @@ public class ProductRepository {
             } catch(Exception e) {
                 // Log error if query fails
                 Log.e("ProductRepository", "Failed to update product quantity.", e);
+            }
+        });
+    }
+
+    // Wrapper method to add/update product expiration date
+    public void updateExpiration(long productId, Instant newExpiration) {
+        executorService.execute(() -> {
+            try {
+                ProductBatchEntity batch = productDao.getBatchByProductId(productId);
+                if (batch != null) {
+                    productDao.updateExpiration(batch.getBatchId(), newExpiration, InventoryConfig.getCurrentTime());
+                    // Create audit log entry
+                    auditLogRepository.createAuditLog(
+                            SessionManager.getUserId(),
+                            ActionType.EXPIRATION_UPDATED,
+                            "Batch: " + batch.getBatchId() + " updated.",
+                            productId,
+                            null
+                    );
+                }
+            } catch(Exception e) {
+                // Log error if query fails
+                Log.e("ProductRepository", "Failed to update product expiration.", e);
             }
         });
     }

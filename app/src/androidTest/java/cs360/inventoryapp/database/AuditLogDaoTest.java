@@ -17,7 +17,7 @@
  * - Ensure that the AuditLogDao queries are working correctly.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -38,7 +38,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.dao.AuditLogDao;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.dao.UserDao;
@@ -91,7 +90,7 @@ public class AuditLogDaoTest {
 
     // Test the createAuditLog method
     @Test
-    public void createAndGetAllAuditLogs() throws Exception {
+    public void testCreateAndGetAllAuditLogs() throws Exception {
         Instant older = Instant.now().minus(3, ChronoUnit.HOURS);
         Instant newer = Instant.now();
 
@@ -117,7 +116,7 @@ public class AuditLogDaoTest {
 
     // Test the getAuditLogsFromLastWeek method
     @Test
-    public void getAuditLogsFromLastWeek() throws Exception {
+    public void testGetAuditLogsFromLastWeek() throws Exception {
         Instant now = Instant.now();
         Instant weekAgo = now.minus(7, ChronoUnit.DAYS);
 
@@ -139,7 +138,7 @@ public class AuditLogDaoTest {
 
     // Test the createAuditLog method with an exaggerated, invalid user ID
     @Test(expected = SQLiteConstraintException.class)
-    public void createAuditLogWithInvalidUserIdThrowsForeignKeyException() {
+    public void testCreateAuditLogWithInvalidUserIdThrowsForeignKeyException() {
         auditLogDao.createAuditLog(
                 new AuditLogEntity(9999L, ActionType.UNKNOWN, "Non-existent user", Instant.now())
         );
@@ -148,7 +147,7 @@ public class AuditLogDaoTest {
     // Test the createAuditLog method with invalid item ID
     // Parent user = admin (user who performed action to create audit log), parent product = test product (item that was affected)
     @Test
-    public void deleteParentUserAndProduct() throws Exception {
+    public void testDeleteParentUserAndProduct() throws Exception {
         // Create audit log
         AuditLogEntity log = new AuditLogEntity(adminUserId, ActionType.UNKNOWN, "something happened", Instant.now())
                 .setAffectedUserId(associateUserId)

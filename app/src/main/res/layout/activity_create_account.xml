@@ -53,6 +53,7 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@id/createAccountInstructions"
+        android:tooltipText="@string/employee_id_input_hint"
         android:importantForAutofill="no" />
 
     <!--Caption for full name input field-->
@@ -99,6 +100,7 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/fullNameInput"
+        android:tooltipText="@string/password_requirements"
         android:importantForAutofill="no" />
 
     <!--Caption for password confirmation input field-->

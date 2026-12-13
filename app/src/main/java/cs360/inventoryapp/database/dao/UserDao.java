@@ -86,6 +86,10 @@ public interface UserDao {
     @Query("SELECT password_hash FROM users WHERE employee_id = :employeeId")
     String getPasswordHashByEmployeeId(String employeeId);
 
+    // Get user ID by employee ID
+    @Query("SELECT user_id FROM users WHERE employee_id = :employeeId")
+    long getUserIdByEmployeeId(String employeeId);
+
     // Update user online status
     @Query("UPDATE users SET is_online = :status WHERE user_id = :userId")
     void updateUserOnlineStatus(long userId, UserOnlineStatus status);
@@ -109,4 +113,8 @@ public interface UserDao {
     // Set user lockout count
     @Query("UPDATE users SET lockout_count = :lockoutCount WHERE user_id = :userId")
     void setLockoutCount(long userId, int lockoutCount);
+
+    // Get count of all users
+    @Query("SELECT COUNT(*) FROM users")
+    int getUserCount();
 }

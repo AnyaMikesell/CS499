@@ -45,6 +45,10 @@ public class AuthViewModel extends AndroidViewModel {
         authManager.createAccountByAdmin(employeeId, fullName, role);
     }
 
+    public boolean createInitialAccount(String employeeId, String name, String password, String verifyPassword) {
+        return authManager.createInitialAccount(employeeId, name, password, verifyPassword);
+    }
+
     public boolean activateUserAccount(String employeeId, String name,
                                        String password, String verifyPassword) {
         return authManager.activateUserAccount(employeeId, name, password, verifyPassword);
@@ -52,9 +56,5 @@ public class AuthViewModel extends AndroidViewModel {
 
     public void logout() {
         authManager.logout();
-    }
-
-    public AuthManager getAuthManager() {
-        return authManager;
     }
 }

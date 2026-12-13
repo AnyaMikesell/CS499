@@ -17,7 +17,7 @@
  * - Ensure that the NotificationDao queries are working correctly.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 
 import static org.junit.Assert.assertEquals;
@@ -41,7 +41,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.dao.NotificationDao;
 import cs360.inventoryapp.database.dao.ProductDao;
 import cs360.inventoryapp.database.entities.NotificationEntity;
@@ -78,7 +77,7 @@ public class NotificationDaoTest {
 
     // Verify functionality of notification insert and retrieval
     @Test
-    public void createAndGetAllNotifications() throws Exception {
+    public void testCreateAndGetAllNotifications() throws Exception {
         Instant older = Instant.now().minus(2, ChronoUnit.HOURS);
         Instant newer = Instant.now();
 
@@ -99,7 +98,7 @@ public class NotificationDaoTest {
     }
 
     @Test(expected = SQLiteConstraintException.class)
-    public void createNotificationForNonExistentProductThrowsConstraintException() {
+    public void testCreateNotificationForNonExistentProductThrowsConstraintException() {
         notificationDao.createNotification(
                 new NotificationEntity(0, 9999L, "Orphan", "Invalid product ID", false, Instant.now())
         );
@@ -107,7 +106,7 @@ public class NotificationDaoTest {
 
     // Verify functionality of notification query; should return unread and read notifications
     @Test
-    public void getReadAndUnreadNotifications() throws Exception {
+    public void testGetReadAndUnreadNotifications() throws Exception {
         Instant now = Instant.now();
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Unread 1", "Msg 1", false, now)
@@ -130,7 +129,7 @@ public class NotificationDaoTest {
 
     // Verify functionality of notification update; should mark notification as read
     @Test
-    public void updateNotification() throws Exception {
+    public void testUpdateNotification() throws Exception {
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Alert", "Check stock", false, Instant.now())
         );
@@ -150,7 +149,7 @@ public class NotificationDaoTest {
 
     // Verify functionality of notification query; should return notifications that were generated within the last week
     @Test
-    public void getNotificationsFromLastWeek() {
+    public void testGetNotificationsFromLastWeek() {
         Instant now = Instant.now();
         Instant twoDaysAgo = now.minus(2, ChronoUnit.DAYS);
         Instant tenDaysAgo = now.minus(10, ChronoUnit.DAYS);
@@ -172,7 +171,7 @@ public class NotificationDaoTest {
 
     // Verify functionality of notification insert and delete
     @Test
-    public void deleteNotification() throws Exception {
+    public void testDeleteNotification() throws Exception {
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "To Delete", "Msg", false, Instant.now())
         );
@@ -189,7 +188,7 @@ public class NotificationDaoTest {
 
     // Cascade delete test; should delete notifications when parent product is deleted
     @Test
-    public void deleteParentProduct() throws Exception {
+    public void testDeleteParentProduct() throws Exception {
         notificationDao.createNotification(
                 new NotificationEntity(0, testProductId, "Cascade Test", "Msg", false, Instant.now())
         );

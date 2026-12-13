@@ -20,6 +20,7 @@ package cs360.inventoryapp;
 
 import android.app.Application;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.room.Room;
 
 import java.util.concurrent.ExecutorService;
@@ -70,6 +71,12 @@ public class InventoryApplication extends Application {
         userRepository = new UserRepository(database.userDao(), auditLogRepository, executorService);
         notificationRepository = new NotificationRepository(database.notificationDao(), executorService);
         notificationManager = new NotificationManager(this, notificationRepository, productRepository);
+    }
+
+    @VisibleForTesting
+    public void overrideRepositoriesForTesting(AuditLogRepository auditLogRepository, UserRepository userRepository) {
+        this.auditLogRepository = auditLogRepository;
+        this.userRepository = userRepository;
     }
 
     public ProductRepository getProductRepository() {

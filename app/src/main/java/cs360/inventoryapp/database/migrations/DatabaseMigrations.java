@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 11/29/2026
- * LAST REVISED: 12/03/2026
+ * LAST REVISED: 12/12/2026
  *
  * RESPONSIBILITIES:
  * - Define database migrations.
@@ -164,18 +164,21 @@ public class DatabaseMigrations {
                     "`action_description`, `item_id`, `timestamp`) " +
                     "SELECT `log_id`, " +
                     "`user_id`, " +
-                    "`affected_user_id`, " +
+                    "CASE " +
+                        "WHEN affected_user_id IS NULL THEN NULL " +
+                        "WHEN affected_user_id = 0 THEN NULL " +
+                        "ELSE affected_user_id " +
+                    "END, " +
                     "CASE `inventory_action` " +
-                            "WHEN 'CREATE_ITEM' THEN 'PRODUCT_ADDED' " +
-                            "WHEN 'UPDATE_ITEM' THEN 'PRODUCT_UPDATED' " +
-                            "WHEN 'DELETE_ITEM' THEN 'PRODUCT_DELETED' " +
-                            "WHEN 'CREATE_USER' THEN 'USER_ADDED' " +
-                            "WHEN 'ACTIVATE_USER' THEN 'USER_UPDATED' " +
-                            "WHEN 'DELETE_USER' THEN 'USER_DELETED' " +
-                            "WHEN 'UPDATE_QUANTITY' THEN 'QUANTITY_UPDATED' " +
-                            "WHEN 'UPDATE_LOCATION' THEN 'LOCATION_UPDATED' " +
-                            "WHEN 'ACTION_REVERSED' THEN 'UNKNOWN' " +
-                            "ELSE 'UNKNOWN' " +
+                        "WHEN 'CREATE_ITEM' THEN 'PRODUCT_ADDED' " +
+                        "WHEN 'UPDATE_ITEM' THEN 'PRODUCT_UPDATED' " +
+                        "WHEN 'DELETE_ITEM' THEN 'PRODUCT_DELETED' " +
+                        "WHEN 'CREATE_USER' THEN 'USER_ADDED' " +
+                        "WHEN 'ACTIVATE_USER' THEN 'USER_UPDATED' " +
+                        "WHEN 'DELETE_USER' THEN 'USER_DELETED' " +
+                        "WHEN 'UPDATE_QUANTITY' THEN 'QUANTITY_UPDATED' " +
+                        "WHEN 'ACTION_REVERSED' THEN 'UNKNOWN' " +
+                        "ELSE 'UNKNOWN' " +
                     "END, " +
                     "IFNULL(`action_description`, ''), " +
                     "`item_id`, " +

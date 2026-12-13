@@ -17,7 +17,7 @@
  * - Ensure that the UserDao queries are working correctly.
  */
 
-package cs360.inventoryapp;
+package cs360.inventoryapp.database;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -41,7 +41,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import cs360.inventoryapp.config.InventoryConfig;
-import cs360.inventoryapp.database.InventoryRoomDatabase;
 import cs360.inventoryapp.database.dao.AuditLogDao;
 import cs360.inventoryapp.database.dao.UserDao;
 import cs360.inventoryapp.database.entities.AuditLogEntity;
@@ -77,7 +76,7 @@ public class UserDaoTest {
     }
 
     @Test
-    public void createUserAndRetrieveByEmployeeIdAndUserId() throws Exception {
+    public void testCreateUserAndRetrieveByEmployeeIdAndUserId() throws Exception {
         // Create new user entity and insert into database
         UserEntity user = new UserEntity(
                 "employee1", UserRole.MANAGER, "Name", "password", UserStatus.ACTIVE
@@ -99,7 +98,7 @@ public class UserDaoTest {
     }
 
     @Test(expected = SQLiteConstraintException.class)
-    public void createDuplicateEmployeeIdThrowsConstraintException() {
+    public void testCreateDuplicateEmployeeIdThrowsConstraintException() {
         // Create two users with the same employeeId
         userDao.createUser(new UserEntity("DUPLICATE123", UserRole.ASSOCIATE, "User 1", "hash1", UserStatus.ACTIVE));
         // Unique index on employeeId should reject duplicate inserts
@@ -108,7 +107,7 @@ public class UserDaoTest {
 
     // Test the getUserForAuthentication query
     @Test
-    public void authenticationLookups() {
+    public void testGetUserForAuthentication() {
         // Create two users with different employee IDs
         userDao.createUser(new UserEntity("123ABC", UserRole.ASSOCIATE, "Bob Smith", "pass123", UserStatus.ACTIVE));
 
@@ -131,7 +130,7 @@ public class UserDaoTest {
 
     // Test the activateUser query
     @Test
-    public void activateAndUpdateUser() throws Exception {
+    public void testActivateUser() throws Exception {
         // Create a new associate account with status PENDING_HIRE
         userDao.createUser(new UserEntity("789ABC", UserRole.ASSOCIATE, "Pending User", "myPassword", UserStatus.PENDING_HIRE));
         UserEntity created = userDao.getUserForAuthentication("789ABC");
@@ -157,7 +156,7 @@ public class UserDaoTest {
 
     // Test the updateOnlineStatus, updateRole, and removeUser queries
     @Test
-    public void updateOnlineStatusRoleAndSoftDelete() {
+    public void testUpdateOnlineStatusAndRoleAndRemoveUser() {
         // Create a new associate account with status ACTIVE
         userDao.createUser(new UserEntity("employee2", UserRole.ASSOCIATE, "Fired", "password", UserStatus.ACTIVE));
         long userId = userDao.getUserForAuthentication("employee2").getId();
@@ -176,7 +175,7 @@ public class UserDaoTest {
 
     // Test the lockout tracking queries
     @Test
-    public void lockoutTracking() {
+    public void testLockoutTracking() {
         // Create a new associate account with status ACTIVE
         userDao.createUser(new UserEntity("employee5", UserRole.ASSOCIATE, "LockedOut", "password", UserStatus.ACTIVE));
         // Get userId
@@ -200,7 +199,7 @@ public class UserDaoTest {
 
     // Test the deleteUserByEmployeeId query
     @Test
-    public void deleteUserByEmployeeId() throws Exception {
+    public void testDeleteUserByEmployeeId() throws Exception {
         // Create a new associate account with status ACTIVE
         userDao.createUser(new UserEntity("employee007", UserRole.ASSOCIATE, "Harry", "Potter", UserStatus.ACTIVE));
         // There should be one user in the database
@@ -214,7 +213,7 @@ public class UserDaoTest {
 
     // Test the ManagerDashboardMetrics query
     @Test
-    public void getManagerDashboardMetrics() throws Exception {
+    public void testGetManagerDashboardMetrics() throws Exception {
         Instant now = Instant.now();
 
         // Create a new manager account with ACTIVE status

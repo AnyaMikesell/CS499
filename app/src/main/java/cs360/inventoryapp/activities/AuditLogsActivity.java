@@ -10,7 +10,7 @@
  * ORIGINAL COURSE: CS360 - Mobile Architecture and Programming
  *
  * INITIAL VERSION: 04/02/2026
- * LAST REVISED: 12/03/2026
+ * LAST REVISED: 12/12/2026
  *
  * RESPONSIBILITIES:
  * - Manage the audit logs screen.
@@ -25,6 +25,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
 import androidx.activity.EdgeToEdge;
@@ -37,8 +38,11 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import cs360.inventoryapp.InventoryApplication;
 import cs360.inventoryapp.R;
@@ -64,11 +68,37 @@ public class AuditLogsActivity extends AppCompatActivity {
         setSupportActionBar(mToolbar);
 
         ListView mAuditLogsListView = findViewById(R.id.audits_list_view);
+        List<String> displayLogs = new ArrayList<>();
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, displayLogs);
+        mAuditLogsListView.setAdapter(adapter);
 
         // Initialize list view
         auditLogViewModel
                 .getAllAuditLogs()
                 .observe(this, auditLogs -> {
+                    if (auditLogs == null) {
+                        return;
+                    }
+                    displayLogs.clear();
+
+                    DateTimeFormatter formatter = DateTimeFormatter
+                            .ofPattern("MMM dd, yyyy h:mm a", Locale.getDefault())
+                            .withZone(ZoneId.systemDefault());
+
+                    for (AuditLogEntity auditLog : auditLogs) {
+                        String time = formatter.format(auditLog.getTimestamp());
+                        Long userId = auditLog.getUserId();
+                        String userText = null;
+                        if (userId != null) {
+                            userText = "User #" + auditLog.getUserId();
+                        }
+                        else {
+                            userText = "System";
+                        }
+                        displayLogs.add(time + " - " + auditLog.getAction() + "\n" + auditLog.getDescription() +
+                                " (" + userText + ")");
+                    }
+                    adapter.notifyDataSetChanged();
                     mAuditLogs = new ArrayList<>(auditLogs);
                 });
 
