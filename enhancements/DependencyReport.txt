@@ -1,0 +1,95 @@
+
+------------------------------------------------------------
+: Project Dependency Updates (report to plain text file)
+------------------------------------------------------------
+
+The following dependencies are using the latest release version:
+ - androidx.arch.core:core-testing:2.2.0
+ - androidx.drawerlayout:drawerlayout:1.2.0
+ - at.favre.lib:bcrypt:0.10.2
+ - com.google.testing.platform:android-driver-instrumentation:0.0.9-alpha04
+     declared in the '_internal-unified-test-platform-android-driver-instrumentation' configuration
+ - com.google.testing.platform:android-test-plugin:0.0.9-alpha04
+     declared in the '_internal-unified-test-platform-android-test-plugin' configuration
+ - com.google.testing.platform:core:0.0.9-alpha04
+     declared in the '_internal-unified-test-platform-core' configuration
+ - com.google.testing.platform:launcher:0.0.9-alpha04
+     declared in the '_internal-unified-test-platform-launcher' configuration
+ - io.github.ben-manes.versions:io.github.ben-manes.versions.gradle.plugin:0.67.0
+ - junit:junit:4.13.2
+ - org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0
+ - org.jetbrains.kotlin:kotlin-build-tools-impl:2.2.10
+     declared in the 'kotlinBuildToolsApiClasspath' configuration
+
+The following dependencies have later release versions:
+ - androidx.activity:activity [1.13.0 -> 1.14.0-alpha03]
+     https://developer.android.com/jetpack/androidx/releases/activity#1.13.0
+ - androidx.appcompat:appcompat [1.7.1 -> 1.8.0]
+     https://developer.android.com/jetpack/androidx/releases/appcompat#1.8.0
+ - androidx.constraintlayout:constraintlayout [2.2.1 -> 2.2.2]
+     https://developer.android.com/jetpack/androidx/releases/constraintlayout#2.2.2
+ - androidx.lifecycle:lifecycle-livedata [2.8.7 -> 2.11.1 -> 2.12.0-alpha07]
+     https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1
+ - androidx.lifecycle:lifecycle-viewmodel [2.8.7 -> 2.11.1 -> 2.12.0-alpha07]
+     https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1
+ - androidx.room:androidx.room.gradle.plugin [2.6.1 -> 2.8.5]
+     https://developer.android.com/jetpack/androidx/releases/room#2.8.5
+ - androidx.room:room-compiler [2.6.1 -> 2.8.5]
+     https://developer.android.com/jetpack/androidx/releases/room#2.8.5
+ - androidx.room:room-runtime [2.6.1 -> 2.8.5]
+     https://developer.android.com/jetpack/androidx/releases/room#2.8.5
+ - androidx.room:room-testing [2.6.1 -> 2.8.5]
+     https://developer.android.com/jetpack/androidx/releases/room#2.8.5
+ - androidx.test.espresso:espresso-core [3.7.0 -> 3.8.0-alpha04]
+     https://developer.android.com/testing
+ - androidx.test.ext:junit [1.3.0 -> 1.4.0-alpha04]
+     https://developer.android.com/testing
+ - androidx.window:window [1.5.1 -> 1.6.0-alpha05]
+     https://developer.android.com/jetpack/androidx/releases/window#1.5.1
+ - com.android.application:com.android.application.gradle.plugin [9.1.1 -> 9.5.3 -> 9.6.0-alpha09]
+     https://developer.android.com/studio/build
+ - com.android.tools.utp:android-device-provider-ddmlib [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-device-provider-ddmlib' configuration
+ - com.android.tools.utp:android-test-plugin-host-additional-test-output [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-additional-test-output' configuration
+ - com.android.tools.utp:android-test-plugin-host-apk-installer [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-apk-installer' configuration
+ - com.android.tools.utp:android-test-plugin-host-coverage [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-coverage' configuration
+ - com.android.tools.utp:android-test-plugin-host-device-info [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-device-info' configuration
+ - com.android.tools.utp:android-test-plugin-host-emulator-control [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-emulator-control' configuration
+ - com.android.tools.utp:android-test-plugin-host-logcat [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-host-logcat' configuration
+ - com.android.tools.utp:android-test-plugin-result-listener-gradle [32.1.1 -> 32.3.3 -> 32.4.0-alpha06]
+     https://developer.android.com/studio/build
+     declared in the '_internal-unified-test-platform-android-test-plugin-result-listener-gradle' configuration
+ - com.android.tools.utp:gradle-work-action [32.1.1 -> 32.5.3 -> 32.6.0-alpha09]
+     http://tools.android.com/
+     declared in the '_internal-unified-test-platform-gradle-work-action' configuration
+ - com.github.tony19:logback-android [2.0.0 -> 2.0.1 -> 3.0.0]
+     https://github.com/tony19/logback-android
+ - com.google.android.material:material [1.13.0 -> 1.14.0]
+     https://github.com/material-components/material-components-android
+ - org.jacoco:org.jacoco.ant [0.8.14 -> 0.8.16]
+     http://jacoco.org
+     declared in the 'androidJacocoAnt' configuration
+ - org.jetbrains.kotlin:kotlin-compiler-embeddable [2.2.10 -> 2.2.21 -> 2.5.0]
+     https://kotlinlang.org/
+     contributed by a plugin into the 'kotlinCompilerClasspath' configuration
+ - org.jetbrains.kotlin:kotlin-stdlib [2.2.10 -> 2.2.21 -> 2.5.0]
+     https://kotlinlang.org/
+     contributed by a plugin into the 'api' configuration
+ - org.slf4j:slf4j-api [1.7.36 -> 2.0.20 -> 2.1.0-alpha1]
+     http://www.slf4j.org
+
+Gradle release-candidate updates:
+ - Gradle: [9.3.1 -> 9.9.4]
